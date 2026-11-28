@@ -1029,6 +1029,13 @@ import { rulerMarksFrom } from "../../../packages/diff-ui/src/lib/ruler-marks";
       if (meta && typeof meta === "object" && meta.schema === "diffs.work/portable@1") {
         return h(DiffCard, { block: block, callId: String((props && props.callId) || "") } as never);
       }
+      // No payload means this call changed no file we could compare — a `ls`, a `cat`, a failed
+      // edit. Deriving rows from the arguments produced a second, EMPTY card beside the real one
+      // (measured: one edit showed as three cards, two of them `+0 -0`), because a shell command
+      // has no `old_string`/`new_string` to derive anything from. Declining the row lets the host
+      // draw its own, which is the honest thing for a call that is not a diff.
+      var callName = String((block as any).name || (block as any).toolName || (props as any).toolName || "");
+      if (callName === "bash" || callName === "edit" || callName === "write") return null;
       var args = argsOf(block) || {};
       var file = String(args.path || args.file_path || args.filePath || args.file || "");
       var oldStr = args.old_string != null ? String(args.old_string) : args.oldString != null ? String(args.oldString) : null;
