@@ -67,7 +67,7 @@
 
 | 项 | 为什么 |
 |---|---|
-| `bash` 改 `find -exec` 等未点名路径的文件 | 索引只看命令文本里点名的路径；全量 stat 在 82 000 文件的工作区不可接受 |
+| ~~`bash` 改 `find -exec` 等未点名路径的文件~~ | **已支持 `find <dir>`**：命令里的目录现在会进前像索引，且该目录下的文件优先占用前像预算。实测 `find dv -name 'f*.ts' -exec perl -pi …` 改 30 个文件 → 20 张卡片（上限 `MAX_CARDS_PER_CALL`）。仍然不支持的：文件名完全由脚本在运行时拼出来的情况 |
 | Claude Code 的「mods / 插件」形态 | Claude Code 只提供 hook 这一个扩展点，没有可注册 UI 的 API；能做的是「终端里直接看到差异」，不是「对话卡片」。配置见 `docs/claude-code.md` |
 | `movedWithEdit` | 内核 `MoveBlock` 只带一侧 `text` |
 | VS Code 扩展 | 不存在，也没在市场里；`config` 页标 `planned` |

@@ -360,6 +360,16 @@ export async function indexWorkspace(root: string, command: string): Promise<Map
     candidates.add(absolute);
     if (/^cd\s/.test(token)) cdDirs.push(absolute);
   }
+  // A `find <dir>` names a directory to walk, exactly like `cd <dir>` names one to enter. Without
+  // this the pre-image index never contained those files, so a `find … -exec sed -i` produced no
+  // card even though the same command with `cd` did (measured: 72 files indexed without a card vs
+  // 102 with).
+  for (const m of String(command ?? "").match(/\bfind\s+((?:[^\s&;|'"]+\s*)+)/g) ?? []) {
+    for (const token of m.replace(/^\bfind\s+/, "").split(/\s+/)) {
+      if (token === "" || token.startsWith("-") || token.includes("=")) continue;
+      candidates.add(token.startsWith("/") ? token : resolvePath(root, token));
+    }
+  }
   for (const candidate of candidates) await visit(candidate);
 
   // Files created by the command do not exist before it runs, so also remember the directories the
@@ -575,11 +585,28 @@ function shadow(
       const cdTargets = (commandText.match(/(?<=^|&&|;)\s*cd\s+[^\s&;|]+/g) ?? [])
         .map((m) => m.replace(/^\s*cd\s+/, "").replace(/['"]/g, "").replace(/\/$/, ""))
         .map((d) => (d.startsWith("/") ? d : resolve(root, d)));
+      // Directories a `find` walks count too. `find dv -name '*.ts' -exec sed -i …` names no file,
+      // so nothing was indexed and the command produced no card at all — measured on 30 files.
+      // The walk is bounded by the same index limits as any other directory.
+      for (const m of commandText.match(/\bfind\s+((?:[^\s&;|'"]+\s*)+)/g) ?? []) {
+        for (const token of m.replace(/^\bfind\s+/, "").split(/\s+/)) {
+          if (token === "" || token.startsWith("-") || token.includes("=")) continue;
+          cdTargets.push(token.startsWith("/") ? token : resolve(root, token));
+        }
+      }
       for (const token of mentionedPaths(commandText)) {
         if (token.startsWith("/")) { named.add(token); continue; }
         named.add(resolve(root, token));
         // `cd sub && … ts.before.ts` names the file relative to sub, not to the root.
         if (!token.includes("/")) for (const dir of cdTargets) named.add(resolve(dir, token));
+      }
+      // A `find <dir>` names no file, so nothing was "preferred" and the 40-file text budget was
+      // spent on whatever the workspace walk happened to reach first — measured: 41 pre-images
+      // held, none of them under the directory the command actually rewrote, so the comparison
+      // found nothing and the command produced no card.
+      for (const dir of cdTargets) {
+        const prefix = dir.endsWith("/") ? dir : `${dir}/`;
+        for (const file of before.keys()) if (file.startsWith(prefix)) named.add(file);
       }
       const held = await stash([...before.keys()], 40, named);
       const value = await inner.execute(args, exec);
