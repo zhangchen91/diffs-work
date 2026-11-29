@@ -871,8 +871,14 @@ declare const __DIFFS_SITE_CSS__: string;
       // was a narrow TypeScript signature that never declared it. Measured:
       //   { sessionId: "session-0fc78de2-…", turn, seq, openFile, … }
       // With it, ownership is simply the pair — no heuristics.
+      // `sessionId` is a standard prop in DSH 0.1.6 and NOT passed by 0.2.2's tail, which supplies
+      // only `{ turn, seq, openFile }`. Returning null without it is what made the desktop card
+      // permanently empty: the running app reports release 0.2.2-rc.5, and its bundle contains
+      //   renderSlot(`conversation.chat.turnTail`, { turn, seq: …, openFile })
+      // — no sessionId at all. So the identity falls back to the closing `seq`, which exists in both
+      // versions and is unique per turn within a page.
       var sessionId = props && typeof props.sessionId === "string" ? props.sessionId : "";
-      if (sessionId === "") return null;
+      var ownerKey = sessionId !== "" ? sessionId : "seq:" + String((props as any).seq ?? "?");
       // One card per FILE in this turn.
       //
       // A turn legitimately records the same file twice — the `edit` writes one, a following `bash`
@@ -884,7 +890,7 @@ declare const __DIFFS_SITE_CSS__: string;
       // nameless record falls back to its id, which never collides with a name.
       var seen: Record<string, boolean> = {};
       var mine = state.records.filter(function (r) {
-        if (r.session !== sessionId || r.turn !== turn) return false;
+        if (r.session !== ownerKey || r.turn !== turn) return false;
         var key = typeof r.name === "string" && r.name !== "" ? "n:" + r.name : "i:" + r.id;
         if (seen[key] === true) return false;
         seen[key] = true;
@@ -896,13 +902,13 @@ declare const __DIFFS_SITE_CSS__: string;
         // written once, so a later conversation can never take it.
         for (var i = 0; i < state.records.length; i++) {
           var r = state.records[i];
-          if (r.session === undefined) { r.session = sessionId; r.turn = turn; }
+          if (r.session === undefined) { r.session = ownerKey; r.turn = turn; }
         }
         // Re-apply the SAME per-file de-duplication. Re-filtering on the pair alone dropped the
         // `seen` map and drew every record for the turn — measured: one edit, two identical cards.
         var seen2: Record<string, boolean> = {};
         mine = state.records.filter(function (r) {
-          if (r.session !== sessionId || r.turn !== turn) return false;
+          if (r.session !== ownerKey || r.turn !== turn) return false;
           var key = typeof r.name === "string" && r.name !== "" ? "n:" + r.name : "i:" + r.id;
           if (seen2[key] === true) return false;
           seen2[key] = true;
