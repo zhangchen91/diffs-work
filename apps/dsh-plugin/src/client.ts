@@ -1494,9 +1494,12 @@ declare const __DIFFS_SITE_CSS__: string;
       //
       // This comment used to blame edits inside one line. That was wrong, and wrong in a way that
       // would send the next reader looking at line-splitting instead of at arguments.
-      // The marker is on `meta`; a shell command's payload nests its files under `meta.files`, so
-      // checking the PARSED result for `schema` never matched and every `edit` fell back to the
-      // line-by-line derivation — the empty card in the screenshots.
+      // The marker is on `meta`, and the card below reads it through `parseResult`. This branch only
+      // decides whether to hand the row to `DiffCard`; the payload itself is parsed there.
+      //
+      // An earlier version of this comment claimed `parseResult` "never matched" a shell payload —
+      // it does, and has since `meta.files` was handled; keeping that line here would send the next
+      // reader looking for a second bug that is not there.
       var meta = (block as any) && (block as any).meta;
       if (meta && typeof meta === "object" && meta.schema === "diffs.work/portable@1") {
         return h(DiffCard, { block: block, callId: String((props && props.callId) || "") } as never);
