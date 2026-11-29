@@ -497,7 +497,16 @@ declare const __DIFFS_SITE_CSS__: string;
     ".dsw-ruler-mark.move{background:#a78bfa}",
         // Three columns when the ruler is present (4px + the two panes), two otherwise: a grid with a
     // fixed track count would push the ruler onto a row of its own.
+    // The CARD is the container, not the grid: `@container` measures an ancestor, so putting the
+    // type on the grid itself made the query below match nothing (measured: a 300px card kept two
+    // 147px columns).
+    ".dsw-diffs-card{container-type:inline-size;container-name:dsw-diff}",
     ".dsw-2p{display:grid;grid-template-columns:4px 1fr 1fr;gap:0;font-family:var(--dsw-font-family-mono,ui-monospace,monospace)}",
+    // A card narrower than ~420px cannot hold two code columns: every line wraps into a stack of
+    // fragments (measured at 300px: `export function applyTax(value: number)` became six lines) and
+    // the comparison stops being readable. Below that width the panes take turns down the page
+    // instead of side by side — the same content, laid out for the space there is.
+    "@container dsw-diff (max-width: 420px){.dsw-2p{grid-template-columns:4px 1fr}.dsw-2p-col:last-child{border-right:0;border-top:1px solid var(--dsw-border-color,rgba(127,127,127,.24))}}",
     ".dsw-2p:not(:has(.dsw-ruler)){grid-template-columns:1fr 1fr}",
     ".dsw-2p-col{min-width:0;border-right:1px solid var(--dsw-border-color,rgba(127,127,127,.18))}",
     ".dsw-2p-col:last-child{border-right:0}",
