@@ -100,6 +100,16 @@ async function main() {
   console.log(`build      ${stamp}`);
   console.log(`size       ${bundle.length} bytes`);
 
+  // What the served bundle actually contains. A stale or truncated file still has a URL, so the
+  // stamp alone is not enough: check the code paths the card depends on.
+  for (const [label, needle] of [
+    ["turn-tail seat", "diffs-turn-tail"],
+    ["card element", "dsw-diffs-card"],
+    ["owner fallback", "seq:"],
+  ]) {
+    console.log(`contains   ${label.padEnd(16)} ${bundle.includes(needle) ? "yes" : "NO"}`);
+  }
+
   const local = readFileSync(new URL("../apps/dsh-plugin/lib/client.js", import.meta.url), "utf8");
   const localStamp = /20\d{12}/.exec(local)?.[0] ?? "none";
   console.log(`local      ${localStamp}`);
