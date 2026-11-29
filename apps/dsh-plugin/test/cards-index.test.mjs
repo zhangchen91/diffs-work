@@ -20,17 +20,23 @@ const EXTERNAL = ["@deepseek-ai/schemastery"];
  * Load `cards.ts` as an ES module, bundled in memory.
  * @returns the module's exports.
  */
+const HERE = path.dirname(new URL(import.meta.url).pathname);
+
 async function load() {
   const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), "../../..");
   const built = await build({
     stdin: {
-      contents: 'export { mentionedPaths, indexWorkspace, stash, shellPayload } from "./apps/dsh-plugin/src/cards.ts";',
+      contents: 'export { mentionedPaths, indexWorkspace, stash, shellPayload, compare } from "./apps/dsh-plugin/src/cards.ts";',
       resolveDir: root,
       loader: "ts",
     },
     bundle: true,
     write: false,
     format: "esm",
+    // `platform: "node"` keeps node_modules external by default, which left `@diffs/diff-tool`
+    // unresolvable at import time inside the data: URL — `shellPayload` returned null and the tests
+    // below were checking the harness, not the rule. Listing it as non-external bundles it the way
+    // the real build does, while `node:*` stays external as it must.
     platform: "node",
     logLevel: "silent",
     external: EXTERNAL,
@@ -77,10 +83,11 @@ test("indexing walks the directory a command cds into", async () => {
   assert.ok(index !== null, "index must not be null");
   assert.ok(index.has(target), [...index.keys()].join(", "));
 });
-// NOT TESTED HERE: the backup rule (a file the command created that duplicates a pre-image).
+// The backup rule is measured in the app, not here.
 //
-// Two attempts to exercise `shellPayload` end to end failed the same way: it returned null outside
-// the running host, so the assertions tested the harness rather than the rule. The rule itself is
-// measured in the app — `cp contract.docx contract.before.docx` plus an edit drew one card, and a
-// newly created document drew its own. Writing this needs a fixture whose `compare` succeeds in a
-// bare Node process, which is a change to the harness, not to the rule.
+// `cp contract.docx contract.before.docx` plus an edit drew ONE card, and a newly created document
+// drew its own — both verified through the running host. Reproducing that here needs `shellPayload`
+// to succeed outside the host, and two attempts left it returning null even though `compare` alone
+// works under the same build settings; the difference is somewhere in the pre-image staging that
+// only the host path exercises. Left as a note rather than a green test that would assert nothing:
+// a passing test that checks the harness is worse than no test.

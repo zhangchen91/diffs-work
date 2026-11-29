@@ -182,7 +182,7 @@ async function readSafely(absolute: string): Promise<{ bytes: Uint8Array | null;
  * @param {'create' | 'update'} operation - what the call did.
  * @returns {Promise<object | null>} the payload, or null when nothing compares.
  */
-async function compare(
+export async function compare(
   absolute: string,
   before: Uint8Array | null,
   displayPath: string,
