@@ -1912,7 +1912,27 @@ declare const __DIFFS_SITE_CSS__: string;
       );
     }
 
-    ctx.slots.inject("tool.call.toolview", function () {
+    /**
+     * Register into one slot, and survive if that slot is not there.
+     *
+     * A host may not expose every slot this plugin targets — the desktop release is not the same
+     * build as the web one. Without this, the first `inject` for a missing slot throws out of
+     * `apply` and **every later registration is skipped**, including the turn tail, which is where
+     * the card is drawn. A missing optional seat must cost that seat only.
+     * @param name - the slot to inject into.
+     * @param body - the registration to perform.
+     */
+    function seat(name: string, body: () => unknown): void {
+      try {
+        ctx.slots.inject(name, body);
+      } catch (error) {
+        try {
+          (globalThis as any).__diffsSeatError = name + ": " + String(error).slice(0, 160);
+        } catch { /* no globalThis */ }
+      }
+    }
+
+    seat("tool.call.toolview", function () {
       var out: Array<() => void> = [];
       out.push(ctx.slots.register({ name: "tool.call.toolview", key: "diff_compare", priority: -1 }, DiffCard) as () => void);
       // Every other tool that changes a file renders through the same card. Installing a diff
@@ -1928,20 +1948,20 @@ declare const __DIFFS_SITE_CSS__: string;
       return function () { for (var j = 0; j < out.length; j++) out[j](); };
     });
     // The turn's tail, where a diff belongs: after the prose, in the open.
-    ctx.slots.inject("sidebar.footer.action", function () {
+    seat("sidebar.footer.action", function () {
       return ctx.slots.register({ name: "sidebar.footer.action", id: "diffs-changes", order: 5, label: "对比" }, ChangesButton);
     });
-    ctx.slots.inject("shell.overlay", function () {
+    seat("shell.overlay", function () {
       return ctx.slots.register({ name: "shell.overlay", id: "diffs-pending", order: 40 }, PendingList);
     });
     // The host draws "已编辑 N 个文件" at `conversation.chat.turnTail` with the default order 0, so
     // a negative order puts this card ABOVE it — in the open, right after the prose, which is where
     // a reader looks. The seat's currency is `{ turn }`, and that is enough: the cards themselves
     // are already in the store.
-    ctx.slots.inject("conversation.chat.turnTail", function () {
+    seat("conversation.chat.turnTail", function () {
       return ctx.slots.register({ name: "conversation.chat.turnTail", id: "diffs-turn-tail", order: -10, label: "对比" }, TurnTail);
     });
-    ctx.slots.inject("conversation.composer.dock", function () {
+    seat("conversation.composer.dock", function () {
       return ctx.slots.register({ name: "conversation.composer.dock", id: "diffs-dock", order: 30 }, DockStrip);
     });
   }
