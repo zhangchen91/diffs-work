@@ -208,7 +208,12 @@ MATCH      the app is serving the build in this checkout
 {"id":"@diffs/dsh-plugin","url":"plugins/??@diffs/dsh-plugin/client.js&rev=f8131946d61e","rev":"f8131946d61e"}
 ```
 
-也就是说**桌面端登记了我们这个插件的客户端 bundle 并跟踪它的 revision**。客户端修复会通过这条通道下发。
+也就是说**桌面端登记了我们这个插件的客户端 bundle 并跟踪它的 revision**。
+
+**而且 rev 会真的变**（2026-11-30 实测）：重建 `client.js` 之后 3 秒内再读，从
+`f8131946d61e` 变成了 `98c711123f59`。
+
+这不再是"机制应该会工作"，而是**看着它工作了一次**。客户端侧的每一项修复，都会以这个方式到达桌面端。
 
 **但它只轮询客户端 bundle**（`packages/client/hmr/src/index.ts` 的注释写明 "stat-polls every graph
 row's **client** bundle"），`lib/index.js` 这一半**不在它的监视范围内**。所以：
