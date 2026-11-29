@@ -117,7 +117,12 @@ const check = (ok, label, detail) => {
   if (!ok) failed += 1;
 };
 
-for (const card of result.live ?? []) {
+// A page with no card would otherwise pass silently: the loop would simply not run, and "no cards
+// to check" is not the same as "the cards are right". A caller who opened a conversation that
+// produced none gets told so instead of a green run.
+const live = result.live ?? [];
+check(live.length > 0, "a card is on screen to check", `${live.length} card(s)`);
+for (const card of live) {
   const empty = card.count === "+0 -0" || card.rows === 0 || card.name === "diff";
   check(!empty, `live card "${card.name}" carries a real change`, `${card.count}, ${card.rows} pane(s)`);
 }

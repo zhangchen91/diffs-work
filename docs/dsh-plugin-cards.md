@@ -127,6 +127,10 @@ OK    dark theme recolours syntax — rgb(10, 95, 168) → rgb(142, 205, 245)
 
 第一条是原来那张图的症状（「两版内容一致」）的自动检查。
 
+**「一张卡都没有」也会失败**（`FAIL a card is on screen to check — 0 card(s)`，退出码 1）：
+否则在一轮没有产生卡片的会话上运行，循环不执行、脚本静默通过 —— 那不是「卡是对的」，
+是「什么都没查」。
+
 **查卡片必须限定在 `conversation.chat.turnTail` 里**：折叠区里的工具视图会画同一份比对，
 所以 `[data-testid="diffs-card"]` 不加限定会把每张卡查到两次 —— 实测同一张 `cc.ts` 出现两条，
 而读者只看到一张。
