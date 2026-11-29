@@ -37,7 +37,7 @@ declare const __DIFFS_BUILD_STAMP__: string;
 // (plain TypeScript, no DOM) and compiles into this bundle at ~10 KB, so the card colours a line
 // exactly as the website does — the plugin having its own colouring is how the two drifted.
 import { highlight } from "../../../packages/diff-ui/src/lib/highlight";
-import { tokenDeclaration } from "../../../packages/diff-ui/src/lib/token-colours";
+import { darkTokenDeclaration, tokenDeclaration } from "../../../packages/diff-ui/src/lib/token-colours";
 import { numberCss, rowCss } from "../../../packages/diff-ui/src/lib/diff-metrics";
 // The site's ruler marks are a pure function over hunks; only the drawing differs per surface.
 import { rulerMarksFrom } from "../../../packages/diff-ui/src/lib/ruler-marks";
@@ -615,6 +615,10 @@ declare const __DIFFS_SITE_CSS__: string;
     ".dsw-hl-comment{" + tokenDeclaration("comment") + "}",
     ".dsw-hl-string{" + tokenDeclaration("string") + "}",
     ".dsw-hl-keyword{" + tokenDeclaration("keyword") + "}",
+    // The host swaps the panel to a dark background with this attribute; the light hues are then
+    // nearly invisible on it (measured: keyword rgb(10,95,168) on #151517).
+    "body[data-ds-dark-theme] .dsw-hl-string{" + (darkTokenDeclaration("string") || "color:inherit") + "}",
+    "body[data-ds-dark-theme] .dsw-hl-keyword{" + (darkTokenDeclaration("keyword") || "color:inherit") + "}",
         ".dsw-seg-ins{background:color-mix(in srgb,var(--dsw-alias-state-success-primary,#22c55e) 32%,transparent);border-radius:2px}",
     ".dsw-seg-del{background:color-mix(in srgb,var(--dsw-alias-state-error-primary,#ef4444) 32%,transparent);border-radius:2px;text-decoration:line-through}",
     ".dsw-seg-strong{font-weight:600}",
