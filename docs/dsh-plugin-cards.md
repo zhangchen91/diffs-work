@@ -200,6 +200,17 @@ MATCH      the app is serving the build in this checkout
 ```
 
 `client-hmr` 每 500ms 轮询 bundle 并通过 `/plugins/events` 推送重建，所以改完通常**不用重启**。
+
+**但它只轮询客户端 bundle**（`packages/client/hmr/src/index.ts` 的注释写明 "stat-polls every graph
+row's **client** bundle"），`lib/index.js` 这一半**不在它的监视范围内**。所以：
+
+| 改了 | 是否立即生效 |
+|---|---|
+| `client.js`（卡片渲染、样式、键盘） | ✅ 被 `client-hmr` 轮询重建 |
+| `lib/index.js`（host 半：前像、比对、`find`、删除、重命名） | ❌ **要重启 DSH 进程** |
+
+本机桌面端进程从 11/27 起没重启过，所以它跑的是**那时加载进内存的 host 半**，磁盘上的文件已经
+是新的、内存里的不是。**验证 `MATCH` 只覆盖客户端 bundle** —— 它不能证明 host 半也是新的。
 `MATCH` 只证明代码到位；**它不证明卡片画出来了** —— 后者需要一次真实的编辑，脚本的最后一行
 `sessions` 会告诉你最近有没有人用过。
 
