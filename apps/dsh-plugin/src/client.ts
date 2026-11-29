@@ -514,9 +514,14 @@ declare const __DIFFS_SITE_CSS__: string;
     // and about 1.1:1 on this card's white background. Measured: plain code rows resolved to
     // rgb(230,232,238) while the keyword beside them was a readable rgb(10,95,168), so a line read as
     // "one blue word and a ghost".
-    ".dsw-diffs-card{color:var(--dsw-text-color-primary,#1f2328)}",
+    // `--dsw-alias-label-primary` is the host's real foreground token and is REDEFINED under
+    // `body[data-ds-dark-theme]`, so the card follows the theme instead of fighting it. The previous
+    // name (`--dsw-text-color-primary`) does not exist in this host, which is why its fallback became
+    // the literal colour — twice wrong in two different themes: #e6e8ee on white, then #1f2328 on the
+    // dark panel.
+    ".dsw-diffs-card{color:var(--dsw-alias-label-primary,#1f2328)}",
     ".dsw-2p,.dsw-diffs-line,.dsw-2p-txt{color:inherit}",
-    ".dsw-diffs-body{border-top:1px solid var(--dsw-border-color,rgba(127,127,127,.24));max-height:min(70vh,560px);overflow:auto;color:var(--dsw-text-color-primary,#1f2328)}",
+    ".dsw-diffs-body{border-top:1px solid var(--dsw-border-color,rgba(127,127,127,.24));max-height:min(70vh,560px);overflow:auto;color:var(--dsw-alias-label-primary,#1f2328)}",
     // Long runs of unchanged lines fold away, the way the site does it; a 300-line file should not
     // push the conversation off the screen.
     // The ruler: a 4px column of marks showing where the changes are, so a reader can tell whether
