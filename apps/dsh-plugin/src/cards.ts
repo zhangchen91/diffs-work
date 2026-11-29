@@ -110,12 +110,33 @@ const MAX_CARDS_PER_CALL = 20;
 /** Suffixes that draw a document card. */
 const DOCUMENT_SUFFIXES = new Set([".docx", ".xlsx", ".pptx", ".pdf", ".doc", ".xls", ".ppt"]);
 
+/**
+ * A file's kind, treating a dotfile's whole name as its suffix.
+ *
+ * `extname(".env")` is `""` — Node treats a leading dot as the start of a hidden name, not an
+ * extension — so `.env`, `.gradle`, `.gitignore` and friends were never indexed and a command that
+ * rewrote one produced no card at all (measured: 0 of 1 results).
+ * @param file - path or basename.
+ * @returns the lowercased suffix, dotfiles included.
+ */
+function suffixOf(file: string): string {
+  const base = basename(file);
+  if (base.length > 1 && base.startsWith(".") && !base.slice(1).includes(".")) return base.toLowerCase();
+  return extname(file).toLowerCase();
+}
+
 /** Suffixes worth comparing when a shell command changed them. */
 const TEXT_SUFFIXES = new Set([
   ".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs", ".json", ".md", ".mdx", ".css", ".scss",
   ".less", ".html", ".htm", ".yml", ".yaml", ".toml", ".ini", ".cfg", ".py", ".rs", ".go",
   ".java", ".kt", ".swift", ".rb", ".php", ".cs", ".c", ".h", ".cpp", ".hpp", ".sh", ".bat",
   ".sql", ".xml", ".svg", ".csv", ".txt", ".vue", ".svelte", ".astro", ".graphql", ".proto",
+  // Suffixes a shell command plausibly rewrites that were missing: a `sed` on a build script or a
+  // `printf` into an env file produced no card at all, because the index only lists what it can
+  // compare. `.env` has no dot-suffix in the usual sense but `extname(".env")` returns it.
+  ".env", ".gradle", ".lua", ".dart", ".scala", ".zig", ".ex", ".exs", ".erl", ".hs", ".ml",
+  ".clj", ".jl", ".r", ".pl", ".pm", ".tf", ".hcl", ".cmake", ".mk", ".dockerfile", ".lock",
+  ".conf", ".properties", ".tex", ".rst", ".adoc", ".ipynb", ".srt", ".vtt", ".log",
 ]);
 
 /** Directories never walked: dependencies and build output are not the person's work. */
@@ -285,7 +306,7 @@ export async function indexWorkspace(root: string, command: string): Promise<Map
     try {
       const info = await stat(absolute);
       if (info.isFile()) {
-        const suffix = extname(absolute).toLowerCase();
+        const suffix = suffixOf(absolute);
         if (DOCUMENT_SUFFIXES.has(suffix) || TEXT_SUFFIXES.has(suffix)) {
           index.set(absolute, `${info.size}:${Math.round(info.mtimeMs)}`);
         }
@@ -296,7 +317,7 @@ export async function indexWorkspace(root: string, command: string): Promise<Map
       for (const entry of await readdir(absolute, { withFileTypes: true })) {
         if (!entry.isFile()) continue;
         const full = join(absolute, entry.name);
-        const suffix = extname(entry.name).toLowerCase();
+        const suffix = suffixOf(entry.name);
         if (!DOCUMENT_SUFFIXES.has(suffix) && !TEXT_SUFFIXES.has(suffix)) continue;
         try {
           const child = await stat(full);
@@ -360,7 +381,10 @@ export function mentionedPaths(command: string): string[] {
     .replace(/\bsed\b[^;&|]*/gu, (segment) => segment.replace(/(['"])[^'"]*\1/gu, " "))
     .replace(/\{s[/,#|][^}]*\}/gu, " ")
     .replace(/\bs\/.*?\/[^/\s]*\/[gi]*/gu, " ");
-  const pattern = /(?:[\w.@+-]+\/)*[\w.@+\u4e00-\u9fff-]+\.[A-Za-z0-9]{1,5}\b|(?:\/[\w.@+\u4e00-\u9fff-]+)+/gu;
+  // The last alternative covers dotfiles: `[\w.@+-]+\.` requires a character BEFORE the dot, so
+  // `dv/.env` matched only as `/.env` and the `dv/` prefix was lost — the command then looked for
+  // a file /env that does not exist (measured: a rewritten .env produced no card).
+  const pattern = /(?:[\w.@+-]+\/)*(?:[\w.@+\u4e00-\u9fff-]+\.[A-Za-z0-9]{1,5}\b|\.[A-Za-z0-9_-]{2,12}\b)|(?:\/[\w.@+\u4e00-\u9fff-]+)+/gu;
   const found = withoutExpressions.match(pattern) ?? [];
   return [...new Set(found)]
     // A token that starts or ends at a replacement boundary is debris regardless of the above.
@@ -396,7 +420,7 @@ export async function stash(candidates: string[], textBudget = 40, preferred: Re
     return rank(left) - rank(right);
   });
   for (const file of ordered) {
-    const isDocument = DOCUMENT_SUFFIXES.has(extname(file).toLowerCase());
+    const isDocument = DOCUMENT_SUFFIXES.has(suffixOf(file));
     if (!isDocument && textHeld >= textBudget) continue;
     try {
       const info = await stat(file);
@@ -459,7 +483,7 @@ export async function shellPayload(
   const moved = [];
   for (const [file, stamp] of after) if (before.get(file) !== stamp) moved.push(file);
   for (const file of before.keys()) if (!after.has(file)) moved.push(file);
-  const rank = (file: string): number => (DOCUMENT_SUFFIXES.has(extname(file).toLowerCase()) ? 0 : 1);
+  const rank = (file: string): number => (DOCUMENT_SUFFIXES.has(suffixOf(file)) ? 0 : 1);
   moved.sort((left, right) => rank(left) - rank(right) || left.localeCompare(right));
   const files = [];
   for (const absolute of moved.slice(0, MAX_CARDS_PER_CALL) as string[]) {
