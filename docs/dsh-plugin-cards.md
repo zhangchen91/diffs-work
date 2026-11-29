@@ -277,6 +277,14 @@ curl -s http://127.0.0.1:9230/json/list
 |---|---|
 | `toDiffs()` 返回全部文件，在卡片 effect 里逐个 `record()` | 仍只有 1 张：`props.block` 在 turnTail 路径上是 `undefined`（实测 `hasBlock: false`） |
 | 把记录提到 `EditCard` 的 `useEffect` 里 | 仍只有 1 张：`EditCard` 渲染在折叠区内，默认不挂载，effect 不执行 |
+| 在 `DiffCard` 里用 `props.block` 判断、多文件时 `recordAll(toDiffs(block))` | 仍只有 1 张。`turnTail` 渲染卡片时传入的是存好的 record（无 block），而 `EditCard` 那条路又没挂载 —— 两条路都拿不到完整载荷 |
+
+**为什么这条路走不通（结构性原因）**：`ToolDefinition.presentationMeta` 的签名是 `(args, value) => JsonValue`，
+**一个 tool result 只能带一个 `meta`**，没法拆成多条结果。而客户端能拿到完整 `meta.files` 的时机只有
+工具视图挂载时 —— 它默认在折叠区里，不挂载。
+
+**所以要么改协议**（host 侧让一条命令产出多条 tool result，或让 `presentationMeta` 支持数组），
+**要么在折叠区之外先把 payload 读出来**（比如 `turnTail` 通过 `useChat` 直接读工具结果节点 —— 尚未验证可行）。
 
 **下一步该从哪下手**：需要一个在**折叠区之外**、又能拿到完整 `block` 的时机 —— 工具视图挂载时不可靠，
 `turnTail` 又拿不到 `block`。可能的出口是让 host 半把 `meta.files` 拆成**多次 tool result**，
