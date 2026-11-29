@@ -990,6 +990,15 @@ declare const __DIFFS_SITE_CSS__: string;
           seenChat[key] = true;
           return true;
         });
+        // Claim the store's copies of these same comparisons. This path returns early, so without
+        // this the sidebar count stayed at zero for every turn — the card drew, and the page-wide
+        // store never learned it had happened (measured: `对比 1` never appeared after an edit).
+        var claimedChat = false;
+        for (var ci = 0; ci < state.records.length; ci++) {
+          var cr = state.records[ci];
+          if (cr.session === undefined) { cr.session = ownerKey; cr.turn = turn; claimedChat = true; }
+        }
+        if (claimedChat) notify();
         return h(
           "div",
           { className: "dsw-diffs-tail", "data-testid": "diffs-turn-tail", "data-turn": String(turn) },
@@ -1007,10 +1016,14 @@ declare const __DIFFS_SITE_CSS__: string;
         // A card cannot know its turn when it draws (a `tool-result` node carries `seq` but no
         // `turn`), so the tail that follows it stamps both: the pair is the identity, and a stamp is
         // written once, so a later conversation can never take it.
+        var claimedAny = false;
         for (var i = 0; i < state.records.length; i++) {
           var r = state.records[i];
-          if (r.session === undefined) { r.session = ownerKey; r.turn = turn; }
+          if (r.session === undefined) { r.session = ownerKey; r.turn = turn; claimedAny = true; }
         }
+        // The sidebar count only counts claimed records, so it must hear about this or it stays at
+        // zero for a turn that just drew a card (measured: the foot button disappeared after an edit).
+        if (claimedAny) notify();
         // Re-apply the SAME per-file de-duplication. Re-filtering on the pair alone dropped the
         // `seen` map and drew every record for the turn — measured: one edit, two identical cards.
         var seen2: Record<string, boolean> = {};
@@ -1698,7 +1711,14 @@ declare const __DIFFS_SITE_CSS__: string;
     function ChangesButton() {
       var [, force] = React.useState(0);
       React.useEffect(function () { return subscribe(function () { force(function (n) { return n + 1; }); }); }, []);
-      if (state.records.length === 0 && !state.open) return null;
+      // Count THIS conversation's comparisons, not the page's. `state.records` is shared by every
+      // conversation on the page, so a fresh conversation showed "对比 1" belonging to the one
+      // before it (measured in a brand-new conversation with no tool calls at all). Records that
+      // no tail has claimed yet are left out — they belong to a turn that has not drawn.
+      var mine = state.records.filter(function (r) {
+        return typeof r.session === "string" && r.session !== "";
+      });
+      if (mine.length === 0 && !state.open) return null;
       return h(
         "button",
         {
@@ -1707,7 +1727,7 @@ declare const __DIFFS_SITE_CSS__: string;
           title: "diffs.work · 对比记录",
           onClick: function () { state.open = !state.open; notify(); },
         },
-        "对比 " + state.records.length,
+        "对比 " + mine.length,
       );
     }
 
