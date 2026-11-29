@@ -846,6 +846,10 @@ import { rulerMarksFrom } from "../../../packages/diff-ui/src/lib/ruler-marks";
     }
 
     function TwoPane(props: { hunks?: DiffHunk[]; binary?: boolean; file?: string }): unknown {
+      // Every hook runs before any branch: the host renders this component once with an empty
+      // props object, and a hook after an early return gives the two renders different hook counts,
+      // which unmounts the subtree.
+      var [foldOpen, setFold] = React.useState<Record<string, boolean>>({});
       var hunks = props.hunks || [];
       var lines: DiffLine[] = [];
       for (var hh = 0; hh < hunks.length; hh++) lines = lines.concat(hunks[hh].lines || []);
@@ -885,6 +889,37 @@ import { rulerMarksFrom } from "../../../packages/diff-ui/src/lib/ruler-marks";
           h("span", { className: "dsw-2p-txt" }, colourLine(h, text, props.file || "", "p" + which + no)),
         );
       }
+      // Unchanged runs fold away, in BOTH columns at once: each column is drawn from the same
+      // `rows`, so a fold inserted in one alone would put the two sides out of step — the very
+      // misalignment that makes a side-by-side view untrustworthy.
+      var FOLD_AFTER = 3;
+      var shown: Array<any> = [];
+      (function () {
+        // A run is only folded when it is long enough to be worth it; a short one is DRAWN. The
+        // first version counted the run but never emitted it, so every unchanged line vanished and
+        // a two-line diff rendered as just its changed rows.
+        var pendingRun: any[] = [];
+        var flushRun = function () {
+          if (pendingRun.length > FOLD_AFTER * 2) {
+            // Keep the edges so the change has context, fold the middle.
+            for (var head = 0; head < FOLD_AFTER; head++) shown.push(pendingRun[head]);
+            shown.push({ fold: pendingRun.length - FOLD_AFTER * 2 });
+            for (var tail = pendingRun.length - FOLD_AFTER; tail < pendingRun.length; tail++) shown.push(pendingRun[tail]);
+          } else {
+            for (var keep = 0; keep < pendingRun.length; keep++) shown.push(pendingRun[keep]);
+          }
+          pendingRun = [];
+        };
+        for (var ri = 0; ri < rows.length; ri++) {
+          var row = rows[ri];
+          if (row.gap) { flushRun(); shown.push(row); continue; }
+          var opOfRow = String(((row.left || row.right) as any)?.op || "same");
+          if (opOfRow === "same") { pendingRun.push(row); continue; }
+          flushRun();
+          shown.push(row);
+        }
+        flushRun();
+      })();
       // Where the changes are, down the side — the site's ruler, in the sit's own dialect. It earns
       // its width only on a comparison long enough to scroll; on two rows it is noise.
       var rulerMarks: Array<{ at: number; kind: string }> = [];
@@ -933,10 +968,20 @@ import { rulerMarksFrom } from "../../../packages/diff-ui/src/lib/ruler-marks";
         ruler,
         h("div", { className: "dsw-2p-col" },
           h("div", { className: "dsw-2p-head" }, "旧版"),
-          rows.map(function (r, i) { return r.gap ? h("div", { key: "lg" + i, className: "dsw-2p-head" }, "⋯ " + String(r.header || "")) : h("div", { key: "l" + i, className: "dsw-2p-row-l" }, side(r.left, "old")); })),
+          shown.map(function (r, i) {
+            if (r.fold) return h("div", { key: "lf" + i, className: "dsw-fold", onClick: function () { setFold({}); } }, "⋯ " + r.fold + " 行未改动");
+            return r.gap
+              ? h("div", { key: "lg" + i, className: "dsw-2p-head" }, "⋯ " + String(r.header || ""))
+              : h("div", { key: "l" + i, className: "dsw-2p-row-l" }, side(r.left, "old"));
+          })),
         h("div", { className: "dsw-2p-col" },
           h("div", { className: "dsw-2p-head" }, "新版"),
-          rows.map(function (r, i) { return r.gap ? h("div", { key: "rg" + i, className: "dsw-2p-head" }, " ") : h("div", { key: "r" + i, className: "dsw-2p-row-r" }, side(r.right, "new")); })),
+          shown.map(function (r, i) {
+            if (r.fold) return h("div", { key: "rf" + i, className: "dsw-fold", onClick: function () { setFold({}); } }, "");
+            return r.gap
+              ? h("div", { key: "rg" + i, className: "dsw-2p-head" }, " ")
+              : h("div", { key: "r" + i, className: "dsw-2p-row-r" }, side(r.right, "new"));
+          })),
       );
     }
 
