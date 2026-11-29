@@ -20,6 +20,12 @@ function load() {
     useState: (v) => [typeof v === "function" ? v() : v, () => {}],
     useMemo: (fn) => fn(),
     useEffect: () => {},
+    // `useRef` was missing, and that is what made a hook in a card component look like "the tree
+    // cannot be flattened": the call threw, the walker's try/catch swallowed it, and the subtree
+    // vanished from the assertions. A ref that keeps its value is enough for a headless render.
+    useRef: (initial) => ({ current: initial }),
+    useCallback: (fn) => fn,
+    useContext: () => undefined,
   };
   // The unit tests below exercise the card's OWN renderer. The site's view draws the body in the
   // real app, and it needs an i18n provider and a DOM; this flag keeps these tests on the renderer

@@ -532,6 +532,7 @@ declare const __DIFFS_SITE_CSS__: string;
     ".dsw-ruler-mark.del{background:var(--dsw-alias-state-error-primary,#ef4444)}",
     ".dsw-ruler-mark.mod{background:var(--dsw-alias-state-warn-primary,#f59e0b)}",
     ".dsw-ruler-mark.move{background:#a78bfa}",
+    ".dsw-ruler-window{position:absolute;left:0;right:0;background:var(--dsw-alias-label-primary,rgba(127,127,127,.6));opacity:.2;border-radius:1px;pointer-events:none}",
         // Three columns when the ruler is present (4px + the two panes), two otherwise: a grid with a
     // fixed track count would push the ruler onto a row of its own.
     // The CARD is the container, not the grid: `@container` measures an ancestor, so putting the
@@ -1217,6 +1218,28 @@ declare const __DIFFS_SITE_CSS__: string;
       });
       // Where the changes are, down the side — the site's ruler, in the sit's own dialect. It earns
       // its width only on a comparison long enough to scroll; on two rows it is noise.
+      // The reader's position on a long comparison, drawn as a band over the marks — the site's
+      // ruler shows this and the card did not, so on a 200-row file "where are the changes" and
+      // "where am I" could not be read together. `useRef` is supported by the unit tests' fake
+      // React, so this stays renderable headlessly.
+      var hostRef = React.useRef<HTMLDivElement | null>(null);
+      var viewport = React.useState<[number, number] | null>(null);
+      var band = viewport[0];
+      React.useEffect(function () {
+        var node = hostRef.current;
+        var scroller = node ? (node.closest(".dsw-diffs-body") as HTMLElement | null) : null;
+        if (!scroller) return;
+        var update = function (): void {
+          var total = scroller.scrollHeight;
+          if (!total) { viewport[1](null); return; }
+          var top = scroller.scrollTop / total;
+          var span = scroller.clientHeight / total;
+          viewport[1](span >= 1 ? null : [top, Math.min(1, top + span)]);
+        };
+        update();
+        scroller.addEventListener("scroll", update, { passive: true });
+        return function () { scroller.removeEventListener("scroll", update); };
+      }, [lines.length]);
       var rulerMarks: Array<{ at: number; kind: string }> = [];
       if (lines.length >= 8 && typeof rulerMarksFrom === "function") {
         try {
@@ -1251,15 +1274,23 @@ declare const __DIFFS_SITE_CSS__: string;
           rulerMarks = [];
         }
       }
-      var ruler = rulerMarks.length
+      var ruler = rulerMarks.length || band
         ? h("div", { className: "dsw-ruler", "data-testid": "diffs-ruler", title: rulerMarks.length + " 处改动" },
             rulerMarks.map(function (mark, mi) {
               return h("i", { key: "m" + mi, className: "dsw-ruler-mark " + mark.kind, style: { top: (mark.at * 100) + "%" } });
-            }))
+            }),
+            band
+              ? h("i", {
+                  key: "band",
+                  className: "dsw-ruler-window",
+                  "data-testid": "diffs-ruler-window",
+                  style: { top: (band[0] * 100) + "%", height: ((band[1] - band[0]) * 100) + "%" },
+                })
+              : null)
         : null;
       return h(
         "div",
-        { className: "dsw-2p" + (props.binary ? " dsw-2p--doc" : "") },
+        { className: "dsw-2p" + (props.binary ? " dsw-2p--doc" : ""), ref: hostRef },
         ruler,
         h("div", { className: "dsw-2p-col" },
           // A created file has no old side at all. Drawing it as a column of blanks reads as a
