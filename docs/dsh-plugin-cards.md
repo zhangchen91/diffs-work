@@ -507,6 +507,20 @@ mtime   2026-11-29T15:47:40Z
 主进程没有暴露窗口/webContents 引用（`globalThis` 上搜 `window|browser|webContents|electron` 为空），
 所以无法从外部触发一次渲染。
 
+### `fromChat` 路径依赖的每个 API，在 0.2.2 上逐个核对过
+
+从 0.2.2-rc.5 的官方类型（`dsh-client-ui-chat` + `dsh-client-ui-conversation`）读到：
+
+| 依赖 | 0.2.2 上的形态 | 结论 |
+|---|---|---|
+| `useChat` | `standardProps` 里有 `useChat: UseChat` | ✅ |
+| `locations.getTurn` | `getTurn(turn: number): readonly string[]` | ✅ 签名与 0.1.6 一致 |
+| `tool-call` 节点 | `readonly root: ToolCallBlock` | ✅ |
+| 结果节点 | `interface ToolResultNode { kind: 'tool-result'; callId: string; … }` | ✅ |
+| **载荷** | **`meta?: unknown`** | ✅ **可达** |
+
+也就是说：**`fromChat` 这条读法在两个版本上都成立**，桌面端不是因为没有这些 API 而空白。
+
 **仍然没有证明的**：卡片出现在窗口里。工具执行成功是一回事，一轮对话把它的结果交给 turnTail
 渲染是另一回事，而后者需要一次真实的编辑对话。
 
