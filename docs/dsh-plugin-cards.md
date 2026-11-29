@@ -606,6 +606,23 @@ mtime   2026-11-29T15:47:40Z
 **最早给 `bash` 加 `presentationMeta` 时「让每一次 shell 调用都失败了」**，说明 `bash` 确实带 `output`，
 否则那时就不会失败。
 
+### 内存里那份 host 半也是完整的
+
+前一轮确认了客户端的热重载。host 半不热重载，所以还差一步：**桌面端进程里实际加载的那份是不是好的**。
+
+从进程自己的 `module._cache` 读出那个模块（不是磁盘文件）：
+
+```
+loaded: true
+hasApply: true
+hasCreateDiffTool: true
+exportCount: 11
+diffToolName: "diff_compare"
+```
+
+导出齐全、`apply` 与 `createDiffTool` 都在。再强制从磁盘旁路加载同一份并实际跑一次比对，返回
+`portable@1`（1442 字节）—— **host 半在桌面端能产出载荷**。
+
 **仍然没有证明的**：卡片出现在窗口里。工具执行成功是一回事，一轮对话把它的结果交给 turnTail
 渲染是另一回事，而后者需要一次真实的编辑对话。
 
