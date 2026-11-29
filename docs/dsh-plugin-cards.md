@@ -286,6 +286,17 @@ MATCH      the app is serving the build in this checkout
 所以这条也关了：**只要 bundle 内打包的是 development React 而宿主是 production React，
 dispatcher 就无法共享**。可行的方向只剩两个——改 DSH 加载器，或让打包时用宿主的 React 解析。
 
+### 第五条也评估过：把官网组件改成纯函数
+
+`RichHunkView` 336 行里有 6 处 hook，用途是**标尺视野**（`useRef` + `useState` + 滚动监听）和
+**`n` / `p` 键跳转**（`useEffect` 绑键盘）。这些都需要真实 DOM 与事件，**纯函数做不了**。
+
+而插件目前**完全没有这两项能力**（`client.ts` 里 `onScroll`/`keydown` 一次都没有）。也就是说：
+复用官网视图本可以带来**功能升级**，不是只有外观。
+
+代价：把官网组件改成无 hook 的纯函数，等于把这些能力从**官网本身**也删掉。那不是「一套渲染」，
+是「一套降级」。所以这条路不取。
+
 **已经排除的**：改 `external: ["react"]` / jsx-runtime 走宿主 / 各种 shim —— 三种都会让 55 个客户端
 入口全部 import 失败，应用起不来（见上表）。
 
