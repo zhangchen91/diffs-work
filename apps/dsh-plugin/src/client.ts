@@ -967,6 +967,16 @@ declare const __DIFFS_SITE_CSS__: string;
         }
       } catch { /* a snapshot that throws must not take the row down */ }
       var sessionId = props && typeof props.sessionId === "string" ? props.sessionId : "";
+      // `seq` fallback for 0.2.2, which passes no sessionId.
+      //
+      // Audited by deleting it: all 29 tests passed, and a real edit in the web app still drew its
+      // card. After the `fromChat` work the tail's main path reads the turn's tool results from the
+      // chat snapshot and never consults `ownerKey`; the store fallback below does use it, but that
+      // path claims every unclaimed record before comparing, so an empty key still matches.
+      //
+      // Kept rather than removed: the desktop's tail could reach the store path in an order the web
+      // app never does, and that cannot be checked from here. Removing it would be a guess dressed
+      // as a cleanup, and the cost of keeping it is one line.
       var ownerKey = sessionId !== "" ? sessionId : "seq:" + String((props as any).seq ?? "?");
       // One card per FILE in this turn.
       //
