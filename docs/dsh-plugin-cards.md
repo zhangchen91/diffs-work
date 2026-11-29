@@ -138,7 +138,24 @@ Desktop 进程，`tool.call.toolview` 里有 **7 个 `@diffs/dsh-plugin` 注册�
 `highlight.ts`（语法高亮）、`token-colours.ts`（配色）、`diff-metrics.ts`（行度量）、
 `ruler-marks.ts`（标尺位置计算）。
 
-## 桌面端与 Web 端用的是同一份代码（已核实）
+## 桌面端和 Web 端跑的不是同一个 DSH 版本（重要）
+
+有人反馈「桌面端还是空的」。查桌面端实际加载的页面，`__DSH_BOOT__` 里写得很清楚：
+
+| | 版本 |
+|---|---|
+| 桌面应用（`/Applications/DeepSeek Harness.app`） | **0.2.2-rc.5** |
+| 本仓库 checkout（`deepseek-harness`） | **0.1.6-alpha.2** |
+
+**插件的 `client.js` 是同一份**（两个 profile 都软链到 `diffs.work/apps/dsh-plugin`），但
+**宿主暴露给它的 API 可能不同** —— `turnTail` 的 owner props、标准 props、加载方式都随版本变化。
+
+所以：在 Web 端（0.1.6）验证通过，**不能证明桌面端（0.2.2）也是这样**。之前把「桌面端空」
+归因于进程旧、或归因于代码错误，都可能是错的——前提就不成立。
+
+要真正验证桌面端，需要在 **0.2.2-rc.5** 的 checkout 上构建插件并测试，或者让插件对两个版本都成立。
+
+## 桌面端与 Web 端用的是同一份插件代码（已核实）
 
 有人反馈「桌面端还是空的」。核实结论：**两端行为应当一致**，差异不在代码。
 
