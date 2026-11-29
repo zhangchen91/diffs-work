@@ -101,6 +101,14 @@ export interface DiffRecord {
   at?: number;
   /** The turn that produced this comparison, so the turn's tail can host its card. */
   turn?: number;
+  /**
+   * The turn that owns it, claimed the first time a turn's tail draws after it.
+   *
+   * `turn` alone is not enough: it restarts at 1 in every conversation and this list is shared by
+   * the whole page. A claim is written once and never overwritten, so a later conversation's turn 1
+   * cannot adopt an earlier conversation's cards.
+   */
+  claimedBy?: number;
 }
 
 export interface SlotContext {

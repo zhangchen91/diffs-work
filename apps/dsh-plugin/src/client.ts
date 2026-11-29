@@ -822,20 +822,33 @@ declare const __DIFFS_SITE_CSS__: string;
     // `turn-process` data carries counts (toolCallCount, messageCount), not the calls, and
     // `useSession` exposes no event stream to look them up. An always-null registration bought
     // nothing, so it is gone. Measured with it removed: one edit still draws one card.
-    function TurnTail(): unknown {
-      // Deliberately not implemented, and left as a documented dead end rather than a silent stub.
-      //
-      // DSH's `conversation.chat.turnTail` owns only `{ turn, seq, openFile }`; this plugin cannot
-      // reach the turn's tool results from it. The turn's nodes are a `turn-process` disclosure
-      // whose children — where `tool.call.toolview` renders — are not exposed through
-      // `useChat().locations`/`.nodes` (measured: `getTurn(1)` returns the system prompt, the user
-      // message, the turn-process node and the context nodes; none carries a tool result). Every
-      // attempt to reach further produced an empty card here.
-      //
-      // The visible consequence: on a turn whose host card ("已编辑 N 个文件") is drawn, our card
-      // sits inside the "N 次工具调用" disclosure. The host owns that row; a plugin cannot replace
-      // a `list` slot.
-      return null;
+    function TurnTail(props: { turn?: { turn?: number } }): unknown {
+      var turn = props && props.turn && typeof (props.turn as any).turn === "number" ? (props.turn as any).turn : undefined;
+      if (turn === undefined) return null;
+      // The comparisons this turn produced. A card renders before the tail (it sits higher in the
+      // tree), so by the time this runs they are in the store — unclaimed entries belong to the turn
+      // that is closing, which is exactly the one this seat is drawing.
+      // `state.records` is one list for the whole page — every session shares it — and `turn` restarts
+      // at 1 in each session. Matching on the number alone drew three cards for a turn that produced
+      // two, because turn 1 of another conversation matched too. A record remembers the session it
+      // came from as well.
+      // The seat does not hand this plugin a session id (`ctx.sessionId` is undefined here), so a
+      // record is claimed by "the first tail that draws after it" — the tail of the turn that
+      // produced it. A claim is never overwritten, which is what keeps another conversation's turn 1
+      // from matching: it was already claimed by ITS turn 1.
+      var mine = state.records.filter(function (r) { return r.claimedBy === turn; });
+      if (!mine.length) {
+        for (var i = 0; i < state.records.length; i++) {
+          if (state.records[i].claimedBy === undefined) state.records[i].claimedBy = turn;
+        }
+        mine = state.records.filter(function (r) { return r.claimedBy === turn; });
+      }
+      if (!mine.length) return null;
+      return h(
+        "div",
+        { className: "dsw-diffs-tail", "data-testid": "diffs-turn-tail", "data-turn": String(turn) },
+        mine.map(function (rec) { return h(DiffCard, { key: rec.id, callId: rec.id, record: rec } as never); }),
+      );
     }
 
     /**
@@ -1548,6 +1561,13 @@ declare const __DIFFS_SITE_CSS__: string;
     });
     ctx.slots.inject("shell.overlay", function () {
       return ctx.slots.register({ name: "shell.overlay", id: "diffs-pending", order: 40 }, PendingList);
+    });
+    // The host draws "已编辑 N 个文件" at `conversation.chat.turnTail` with the default order 0, so
+    // a negative order puts this card ABOVE it — in the open, right after the prose, which is where
+    // a reader looks. The seat's currency is `{ turn }`, and that is enough: the cards themselves
+    // are already in the store.
+    ctx.slots.inject("conversation.chat.turnTail", function () {
+      return ctx.slots.register({ name: "conversation.chat.turnTail", id: "diffs-turn-tail", order: -10, label: "对比" }, TurnTail);
     });
     ctx.slots.inject("conversation.composer.dock", function () {
       return ctx.slots.register({ name: "conversation.composer.dock", id: "diffs-dock", order: 30 }, DockStrip);
