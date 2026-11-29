@@ -1302,12 +1302,21 @@ import { rulerMarksFrom } from "../../../packages/diff-ui/src/lib/ruler-marks";
         [],
       );
       var latest = state.records[0];
+      // Nothing worth a row means no row. The strip used to be permanent and announced the local
+      // viewer's absence on every session — a status line about a feature the reader had not asked
+      // for, taking a line above the composer before they had done anything. It now appears only
+      // once this session has a comparison to report.
+      if (!latest) return null;
       return h(
         "div",
         { className: "dsw-diffs-dock", "data-testid": "diffs-dock" },
-        h("span", { className: "dsw-diffs-dot" + (alive ? "" : " off") }),
-        h("span", null, alive ? "本地视图在线" : "本地视图未运行（diffs local）"),
-        latest ? h("span", null, "· 最近：" + latest.name + " +" + latest.added + " -" + latest.removed) : null,
+        // The viewer's state is an indicator, not a sentence: "未运行（diffs local）" is help for a
+        // link the reader may never click.
+        h("span", {
+          className: "dsw-diffs-dot" + (alive ? "" : " off"),
+          title: alive ? "本地视图在线" : "本地视图未运行：diffs local",
+        }),
+        h("span", { className: "dsw-diffs-recent" }, latest.name + " +" + latest.added + " -" + latest.removed),
         h("button", { type: "button", className: "dsw-diffs-btn", onClick: function () { state.open = !state.open; notify(); } }, "对比记录"),
       );
     }
