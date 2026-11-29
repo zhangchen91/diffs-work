@@ -857,51 +857,57 @@ declare const __DIFFS_SITE_CSS__: string;
     // `turn-process` data carries counts (toolCallCount, messageCount), not the calls, and
     // `useSession` exposes no event stream to look them up. An always-null registration bought
     // nothing, so it is gone. Measured with it removed: one edit still draws one card.
-    function TurnTail(props: { turn?: { turn?: number } }): unknown {
+    function TurnTail(props: { turn?: { turn?: number }; sessionId?: string }): unknown {
       var turn = props && props.turn && typeof (props.turn as any).turn === "number" ? (props.turn as any).turn : undefined;
       if (turn === undefined) return null;
-      // The comparisons this turn produced. A card renders before the tail (it sits higher in the
-      // tree), so by the time this runs they are in the store — unclaimed entries belong to the turn
-      // that is closing, which is exactly the one this seat is drawing.
-      // `state.records` is one list for the whole page — every session shares it — and `turn` restarts
-      // at 1 in each session. Matching on the number alone drew three cards for a turn that produced
-      // two, because turn 1 of another conversation matched too. A record remembers the session it
-      // came from as well.
-      // The seat does not hand this plugin a session id (`ctx.sessionId` is undefined here), so a
-      // record is claimed by "the first tail that draws after it" — the tail of the turn that
-      // produced it. A claim is never overwritten, which is what keeps another conversation's turn 1
-      // from matching: it was already claimed by ITS turn 1.
-      // Which records belong to THIS turn.
+      // The conversation AND the turn, together.
       //
-      // Everything keyed by `turn` fails: it restarts at 1 in every conversation and this store is
-      // shared by the whole page, so turn 1 kept adopting every earlier record (measured: each run
-      // drew its own card plus the previous run's). The seat hands no session id, and time windows
-      // reached backwards too.
+      // For many rounds this file claimed the seat supplied no conversation id and six ownership
+      // schemes were tried against that absence — turn number, a recency window, the tail's seq, a
+      // monotonic watermark, filename de-duplication, a per-instance key. All six failed, in both
+      // directions: a new turn could adopt a history card, or lose its own.
       //
-      // What is exact: the store is newest-first and every record carries a monotonic sequence
-      // number. A tail is owed exactly the records produced since the previous tail drew — one
-      // contiguous prefix — so a watermark is enough, and nothing can be delivered twice.
-      var mine = state.records.filter(function (r) { return r.claimedBy === turn; });
+      // The id was there the whole time: `sessionId` is a standard slot prop, and the omission here
+      // was a narrow TypeScript signature that never declared it. Measured:
+      //   { sessionId: "session-0fc78de2-…", turn, seq, openFile, … }
+      // With it, ownership is simply the pair — no heuristics.
+      var sessionId = props && typeof props.sessionId === "string" ? props.sessionId : "";
+      if (sessionId === "") return null;
+      // One card per FILE in this turn.
+      //
+      // A turn legitimately records the same file twice — the `edit` writes one, a following `bash`
+      // that verifies or re-touches it writes another — and both drew, putting two identical cards
+      // on screen for one change. `state.records` is newest-first, so the first is the one to keep.
+      //
+      // Keyed by the record's NAME, and only when it has one: an earlier attempt at filename
+      // de-duplication keyed on a possibly-empty path and collapsed a whole turn to nothing. A
+      // nameless record falls back to its id, which never collides with a name.
+      var seen: Record<string, boolean> = {};
+      var mine = state.records.filter(function (r) {
+        if (r.session !== sessionId || r.turn !== turn) return false;
+        var key = typeof r.name === "string" && r.name !== "" ? "n:" + r.name : "i:" + r.id;
+        if (seen[key] === true) return false;
+        seen[key] = true;
+        return true;
+      });
       if (!mine.length) {
-        var watermark = Number((globalThis as any).__diffsWatermark ?? -1);
-        for (var i = state.records.length - 1; i >= 0; i--) {
-          var candidate = state.records[i];
-          if (candidate.claimedBy !== undefined) continue;
-          if (Number((candidate as any).seq ?? -1) <= watermark) continue;
-          candidate.claimedBy = turn;
+        // A card cannot know its turn when it draws (a `tool-result` node carries `seq` but no
+        // `turn`), so the tail that follows it stamps both: the pair is the identity, and a stamp is
+        // written once, so a later conversation can never take it.
+        for (var i = 0; i < state.records.length; i++) {
+          var r = state.records[i];
+          if (r.session === undefined) { r.session = sessionId; r.turn = turn; }
         }
-        // KNOWN LIMITATION, measured twice and not solved: a card that belongs to an EARLIER
-        // conversation can re-render after this tail (a history row scrolling into view does it), land
-        // above the watermark, and be claimed by the next turn — observed as all-ops-gen.cjs appearing
-        // beside ts.before.ts. Raising the watermark past the newest record fixes that and empties the
-        // turn instead, because the turn's own records arrive in the same batch.
-        //
-        // The real fix is to know the conversation, and this seat has no id for it; the store is
-        // page-wide. Until that exists, prefer a stray card over a missing one.
-        var newest = 0;
-        for (var w = 0; w < state.records.length; w++) newest = Math.max(newest, Number((state.records[w] as any).seq ?? 0));
-        (globalThis as any).__diffsWatermark = newest;
-        mine = state.records.filter(function (r) { return r.claimedBy === turn; });
+        // Re-apply the SAME per-file de-duplication. Re-filtering on the pair alone dropped the
+        // `seen` map and drew every record for the turn — measured: one edit, two identical cards.
+        var seen2: Record<string, boolean> = {};
+        mine = state.records.filter(function (r) {
+          if (r.session !== sessionId || r.turn !== turn) return false;
+          var key = typeof r.name === "string" && r.name !== "" ? "n:" + r.name : "i:" + r.id;
+          if (seen2[key] === true) return false;
+          seen2[key] = true;
+          return true;
+        });
       }
       if (!mine.length) return null;
       return h(
