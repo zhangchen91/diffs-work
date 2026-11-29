@@ -90,7 +90,12 @@ node scripts/inspect-session-cards.mjs <session 目录>
 
 **验证到哪一步**：浏览器解析出的规则是 `@media (max-width: 760px) { .dsw-2p { grid-template-columns: 4px 1fr; } … }`；
 把同一组声明手动应用，网格确实变成 `4px + 901px` 的单列。1700px 宽时查询不匹配、保持两列。
-**没有做的是**在真实窄窗口里目视确认 —— 本机的浏览器自动化改不了视口宽度。
+**媒体查询机制本身验证过**：在一个 600px 宽的 iframe 里（iframe 有自己的视口），同样写法的
+规则把网格变成了 `4px 580px` 单列。
+
+**没有做的**：在本应用的真实窄窗口里目视确认。本机的浏览器自动化改不了视口
+（`Emulation.setDeviceMetricsOverride` 被拒，`newPage` 不接受尺寸参数），
+把插件样式表塞进 iframe 也不成立（只注入了 8956 字节，样式未生效）。
 
 ## 改完插件之后需要重启吗：不需要，先查它到底在跑什么
 
