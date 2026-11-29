@@ -138,6 +138,22 @@ Desktop 进程，`tool.call.toolview` 里有 **7 个 `@diffs/dsh-plugin` 注册�
 `highlight.ts`（语法高亮）、`token-colours.ts`（配色）、`diff-metrics.ts`（行度量）、
 `ruler-marks.ts`（标尺位置计算）。
 
+## 已知缺陷：正文卡片偶尔拿不到（或拿错）本轮的差异
+
+`conversation.chat.turnTail` 里那张卡，归属判断依赖一个**插件拿不到的**信息：会话身份。
+
+这个 seat 只给 `{ turn, seq, openFile }`，而 `turn` **在每个会话都从 1 开始**，卡片 store 又是
+整个页面共享的。于是：
+
+- 先看过历史会话，再开新会话 → 新回合的 tail 可能拿到**历史卡片**
+- 或者反之 → 历史会话用 turn 1 认领过之后，**新会话的 turn 1 拿不到自己的卡**（卡片退回折叠区）
+
+**试过并失败**的判据（都实测过，不要重试）：`turn` 号、时间窗口、tail 的 `seq`、单调序号水位、
+按文件名去重、每个 tail 实例独立 key。每一种要么串卡，要么一张都拿不到。
+
+**根治需要 DSH 侧**：让 tail 的 owner props 带上会话 id（或让插件能读到 `ctx.sessionId`）。
+在此之前，工具视图（折叠区里那张）的归属**永远正确**，因为它按 call id 派发。
+
 ## 已知边界（不打算含糊）
 
 - **PDF 只比文本层**：扫描件（没有文字层）报「某页没有文本层」，不会假装比过。
