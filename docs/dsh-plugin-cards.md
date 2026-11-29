@@ -273,6 +273,28 @@ curl -s http://127.0.0.1:9230/json/list
 **它回答不了的**（试过，别重试）：CJS 模块缓存有 838 条但没有插件（ESM/bundle 不进这个缓存，
 所以这什么也证明不了）；在这个 VM 里 `import()` 报 `ERR_VM_DYNAMIC_IMPORT_CALLBACK_MISSING`。
 
+### 通过它加载插件的 host 半（能做）
+
+`process.getBuiltinModule('module').createRequire(...)` 拿到 `require`，就可以在那个进程里**真正
+加载插件并看它导出了什么**：
+
+```json
+{ "name": "diffs", "inject": ["tools","commands"],
+  "exports": ["Config","DEFAULT_LOCAL_URL","DIFF_TOOL_NAME", …] }
+```
+
+并且能读到文件本身：
+
+```
+version 0.2.0 | hasPreStep true | hasCopyCheck true | hasShell true
+mtime   2026-11-29T15:47:40Z
+```
+
+**结论：桌面端加载的 host 半就是最新的构建**（md5 与仓库里的 `lib/index.js` 完全相同）。
+
+注意 `inject` 读出来是 `["tools","commands"]`，而源码写的是 `['tools','commands','agents','jobs']` ——
+这是加载时的投影，**不是版本差异**。差一点据此判断"桌面端是旧版"，靠 md5 对比才排除。
+
 也就是说：这个端点能看进程，但**不能问它"插件挂载了没有"**。要回答那个问题，仍然需要一次真实
 的编辑——`node scripts/check-desktop-plugin.mjs` 最后一行会显示最近有没有人用过。
 
