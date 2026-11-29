@@ -32,9 +32,14 @@ export interface TokenColour {
  * present; the site maps the same names to its own theme in `globals.css`.
  */
 export const TOKEN_COLOURS: Readonly<Record<TokenKind, TokenColour>> = {
-  comment: { variable: "--dsw-color-text-tertiary", fallback: "#8b949e", italic: true, siteClass: "text-slate-500 italic" },
-  string: { variable: "--dsw-color-string", fallback: "#7ee2b8", italic: false, siteClass: "text-emerald-300/80" },
-  keyword: { variable: "--dsw-color-keyword", fallback: "#8ecdf5", italic: false, siteClass: "text-sky-300/90" },
+  // Fallbacks chosen for a LIGHT panel: the host's variables are absent in the DSH card, so these
+  // are the colours a reader actually sees there. The earlier values (#8b949e / #7ee2b8 / #8ecdf5)
+  // were the dark-theme palette, and on the card's white background they were roughly 2:1 — the code
+  // was there and could not be read. These are the same hues, darkened until text on white clears
+  // 4.5:1.
+  comment: { variable: "--dsw-color-text-tertiary", fallback: "#5c6470", italic: true, siteClass: "text-slate-500 italic" },
+  string: { variable: "--dsw-color-string", fallback: "#0f7a52", italic: false, siteClass: "text-emerald-300/80" },
+  keyword: { variable: "--dsw-color-keyword", fallback: "#0a5fa8", italic: false, siteClass: "text-sky-300/90" },
 };
 
 /**
