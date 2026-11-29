@@ -292,6 +292,19 @@ mtime   2026-11-29T15:47:40Z
 
 **结论：桌面端加载的 host 半就是最新的构建**（md5 与仓库里的 `lib/index.js` 完全相同）。
 
+而且它在那个进程里**真的能跑**。用同一个 `require` 调 `createDiffTool()` 并执行一次比对：
+
+```json
+{ "ok": true, "hasPortable": true,
+  "head": "{\"schema\":\"diffs.work/portable@1\",\"kind\":\"binary\",
+           \"summary\":\"2 insertion(s) / 2 deletion(s) across 1 part(s)\"}" }
+```
+
+也就是说：桌面端里**插件可加载、工具可执行、载荷能产出**。这三件此前都是"应该"，现在是实测。
+
+**仍然没有证明的**：卡片出现在窗口里。工具执行成功是一回事，一轮对话把它的结果交给 turnTail
+渲染是另一回事，而后者需要一次真实的编辑对话。
+
 注意 `inject` 读出来是 `["tools","commands"]`，而源码写的是 `['tools','commands','agents','jobs']` ——
 这是加载时的投影，**不是版本差异**。差一点据此判断"桌面端是旧版"，靠 md5 对比才排除。
 
