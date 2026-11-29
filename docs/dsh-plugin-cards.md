@@ -284,7 +284,23 @@ curl -s http://127.0.0.1:9230/json/list
 工具视图挂载时 —— 它默认在折叠区里，不挂载。
 
 **所以要么改协议**（host 侧让一条命令产出多条 tool result，或让 `presentationMeta` 支持数组），
-**要么在折叠区之外先把 payload 读出来**（比如 `turnTail` 通过 `useChat` 直接读工具结果节点 —— 尚未验证可行）。
+**要么在折叠区之外先把 payload 读出来**。
+
+### 出口 2 的实测进展（`turnTail` 能不能直接读工具结果）
+
+在 turnTail 里调用 `useChat(s => s)`，`locations.getTurn(turn)` 返回 13 个节点，其中有：
+
+```
+{ kind: "tool-call", rootKeys: ["kind","seq","time","callId","call","callTime","content","isError"],
+  rootKind: "tool-result" }
+```
+
+**`root` 就是 `tool-result`，`meta` 可达。** 所以这条路技术上成立 —— 之前判断「拿不到工具结果」是错的，
+平铺节点里确实没有，但它藏在 `tool-call` 节点的 `root` 字段里。
+
+**尚未验证的部分**：用 bash 多文件场景时，`meta` 里是不是 `files` 数组（探测时该次只读到单文件结构，
+且第二次探测 `tool-call` 节点没有出现 —— 结果不稳定）。要继续验证，探测要打完整 `meta` 的键名，
+并且确认 `tool-call` 节点在 `getTurn` 里的出现条件。
 
 **下一步该从哪下手**：需要一个在**折叠区之外**、又能拿到完整 `block` 的时机 —— 工具视图挂载时不可靠，
 `turnTail` 又拿不到 `block`。可能的出口是让 host 半把 `meta.files` 拆成**多次 tool result**，
