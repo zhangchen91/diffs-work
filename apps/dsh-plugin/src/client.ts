@@ -669,6 +669,11 @@ declare const __DIFFS_SITE_CSS__: string;
   ].join("");
 
   function ensureStyle(doc: Document): HTMLStyleElement {
+    // Idempotent: install once per document. Without the lookup every call appended another copy —
+    // measured at 123 identical <style> tags on one page — and the plugin's lifetime cleanup then
+    // removed only the last of them.
+    var existing = doc.querySelector ? doc.querySelector('style[data-plugin="' + ID + '"]') : null;
+    if (existing) return existing as HTMLStyleElement;
     var el = doc.createElement("style");
     el.setAttribute("data-plugin", ID);
     el.textContent = CSS;
@@ -1966,11 +1971,20 @@ declare const __DIFFS_SITE_CSS__: string;
               (doc.head ?? doc.documentElement).appendChild(siteStyle);
             }
           } catch { /* a missing stylesheet must not break the plugin */ }
+          // The stylesheet goes in FIRST and unconditionally. It used to be installed inside
+          // `ctx.effect`, which meant a host whose context lacks that method — or whose `effect`
+          // throws — rendered the card with no CSS at all: every row unstyled, the whole thing
+          // reading as an empty card. A missing stylesheet is indistinguishable from an empty diff
+          // to a reader, so this must not depend on anything optional.
+          var styleTag: HTMLStyleElement | null = null;
+          if (doc) {
+            try { styleTag = ensureStyle(doc as Document); } catch { /* head may not exist yet */ }
+          }
+          // Cleanup is still scoped to the plugin's lifetime when the host offers one.
           if (doc && typeof ctx.effect === "function") {
             ctx.effect(function () {
-              var tag = ensureStyle(doc as Document);
               return function () {
-                if (tag.parentNode) tag.parentNode.removeChild(tag);
+                if (styleTag && styleTag.parentNode) styleTag.parentNode.removeChild(styleTag);
               };
             });
           }
