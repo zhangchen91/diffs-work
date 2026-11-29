@@ -308,6 +308,10 @@ export const inject = ['tools', 'commands', 'agents', 'jobs'];
 
 /** Apply the plugin. Never throws: a broken tool must not block a DSH profile. */
 export function apply(ctx: DshContext, config: DiffsConfig = {}): void {
+  // The doc above promises this never throws. `ctx.logger?.` guards a missing logger but not a
+  // missing ctx, and `apply(undefined)` propagated a TypeError — measured. A host calling this with
+  // nothing must get nothing, not a crash on the way to a working profile.
+  if (ctx === null || ctx === undefined) return;
   const resolved: Required<DiffsConfig> = {
     localUrl: config.localUrl || process.env.DIFFS_LOCAL_URL || DEFAULT_LOCAL_URL,
     tool: config.tool !== false,

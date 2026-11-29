@@ -154,3 +154,12 @@ test("every option the code honours is declared in the Config schema", async () 
     assert.ok(declared.includes(name), `Config is missing "${name}" (has: ${declared.join(", ") || "none"})`);
   }
 });
+
+test("apply never throws, as its doc claims", () => {
+  // "Never throws: a broken tool must not block a DSH profile." That promise is what lets a profile
+  // boot with this plugin installed and broken. Two ways it can be violated: a ctx that is not
+  // there at all, and one whose every method throws.
+  assert.doesNotThrow(() => apply(undefined, {}), "a missing ctx must not throw");
+  const hostile = new Proxy({}, { get: () => () => { throw new Error("hostile"); } });
+  assert.doesNotThrow(() => apply(hostile, {}), "a ctx whose methods throw must not throw");
+});
