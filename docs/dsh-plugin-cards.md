@@ -71,6 +71,7 @@ node scripts/inspect-session-cards.mjs <session 目录>
 | `dsh-card-dark-syntax.png` | 深色主题下语法色可读（关键字亮蓝、字符串亮绿） |
 | `dsh-pending-scoped.png` | 「待处理对比」只列本会话的 2 条，不是整页的 50 条 |
 | `dsh-dock-quiet.png` | 输入框上方不再有常驻横条 |
+| `dsh-card-write-created.png` | `write` 新建文件：旧版为空、新版三行、`+3 -0` |
 
 过时的截图已删除 —— 留着它们会让读者以为现状还是那样。
 
