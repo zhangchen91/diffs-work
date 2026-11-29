@@ -349,6 +349,14 @@ test("the tail draws a card for a host that passes no sessionId (DSH 0.2.2)", ()
   };
   mod.__internals.recordCard(mod.__internals.toDiff({ callId: "c1", name: "edit", meta: payload }));
 
+  // NOTE: this test does NOT protect the `seq` fallback. Audited by deleting the fallback and
+  // rerunning the suite — all 29 still passed, and the app still drew its card. The fallback is only
+  // reached on the store path, and that path claims every unclaimed record before it compares, so
+  // an empty ownerKey still matches. The `fromChat` path — the one the web app uses — never reads
+  // ownerKey at all.
+  //
+  // Kept as a behaviour assertion (0.2.2 props produce a tail with the payload), and recorded here
+  // so nobody mistakes it for coverage of the fallback.
   const tree = mod.__internals.turnTail({ turn: { turn: 1 }, seq: 42 });
   assert.ok(tree !== null && tree !== undefined, "0.2.2 props must still yield a tail");
   const html = JSON.stringify(tree);
