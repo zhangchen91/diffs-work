@@ -260,6 +260,28 @@ curl -s http://127.0.0.1:9230/json/list
 
 唯一的破坏性差异是 `turnTail` 少了 `sessionId` —— 也就是让桌面端卡片永不显示的那一个。
 
+## 已知缺陷：一条命令改多个文件，只显示第一个
+
+**现象**：`cd dv && sed -i '' -e 's/a/b/' multi.ts && sed -i '' -e 's/c/d/' single.ts`
+改了两个文件，但对话里只出现 `multi.ts` 一张卡片。
+
+**已确认**：host 侧完全正确。`node scripts/inspect-session-cards.mjs` 显示会话里两张卡都在
+（`multi.ts` 和 `single.ts`，各 `+1/-1`）。**丢在客户端**。
+
+**原因**：`parseResult` 只取 `meta.files[0]`；记录是在卡片渲染时创建的，而 `turnTail` 渲染卡片用的是
+已存下的 record（`record: rec`，没有 `block`），那时多文件载荷已经收敛成一条。
+
+**试过但没成功的修法**（别重试）：
+
+| 尝试 | 结果 |
+|---|---|
+| `toDiffs()` 返回全部文件，在卡片 effect 里逐个 `record()` | 仍只有 1 张：`props.block` 在 turnTail 路径上是 `undefined`（实测 `hasBlock: false`） |
+| 把记录提到 `EditCard` 的 `useEffect` 里 | 仍只有 1 张：`EditCard` 渲染在折叠区内，默认不挂载，effect 不执行 |
+
+**下一步该从哪下手**：需要一个在**折叠区之外**、又能拿到完整 `block` 的时机 —— 工具视图挂载时不可靠，
+`turnTail` 又拿不到 `block`。可能的出口是让 host 半把 `meta.files` 拆成**多次 tool result**，
+而不是一个结果里塞多份。那不改变客户端结构，值得先试。
+
 ## 已知缺陷：正文卡片偶尔拿不到（或拿错）本轮的差异
 
 `conversation.chat.turnTail` 里那张卡，归属判断依赖一个**插件拿不到的**信息：会话身份。
