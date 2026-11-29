@@ -48,7 +48,9 @@ import { rulerMarksFrom } from "../../../packages/diff-ui/src/lib/ruler-marks";
 // compiled stylesheet once (it carries no preflight reset, so it cannot restyle the host).
 import { RichHunkView } from "../../../packages/diff-ui/src/views/hunk-view";
 import { I18nProvider } from "../../../packages/i18n/src/index";
-import siteCssText from "../../website/out/assets/index-K4hAiAEH.css";
+// Injected by scripts/build-dsh-plugin.mjs as a build-time constant: the compiled stylesheet's file
+// name carries a content hash, and the file does not exist at all on a clean checkout.
+declare const __DIFFS_SITE_CSS__: string;
 
 ;(function () {
   "use strict";
@@ -1493,10 +1495,10 @@ import siteCssText from "../../website/out/assets/index-K4hAiAEH.css";
           // the two lines the other way round, `var doc` hoisting made it `undefined` here and the
           // stylesheet was silently never installed.
           try {
-            if (doc && siteCssText && !doc.getElementById("diffs-site-css")) {
+            if (doc && typeof __DIFFS_SITE_CSS__ === "string" && __DIFFS_SITE_CSS__ !== "" && !doc.getElementById("diffs-site-css")) {
               var siteStyle = doc.createElement("style");
               siteStyle.id = "diffs-site-css";
-              siteStyle.textContent = String(siteCssText);
+              siteStyle.textContent = String(__DIFFS_SITE_CSS__);
               (doc.head ?? doc.documentElement).appendChild(siteStyle);
             }
           } catch { /* a missing stylesheet must not break the plugin */ }

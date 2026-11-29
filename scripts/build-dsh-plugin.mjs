@@ -1,13 +1,33 @@
 /** Bundle apps/dsh-plugin/src/index.ts → apps/dsh-plugin/lib/index.js (plain ESM, node). */
 import { build } from "esbuild";
 import { copyFile, mkdir } from "node:fs/promises";
-import { existsSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(fileURLToPath(new URL("..", import.meta.url)));
 /** Stamp the browser half so a running page can report which build it loaded. */
 const BUILD_STAMP = new Date().toISOString().replace(/[-:T]/g, "").slice(0, 14);
+
+/**
+ * The compiled site stylesheet, for injection into the host page.
+ *
+ * Read at build time as a constant: its file name carries a content hash and the file does not
+ * exist on a clean checkout, so importing it by name would break the build on CI. Without it the
+ * card still works; only the opt-in site view needs the styles.
+ * @returns the CSS text, or an empty string when the site has not been built.
+ */
+function readSiteCss() {
+  const assets = path.join(ROOT, "apps/website/out/assets");
+  if (!existsSync(assets)) return "";
+  const css = readdirSync(assets).filter((name) => name.endsWith(".css"));
+  if (css.length === 0) return "";
+  // The entry stylesheet is the largest; the rest are chunks.
+  const largest = css
+    .map((name) => ({ name, size: readFileSync(path.join(assets, name)).length }))
+    .sort((left, right) => right.size - left.size)[0];
+  return readFileSync(path.join(assets, largest.name), "utf8");
+}
 
 // Browser half: TypeScript source → one IIFE for the client module table.
 // It must stay a single self-contained file (no imports survive), because the host
@@ -23,7 +43,14 @@ await build({
   legalComments: "none",
   // the type-only import disappears on its own; everything else must stay inline
   external: [],
-  define: { __DIFFS_BUILD_STAMP__: JSON.stringify(BUILD_STAMP) },
+  define: {
+    __DIFFS_BUILD_STAMP__: JSON.stringify(BUILD_STAMP),
+    // The site's stylesheet, when the site has been built. Its name carries a content hash, and on a
+    // clean checkout the file does not exist yet — so it is injected as a constant and the bundle
+    // builds either way. Without it the card's own renderer still works; only the opt-in site view
+    // needs it.
+    __DIFFS_SITE_CSS__: JSON.stringify(readSiteCss()),
+  },
   // The site's compiled stylesheet rides along: the card renders the site's own `RichHunkView`,
   // which paints with Tailwind classes the host does not ship. It carries no preflight reset, so
   // injecting it cannot restyle the host.

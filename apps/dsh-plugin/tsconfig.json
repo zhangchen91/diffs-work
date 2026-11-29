@@ -18,7 +18,8 @@
     "typeRoots": [
       "../../node_modules/.pnpm/@types+node@22.20.7/node_modules/@types"
     ],
-    "allowImportingTsExtensions": true
+    "allowImportingTsExtensions": true,
+    "jsx": "react-jsx"
   },
   "include": [
     "src/**/*.ts"
