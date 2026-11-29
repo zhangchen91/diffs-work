@@ -305,6 +305,20 @@ mtime   2026-11-29T15:47:40Z
 **仍然没有证明的**：卡片出现在窗口里。工具执行成功是一回事，一轮对话把它的结果交给 turnTail
 渲染是另一回事，而后者需要一次真实的编辑对话。
 
+### 桌面端证据链（逐环节实测）
+
+| 环节 | 怎么确认 | 结果 |
+|---|---|---|
+| 加载的客户端 bundle 是当前构建 | `check-desktop-plugin.mjs` 比构建戳 | `MATCH` |
+| bundle 含全部渲染修复 | 在桌面进程里 grep 文件 | `getTurn` / `toDiffs` / `seq:` / `data-ds-dark-theme` / `--dsw-alias-label-primary` 全部存在 |
+| 客户端席位已激活且排序正确 | `cordis_inspect_query` → Slots | `diffs-turn-tail` `order: -10`、`active: true`，排在宿主 `ui-deliverables` 之前 |
+| host 半是当前构建 | md5 对比 | 与仓库 `lib/index.js` 相同（`6f97be62…`） |
+| host 半能执行并产出载荷 | 在桌面进程里调 `createDiffTool().execute()` | 返回 `diffs.work/portable@1`，`2 insertion(s) / 2 deletion(s)` |
+| 工具包装逻辑在构建里 | grep | `WATCHED_FILE` / `WATCHED_SHELL` / `agent/pre-step` / `presentationMeta` 全部存在 |
+
+**六个环节全部实测通过。** 唯一没有观测的是第七个：一轮对话真的把载荷交给 turnTail 并画出来。
+那需要一次真实的编辑对话，工具调用成功不等于对话渲染成功。
+
 注意 `inject` 读出来是 `["tools","commands"]`，而源码写的是 `['tools','commands','agents','jobs']` ——
 这是加载时的投影，**不是版本差异**。差一点据此判断"桌面端是旧版"，靠 md5 对比才排除。
 
