@@ -109,6 +109,8 @@ export interface DiffRecord {
    * cannot adopt an earlier conversation's cards.
    */
   claimedBy?: number;
+  /** When the card was recorded, in epoch milliseconds: see the tail's recency window. */
+  at?: number;
 }
 
 export interface SlotContext {

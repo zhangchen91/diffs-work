@@ -109,6 +109,7 @@ declare const __DIFFS_SITE_CSS__: string;
     for (var i = 0; i < state.records.length; i++) {
       if (state.records[i].id === entry.id) return;
     }
+    entry.at = Date.now();
     state.records.unshift(entry);
     if (state.records.length > MAX_RECORDS) state.records.length = MAX_RECORDS;
     notify();
@@ -853,13 +854,24 @@ declare const __DIFFS_SITE_CSS__: string;
       // record is claimed by "the first tail that draws after it" — the tail of the turn that
       // produced it. A claim is never overwritten, which is what keeps another conversation's turn 1
       // from matching: it was already claimed by ITS turn 1.
+      // Only the cards THIS turn just produced.
+      //
+      // Ownership by turn number cannot work: `turn` restarts at 1 in every conversation and the
+      // store is shared by the page, so a new conversation inherited the previous one's cards
+      // (measured: a turn that edited ts.before.ts also drew the earlier session's card for
+      // diffs-v5.ts). The seat hands no session id. What does distinguish them is time: a card
+      // renders a few milliseconds before its turn's tail, so "unclaimed AND recent" is exactly
+      // "produced by the turn that is closing". A stale record from an earlier conversation is far
+      // older than this window and is never adopted.
+      var now = Date.now();
+      var RECENT_MS = 120_000;
       var mine = state.records.filter(function (r) { return r.claimedBy === turn; });
       if (!mine.length) {
-        // Claim what this turn produced — the cards render before this seat, so anything still
-        // unclaimed belongs to the turn that is closing. A claim is written once and never restored,
-        // so a conversation whose turn 1 draws later cannot adopt another conversation's cards.
         for (var i = 0; i < state.records.length; i++) {
-          if (state.records[i].claimedBy === undefined) state.records[i].claimedBy = turn;
+          var candidate = state.records[i];
+          if (candidate.claimedBy === undefined && now - Number(candidate.at ?? 0) <= RECENT_MS) {
+            candidate.claimedBy = turn;
+          }
         }
         mine = state.records.filter(function (r) { return r.claimedBy === turn; });
       }
