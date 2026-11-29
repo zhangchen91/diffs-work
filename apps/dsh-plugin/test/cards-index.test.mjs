@@ -8,7 +8,7 @@
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtemp, mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import os from "node:os";
 import { build } from "esbuild";
@@ -107,6 +107,18 @@ test("a payload whose presentationMeta never ran is not handed to the next call"
   //     SHIPPED one through the spread, which makes a stored payload look absent
   //   - a directory under `tmpdir` is declined as scratch, so nothing is stored for it at all
   const root = await mkdtemp(path.join(REPO, "apps/dsh-plugin/test/tmp-stale-"));
+  // These directories leaked into the repository: 56 files were committed under
+  // `test/tmp-stale-*/` because nothing removed them. A test that writes inside the checkout has to
+  // clean up after itself, or the next `git add -A` sweeps its litter into the history.
+  try {
+    await runStaleCheck(root);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+/** The body of the stale-payload check, so the caller can clean up around it. */
+async function runStaleCheck(root) {
   await writeFile(path.join(root, "first.ts"), "export const a = 1;\n");
   await writeFile(path.join(root, "second.ts"), "export const b = 2;\n");
 
@@ -154,7 +166,7 @@ test("a payload whose presentationMeta never ran is not handed to the next call"
   const described = JSON.stringify(wrapped.output.presentationMeta({}, {}));
   assert.ok(!described.includes("first.ts"), `the card leaked the previous file: ${described}`);
   assert.equal(described, JSON.stringify({ shipped: true }), `expected the shipped fallback, got ${described}`);
-});
+}
 
 test("the counts a card shows match the change", async () => {
   // The number a reader trusts most is "+N -M". Seven shapes, including the one that silently went
