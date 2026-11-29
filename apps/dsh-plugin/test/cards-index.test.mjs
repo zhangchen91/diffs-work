@@ -12,6 +12,10 @@ import { mkdtemp, mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import os from "node:os";
 import { build } from "esbuild";
+import { fileURLToPath } from "node:url";
+
+/** The repository root, for fixtures and for test directories that must not sit in tmpdir. */
+const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
 
 /** cards.ts imports the harness's own packages; they stay external and unused by these tests. */
 const EXTERNAL = ["@deepseek-ai/schemastery"];
@@ -92,19 +96,62 @@ test("indexing walks the directory a command cds into", async () => {
 // only the host path exercises. Left as a note rather than a green test that would assert nothing:
 // a passing test that checks the harness is worse than no test.
 
-// NOT TESTED HERE: the stale-payload guard in `shadow`, and what six rounds established.
-//
-// The guard is one `PENDING.delete` at the top of `execute`. Whether it is covered matters less than
-// the fact that the mechanism itself is sound — probed directly by exposing the map for one run:
-//
-//   after installCards      PENDING.size = 0
-//   after execute           PENDING.size = 1, keys = ['edit']
-//   after presentationMeta  a real payload (schema "diffs.work/portable@1"), PENDING back to 0
-//
-// So the chain works end to end in this process. Two traps cost a round each while looking for it:
-// `presentationMeta` lives on `output` (reading it off the wrapped definition reaches the shipped
-// one through the spread), and a root under `tmpdir` is declined as scratch, so nothing is stored.
-//
-// With both fixed a single call still works and a SEQUENCE of two does not, and the difference is
-// not in the guard. Rather than keep hunting inside a test harness, the behaviour is recorded here:
-// the guard is correct by inspection and the chain it sits in was verified by hand.
+test("a payload whose presentationMeta never ran is not handed to the next call", async () => {
+  // The plugin hands its comparison to the registry through a map keyed by tool name, written after
+  // execute and read in `presentationMeta`. If a call ends between those two points — it threw, or
+  // was cancelled — the entry used to survive, and the next call to the same tool would take the
+  // earlier file's comparison. A wrong card is worse than no card.
+  //
+  // Two traps cost six rounds of probing before this could be written:
+  //   - `presentationMeta` lives on `output`; reading it off the wrapped definition reaches the
+  //     SHIPPED one through the spread, which makes a stored payload look absent
+  //   - a directory under `tmpdir` is declined as scratch, so nothing is stored for it at all
+  const root = await mkdtemp(path.join(REPO, "apps/dsh-plugin/test/tmp-stale-"));
+  await writeFile(path.join(root, "first.ts"), "export const a = 1;\n");
+  await writeFile(path.join(root, "second.ts"), "export const b = 2;\n");
+
+  const shipped = {
+    name: "edit",
+    description: "fake edit",
+    parameters: {},
+    async execute(args) {
+      await writeFile(path.resolve(root, args.file_path), args.content);
+      return "ok";
+    },
+    output: { presentationMeta: () => ({ shipped: true }) },
+  };
+  const registered = new Map();
+  const ctx = {
+    tools: {
+      get: (name) => (name === "edit" ? registered.get("edit") ?? shipped : undefined),
+      register: (definition) => { registered.set(definition.name, definition); return () => {}; },
+    },
+    agents: { list: () => [{ id: "a1", ctx }] },
+    on: () => () => {},
+    get: () => undefined,
+  };
+  cards.installCards(ctx);
+  const wrapped = registered.get("edit");
+  assert.ok(wrapped && wrapped !== shipped, "edit must be shadowed");
+  const exec = { agent: { session: { header: { cwd: root } } } };
+
+  // First call produces a payload, and its presentationMeta is deliberately never called — the
+  // leftover is what the guard has to deal with.
+  await wrapped.execute({ file_path: "first.ts", content: "export const a = 9;\n" }, exec);
+  // Second call names a file that does not exist and that the fake cannot create, so `execute`
+  // produces no payload and cannot overwrite the entry. Without the guard, the FIRST call's card
+  // would be shown for this one — which is the bug, and what deleting the guard must make this catch.
+  const inner = shipped.execute;
+  shipped.execute = async () => "failed quietly";
+  try {
+    await wrapped.execute({ file_path: "missing.ts", content: "" }, exec);
+  } finally {
+    shipped.execute = inner;
+  }
+
+  // With the guard: the stale entry was cleared, this call stored nothing, so the card falls back
+  // to what the shipped tool reports. Without it, this would describe first.ts.
+  const described = JSON.stringify(wrapped.output.presentationMeta({}, {}));
+  assert.ok(!described.includes("first.ts"), `the card leaked the previous file: ${described}`);
+  assert.equal(described, JSON.stringify({ shipped: true }), `expected the shipped fallback, got ${described}`);
+});
