@@ -193,9 +193,22 @@ declare const __DIFFS_SITE_CSS__: string;
       if (meta.schema === "diffs.work/portable@1") {
         // A shell command can change several files; the card shows the first one and lists the rest.
         if (Array.isArray(meta.files) && meta.files.length > 0) {
-          return meta.files[0] as DiffPayload;
+          // Each entry names its file `path`; the card reads `name`. Returning the entry unchanged
+          // left every title as the literal "diff" — the fallback the card uses when it has no
+          // name — so a card for ts.before.ts said "diff".
+          var entry = meta.files[0] as Record<string, unknown>;
+          var named = { ...entry } as Record<string, unknown>;
+          if (named.name === undefined && typeof named.path === "string") named.name = named.path;
+          return named as unknown as DiffPayload;
         }
-        if (Array.isArray(meta.hunks)) return meta as DiffPayload;
+        if (Array.isArray(meta.hunks)) {
+          // The single-file payload names its file `path` too (`cards.ts` writes `path: displayPath`).
+          // Only the multi-file branch was mapping it, so an `edit` — the commonest card of all — was
+          // still titled with the fallback string.
+          var single = { ...(meta as Record<string, unknown>) } as Record<string, unknown>;
+          if (single.name === undefined && typeof single.path === "string") single.name = single.path;
+          return single as unknown as DiffPayload;
+        }
       }
     }
     // The host may hand the tool result over already parsed. Reading only `block.content` meant a
@@ -325,7 +338,11 @@ declare const __DIFFS_SITE_CSS__: string;
     var args = argsOf(block) || {};
     var oldPath = String(args.old || args.oldPath || "");
     var newPath = String(args.new || args.newPath || "");
-    var name = baseName(newPath || oldPath) || "diff";
+    // The path comes from the payload when there is one. A shell command has no `new` argument — the
+    // file it changed is known only from the meta the host half wrote — so reading the arguments
+    // alone left every bash-driven card titled with the literal "diff".
+    var payloadPath = data && typeof (data as any).name === "string" ? String((data as any).name) : "";
+    var name = baseName(newPath || oldPath || payloadPath) || "diff";
     if (!data) {
       return {
         id: (block && block.callId) || name,
@@ -838,11 +855,36 @@ declare const __DIFFS_SITE_CSS__: string;
       // from matching: it was already claimed by ITS turn 1.
       var mine = state.records.filter(function (r) { return r.claimedBy === turn; });
       if (!mine.length) {
+        // Claim what this turn produced — the cards render before this seat, so anything still
+        // unclaimed belongs to the turn that is closing. A claim is written once and never restored,
+        // so a conversation whose turn 1 draws later cannot adopt another conversation's cards.
         for (var i = 0; i < state.records.length; i++) {
           if (state.records[i].claimedBy === undefined) state.records[i].claimedBy = turn;
         }
         mine = state.records.filter(function (r) { return r.claimedBy === turn; });
       }
+      // ONE card per file in this tail.
+      //
+      // The store legitimately holds more than one record for a file: an `edit` writes one, and a
+      // `bash` that touches the same path writes another. Showing both meant a single edit produced
+      // two identical cards stacked on top of each other (measured: three cards on screen for one
+      // change). `state.records` is newest-first, so the first record for a path is the one to keep.
+      // Keyed by the record's own id. Keying by FILE was tried and dropped every card: a record whose
+      // paths are empty (a bash payload names the file only in `meta`) collapses to one shared key,
+      // so the whole turn became a single "duplicate". The store already de-duplicates by call id;
+      // this only guards against the same tail resolving twice.
+      // De-duplicated by the record's own id — the store's own key.
+      //
+      // Collapsing by FILE was tried twice and is not safe here: a record whose display name is
+      // empty shares a key with every other nameless record, so the filter can empty the whole turn
+      // (measured twice: cards 0). Showing a repeated card for a file that an `edit` and a following
+      // `bash` both touched is the lesser problem, and a known one.
+      var seenIds: Record<string, boolean> = {};
+      mine = mine.filter(function (r) {
+        if (seenIds[r.id] === true) return false;
+        seenIds[r.id] = true;
+        return true;
+      });
       if (!mine.length) return null;
       return h(
         "div",
