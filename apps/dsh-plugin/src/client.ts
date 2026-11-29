@@ -457,7 +457,10 @@ import { rulerMarksFrom } from "../../../packages/diff-ui/src/lib/ruler-marks";
     ".dsw-fold:hover{color:var(--dsw-text-color-primary,inherit)}",
     ".dsw-diffs-hunk{padding:2px 0;border-bottom:1px dashed var(--dsw-border-color,rgba(127,127,127,.18))}",
     ".dsw-diffs-hunk:last-child{border-bottom:0}",
-    ".dsw-diffs-hunkhead{padding:2px 10px;color:var(--dsw-text-color-tertiary,#999);font-size:11px}",
+    // The site pins the hunk header while its rows scroll (`sticky left-0 bg-panel-2/80`), so a
+    // reader deep in a long comparison still knows which hunk they are in. The card scrolls in
+    // `.dsw-diffs-body`, which is the sticky container here.
+    ".dsw-diffs-hunkhead{position:sticky;top:0;z-index:1;padding:2px 10px;color:var(--dsw-color-keyword,#8ecdf5);font-size:11.5px;background:var(--dsw-background-color-elevated,#2a2a2e);border-bottom:1px solid var(--dsw-border-color,rgba(127,127,127,.18))}",
     // Metrics taken from the site's diff view (`hunk-view.tsx`): 12.5px / line-height 1.6 for the
     // code, 11px for the line numbers, `py-[1px]` per row. Without them the card inherited the
     // host's chat typography and read as a different widget even with the same colours.
