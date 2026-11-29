@@ -45,10 +45,11 @@ await build({
   // site's view fail with "Invalid hook call / Cannot read properties of null (reading 'useState')":
   // its hooks ran against a React instance whose dispatcher was never set. Everything else stays
   // inline, because the host loads one self-contained file.
-  // Only `react` itself: the host's module table provides that one, and a second copy is what broke
-  // the site's view with "Invalid hook call". `react/jsx-runtime` is NOT in that table — asking it
-  // for the subpath made every client entry fail to import ("55 entries did not activate"), so the
-  // runtime is bundled and shares the host's React through the same `require("react")`.
+  // React stays bundled: the host hands a plugin one entry point and its factory calls
+  // `require("react")`, but a bundle-format IIFE cannot resolve an import against that table at
+  // module-evaluation time, and every shim tried (eager export, lazy export, Proxy default) made all
+  // 55 client entries fail to import. The card therefore never mounts the site's React tree; it
+  // draws its own rows, which is why it works.
   external: [],
   define: {
     __DIFFS_BUILD_STAMP__: JSON.stringify(BUILD_STAMP),
