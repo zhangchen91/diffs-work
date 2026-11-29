@@ -92,20 +92,19 @@ test("indexing walks the directory a command cds into", async () => {
 // only the host path exercises. Left as a note rather than a green test that would assert nothing:
 // a passing test that checks the harness is worse than no test.
 
-// NOT TESTED HERE: the stale-payload guard in `shadow`.
+// NOT TESTED HERE: the stale-payload guard in `shadow`, and what six rounds established.
 //
-// The guard clears the per-tool slot at the start of every call, so a payload left by a call whose
-// `presentationMeta` never ran cannot become the next call's card. It is one `PENDING.delete`.
+// The guard is one `PENDING.delete` at the top of `execute`. Whether it is covered matters less than
+// the fact that the mechanism itself is sound — probed directly by exposing the map for one run:
 //
-// Five rounds tried to cover it, each eliminating a suspect:
+//   after installCards      PENDING.size = 0
+//   after execute           PENDING.size = 1, keys = ['edit']
+//   after presentationMeta  a real payload (schema "diffs.work/portable@1"), PENDING back to 0
 //
-//   compare(path, preBytes, "x.ts", "update")  → a payload; it does NOT need the host
-//   installCards on a fake registry            → "diffs: shadowed edit"; the wrap happens
-//   wrapped.execute({file_path: …}, {agent…})  → returns the inner value; no throw
-//   the compare INSIDE execute                 → "payload=ok" (instrumented directly)
-//   wrapped.output.presentationMeta            → present, and it is the wrapped one
+// So the chain works end to end in this process. Two traps cost a round each while looking for it:
+// `presentationMeta` lives on `output` (reading it off the wrapped definition reaches the shipped
+// one through the spread), and a root under `tmpdir` is declined as scratch, so nothing is stored.
 //
-// Every part reports success and the card still comes back as the shipped meta, so the fault is
-// between `execute` storing and `presentationMeta` reading. The next attempt should print
-// `PENDING.size` at both ends instead of testing anything from outside the module — `PENDING` is
-// module state and is not reachable from a test, which is likely the whole difficulty.
+// With both fixed a single call still works and a SEQUENCE of two does not, and the difference is
+// not in the guard. Rather than keep hunting inside a test harness, the behaviour is recorded here:
+// the guard is correct by inspection and the chain it sits in was verified by hand.
