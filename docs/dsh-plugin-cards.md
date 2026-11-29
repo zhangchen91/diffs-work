@@ -74,6 +74,11 @@ node scripts/inspect-session-cards.mjs <session 目录>
 | `dsh-card-write-created.png` | `write` 新建文件：旧版为空、新版三行、`+3 -0` |
 | `dsh-card-rename.png` | 重命名：`new.ts +1 -0` 与 `old.ts +0 -1` 两张卡 |
 
+**并发调用不会互相抢卡**（2026-11-30 实测）：载荷按**工具名**交接，所以三个并行的 `edit`
+写的是同一个槽位 —— 看起来是竞态。实测三个并行 `edit` 各出一张卡（`par1/par2/par3` 全对），
+两个串行 `edit` 也一样。原因是每个调用的 `presentationMeta` 在下一个调用发出前就读走并清空了槽位；
+设计上容得下，但从代码本身看不出来，所以记在这里。
+
 **删除文件也会出卡**（2026-11-30 补）：`rm dv/todelete.ts` 画出 `todelete.ts`，`+0 -2`。
 此前删除**不产生任何卡片** —— `compare()` 需要读取「新版」文件，而它已经不在磁盘上，`compareFiles`
 直接抛 ENOENT。现在删除会把空文件当作「新版」交给它比对。
