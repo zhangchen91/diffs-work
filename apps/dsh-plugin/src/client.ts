@@ -853,6 +853,7 @@ declare const __DIFFS_SITE_CSS__: string;
       // record is claimed by "the first tail that draws after it" — the tail of the turn that
       // produced it. A claim is never overwritten, which is what keeps another conversation's turn 1
       // from matching: it was already claimed by ITS turn 1.
+      (globalThis as any).__tailProbe = { turn: turn, seq: (props as any).seq, n: state.records.length, claims: state.records.map(function (r) { return r.claimedBy; }) };
       var mine = state.records.filter(function (r) { return r.claimedBy === turn; });
       if (!mine.length) {
         // Claim what this turn produced — the cards render before this seat, so anything still
