@@ -339,6 +339,18 @@ dispatcher 就无法共享**。可行的方向只剩两个——改 DSH 加载�
 现在每个座位都经过 `seat(name, fn)`，单独捕获，并把失败原因写到 `globalThis.__diffsSeatError`。
 实测：让第二个座位抛错，第三个仍然被尝试（三个全部到达）；正常路径上 `__diffsSeatError` 为 null。
 
+**但这个假设已排除**：用 `cordis_inspect_query` 读桌面端（0.2.2）的槽位目录，五个座位**全部在册且
+`active: true`**：
+
+| 槽位 | 桌面端占用者 |
+|---|---|
+| `shell.overlay` | `diffs-pending`（order 40） |
+| `sidebar.footer.action` | `diffs-changes`（order 5） |
+| `conversation.chat.turnTail` | `diffs-turn-tail`（order -10） |
+
+也就是说：**桌面端的插件注册完全正常**，不存在"某个座位缺失导致后续中断"。`seat()` 作为防御保留，
+但它不是桌面端空白的原因。
+
 ### 样式表不再依赖 `ctx.effect`
 
 卡片样式过去是在 `ctx.effect(...)` 里安装的。**如果宿主上下文的 `effect` 缺失或抛错，卡片就会
