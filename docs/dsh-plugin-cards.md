@@ -208,6 +208,21 @@ export interface TurnTailOwnerProps {
 **教训**：曾经只看 0.1.6 的 Web 端就宣布「已修复」，而用户跑的是 0.2.2。判断 API 形状要以
 目标版本的类型定义为准，不能以手边能跑的那个版本为准。
 
+## 插件依赖的宿主 API，在 0.2.2 上逐项核对过
+
+桌面端 0.2.2-rc.5 与仓库 0.1.6 的差异，不止 `turnTail`。下面是从两个版本的**官方类型定义**对照的
+结果（0.2.2 的包在 npm 上，`next` 标签即可拉到）：
+
+| API | 0.1.6 | 0.2.2 | 兼容 |
+|---|---|---|---|
+| `TurnTailOwnerProps` | 含 `sessionId` 标准 prop | 只有 `{ turn, seq, openFile }` | **否**，已加 `seq` 回退 |
+| `tool.presentationMeta` | `(args, value) => JsonValue` | 同左 | 是 |
+| `tools.get(name, scope?)` | `get(name, scope?)` | `get(name, scope?, toolSet?)` | 是（只加可选参数） |
+| `ToolResultNode.meta` | 存在 | 存在 | 是 |
+| 六个槽位名 | — | 全部存在 | 是 |
+
+唯一的破坏性差异是 `turnTail` 少了 `sessionId` —— 也就是让桌面端卡片永不显示的那一个。
+
 ## 已知缺陷：正文卡片偶尔拿不到（或拿错）本轮的差异
 
 `conversation.chat.turnTail` 里那张卡，归属判断依赖一个**插件拿不到的**信息：会话身份。
