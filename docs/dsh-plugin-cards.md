@@ -220,6 +220,31 @@ export interface TurnTailOwnerProps {
 **教训**：曾经只看 0.1.6 的 Web 端就宣布「已修复」，而用户跑的是 0.2.2。判断 API 形状要以
 目标版本的类型定义为准，不能以手边能跑的那个版本为准。
 
+## 桌面端可以从外部查什么（端口 9230 是 DevTools，不是网关）
+
+`127.0.0.1:9230` 一度被当成 WebSocket 网关。它其实是 **Chrome DevTools 端点**：
+
+```bash
+curl -s http://127.0.0.1:9230/json/version
+# {"Browser":"dsh-experimental-inspector/0", ...}
+curl -s http://127.0.0.1:9230/json/list
+# page | DeepSeek Harness Host | dsh://host
+```
+
+连上那个 target 执行代码，拿到的是桌面端的 **Node 主进程**（没有 `window`/`document`，
+`process.cwd()` 是 `~/.dsh/profiles/desktop`）。通过它确认了插件在磁盘上：
+
+```
+{ base: "…/profiles/desktop/node_modules/@diffs/dsh-plugin",
+  exists: true, files: ["client.js", "index.js"] }
+```
+
+**它回答不了的**（试过，别重试）：CJS 模块缓存有 838 条但没有插件（ESM/bundle 不进这个缓存，
+所以这什么也证明不了）；在这个 VM 里 `import()` 报 `ERR_VM_DYNAMIC_IMPORT_CALLBACK_MISSING`。
+
+也就是说：这个端点能看进程，但**不能问它"插件挂载了没有"**。要回答那个问题，仍然需要一次真实
+的编辑——`node scripts/check-desktop-plugin.mjs` 最后一行会显示最近有没有人用过。
+
 ## 插件依赖的宿主 API，在 0.2.2 上逐项核对过
 
 桌面端 0.2.2-rc.5 与仓库 0.1.6 的差异，不止 `turnTail`。下面是从两个版本的**官方类型定义**对照的
