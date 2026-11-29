@@ -1298,8 +1298,13 @@ declare const __DIFFS_SITE_CSS__: string;
           // One card on the page: answer without asking the reader to hover first. Several: only the
           // one under the pointer, or a single `n` would move all of them.
           if (!active) {
-            var cards = document.querySelectorAll('[data-testid="diffs-card"]').length;
-            if (cards > 1) return;
+            // Count only cards in the transcript. The collapsed "N 次工具调用" group draws the same
+            // comparison in the tool view, so a bare query finds two cards where the reader sees one
+            // — and the guard then refuses to answer on a page with a single visible card.
+            var visible = document.querySelectorAll(
+              '[data-testid="diffs-turn-tail"] [data-testid="diffs-card"]',
+            ).length;
+            if (visible > 1) return;
           }
           onKey(event);
         };
