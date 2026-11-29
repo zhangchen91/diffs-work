@@ -554,6 +554,17 @@ mtime   2026-11-29T15:47:40Z
 主进程没有暴露窗口/webContents 引用（`globalThis` 上搜 `window|browser|webContents|electron` 为空），
 所以无法从外部触发一次渲染。
 
+**CDP 的 Target 域也试过，同样到不了渲染进程**（2026-11-30）：
+
+| 方法 | 结果 |
+|---|---|
+| `Schema.getDomains` | ok |
+| `Target.setDiscoverTargets` | ok（接受调用） |
+| `Target.getTargets` | **Method not found** |
+| 监听 `Target.targetCreated` 3 秒 | **发现 0 个 target** |
+
+「接受方法」不等于「有东西可发现」——这个端点只服务于主进程。**想从外部驱动一次真实渲染，这条路是封死的。**
+
 ### `fromChat` 路径依赖的每个 API，在 0.2.2 上逐个核对过
 
 从 0.2.2-rc.5 的官方类型（`dsh-client-ui-chat` + `dsh-client-ui-conversation`）读到：
