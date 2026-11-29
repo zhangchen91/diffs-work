@@ -575,6 +575,10 @@ function shadow(
     description: inner.description,
     parameters: inner.parameters,
     async execute(args: unknown, exec: ToolExec): Promise<unknown> {
+      // A payload still sitting here belongs to a PREVIOUS call whose `presentationMeta` never ran —
+      // it threw, or the call was cancelled before the registry built its result. Leaving it would
+      // give THIS call's card the earlier file's comparison, which is worse than no card at all.
+      PENDING.delete(inner.name);
       const cwd = exec?.agent?.session?.header?.cwd ?? process.cwd();
       if (namesFile) {
         const file = pathOf(args);
