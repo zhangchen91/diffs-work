@@ -606,6 +606,26 @@ mtime   2026-11-29T15:47:40Z
 **最早给 `bash` 加 `presentationMeta` 时「让每一次 shell 调用都失败了」**，说明 `bash` 确实带 `output`，
 否则那时就不会失败。
 
+### 桌面端确实接管了工具行渲染（最强的一条）
+
+用 `cordis_inspect_query` 读桌面端的 `tool.call.toolview` 占用表，本插件注册了 **7 个 key，全部 `active: true`**：
+
+```
+@diffs/dsh-plugin  diff_compare  -1  active
+@diffs/dsh-plugin  edit          -1  active
+@diffs/dsh-plugin  write         -1  active
+@diffs/dsh-plugin  apply_patch   -1  active
+@diffs/dsh-plugin  multi_edit    -1  active
+@diffs/dsh-plugin  str_replace   -1  active
+@diffs/dsh-plugin  bash          -1  active
+```
+
+而宿主自带的 `file-mutation-toolview` 对应的 `apply_patch` / `edit` / `write` 三条**都是 `active: false`**——
+**说明被本插件成功顶掉了**。
+
+这比"插件被加载"更强：它证明 `apply` 跑完、每个 key 都注册成功、优先级生效。桌面端看到的 `edit` 行，
+渲染器就是本插件的卡片。
+
 ### 内存里那份 host 半也是完整的
 
 前一轮确认了客户端的热重载。host 半不热重载，所以还差一步：**桌面端进程里实际加载的那份是不是好的**。
