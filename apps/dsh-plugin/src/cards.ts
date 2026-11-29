@@ -274,7 +274,7 @@ const PENDING = new Map();
  * @param {string} command - the shell command about to run.
  * @returns {Promise<Map<string, string>>} absolute path → "size:mtime".
  */
-async function indexWorkspace(root: string, command: string): Promise<Map<string, string> | null> {
+export async function indexWorkspace(root: string, command: string): Promise<Map<string, string> | null> {
   const { stat, readdir } = await import("node:fs/promises");
   const { join, resolve: resolvePath } = await import("node:path");
   const index = new Map();
@@ -351,7 +351,7 @@ async function indexWorkspace(root: string, command: string): Promise<Map<string
  * @param {string} command - the command text.
  * @returns {string[]} candidate paths, longest first so a directory is visited before its files.
  */
-function mentionedPaths(command: string): string[] {
+export function mentionedPaths(command: string): string[] {
   const pattern = /(?:[\w.@+-]+\/)*[\w.@+\u4e00-\u9fff-]+\.[A-Za-z0-9]{1,5}\b|(?:\/[\w.@+\u4e00-\u9fff-]+)+/gu;
   const found = command.match(pattern) ?? [];
   return [...new Set(found)]
@@ -382,11 +382,22 @@ function mentionedPaths(command: string): string[] {
  * @param {number} textBudget - how many non-document files may also be held.
  * @returns {Promise<Map<string, Uint8Array>>} path → bytes.
  */
-async function stash(candidates: string[], textBudget = 40): Promise<Map<string, Uint8Array>> {
+async function stash(candidates: string[], textBudget = 40, preferred: ReadonlySet<string> = new Set()): Promise<Map<string, Uint8Array>> {
   const { stat } = await import("node:fs/promises");
   const held = new Map();
   let textHeld = 0;
-  for (const file of candidates) {
+  // Documents first, then everything else — the budget exists to bound memory, and a .docx is the
+  // thing a shell command usually edits. Without this a workspace with many source files filled the
+  // 40-text-file budget before the target was reached: measured, 98 indexed and 49 held, and the
+  // file the command rewrote had no pre-image, so the card came back empty.
+  // A file the command NAMES outranks one it merely found: `cd sub && sed -i … ts.before.ts` names one
+  // file, but the index also walks the workspace root, and the budget filled with those. Measured:
+  // 98 indexed, 49 held, the named file among the 49 missing ones.
+  const ordered = [...candidates].sort((left, right) => {
+    const rank = (f: string): number => (preferred.has(f) ? 0 : DOCUMENT_SUFFIXES.has(extname(f).toLowerCase()) ? 1 : 2);
+    return rank(left) - rank(right);
+  });
+  for (const file of ordered) {
     const isDocument = DOCUMENT_SUFFIXES.has(extname(file).toLowerCase());
     if (!isDocument && textHeld >= textBudget) continue;
     try {
@@ -408,7 +419,7 @@ async function stash(candidates: string[], textBudget = 40): Promise<Map<string,
  * @param {Map<string, Uint8Array>} held - pre-images read before the command.
  * @returns {Promise<object | null>} the payload, or null when nothing compared.
  */
-async function shellPayload(
+export async function shellPayload(
   root: string,
   before: Map<string, string>,
   held: Map<string, Uint8Array>,
@@ -498,7 +509,18 @@ function shadow(
         note("diffs: nothing in this command names a file to watch; keeping the shipped card");
         return inner.execute(args, exec);
       }
-      const held = await stash([...before.keys()]);
+      // What the command names, resolved, so those files are not squeezed out of the pre-image budget.
+      const named = new Set<string>();
+      const cdTargets = (commandText.match(/(?<=^|&&|;)\s*cd\s+[^\s&;|]+/g) ?? [])
+        .map((m) => m.replace(/^\s*cd\s+/, "").replace(/['"]/g, "").replace(/\/$/, ""))
+        .map((d) => (d.startsWith("/") ? d : resolve(root, d)));
+      for (const token of mentionedPaths(commandText)) {
+        if (token.startsWith("/")) { named.add(token); continue; }
+        named.add(resolve(root, token));
+        // `cd sub && … ts.before.ts` names the file relative to sub, not to the root.
+        if (!token.includes("/")) for (const dir of cdTargets) named.add(resolve(dir, token));
+      }
+      const held = await stash([...before.keys()], 40, named);
       const value = await inner.execute(args, exec);
       try {
         // A background call settles before its command does, so the job is awaited before the
