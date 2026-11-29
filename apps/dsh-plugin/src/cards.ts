@@ -392,6 +392,14 @@ export async function indexWorkspace(root: string, command: string): Promise<Map
   // MAX_TRACKED_FILES — so adding it first let an 82 000-file workspace exhaust the budget before a
   // directory the command actually named was ever looked at, which is what made `find dv …` produce
   // nothing here even after the directory was being collected.
+  // A command that names nothing — `echo hi`, `git status`, `npm test` — used to walk the whole
+  // workspace anyway: measured 650ms for `echo hi` in an 82 000-file tree, on every shell call.
+  // There is nothing to compare in that case, so the walk is skipped and the caller keeps the
+  // shipped card. Anything with a path, a redirect, a `cd` or a `find` still gets the full walk.
+  const namesSomething = candidates.size > 0
+    || /(?:^|\s)(?:cd|find)\s/.test(String(command ?? ""))
+    || /(?:^|\s)\S*[./]\S*(?:\s|$)/.test(String(command ?? ""));
+  if (!namesSomething) return null;
   candidates.add(root);
   for (const candidate of candidates) await visit(candidate);
 
