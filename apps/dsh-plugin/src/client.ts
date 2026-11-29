@@ -71,6 +71,8 @@ declare const __DIFFS_SITE_CSS__: string;
 
   /** Per-session comparison records, newest first. Capped so a long session stays light. */
   var MAX_RECORDS = 50;
+  /** Monotonic per-record sequence, for the tail's watermark. */
+  var SEQ = 0;
   var state: { records: DiffRecord[]; listeners: Array<() => void>; open: boolean } = { records: [], listeners: [], open: false };
 
   function localBase(ctx: { get?(name: string): any } | null): string {
@@ -109,7 +111,8 @@ declare const __DIFFS_SITE_CSS__: string;
     for (var i = 0; i < state.records.length; i++) {
       if (state.records[i].id === entry.id) return;
     }
-    entry.at = Date.now();
+    // A monotonic number per record: the tail uses it to decide what it has already drawn.
+    entry.seq = SEQ++;
     state.records.unshift(entry);
     if (state.records.length > MAX_RECORDS) state.records.length = MAX_RECORDS;
     notify();
@@ -854,49 +857,30 @@ declare const __DIFFS_SITE_CSS__: string;
       // record is claimed by "the first tail that draws after it" — the tail of the turn that
       // produced it. A claim is never overwritten, which is what keeps another conversation's turn 1
       // from matching: it was already claimed by ITS turn 1.
-      // Only the cards THIS turn just produced.
+      // Which records belong to THIS turn.
       //
-      // Ownership by turn number cannot work: `turn` restarts at 1 in every conversation and the
-      // store is shared by the page, so a new conversation inherited the previous one's cards
-      // (measured: a turn that edited ts.before.ts also drew the earlier session's card for
-      // diffs-v5.ts). The seat hands no session id. What does distinguish them is time: a card
-      // renders a few milliseconds before its turn's tail, so "unclaimed AND recent" is exactly
-      // "produced by the turn that is closing". A stale record from an earlier conversation is far
-      // older than this window and is never adopted.
-      var now = Date.now();
-      var RECENT_MS = 120_000;
+      // Everything keyed by `turn` fails: it restarts at 1 in every conversation and this store is
+      // shared by the whole page, so turn 1 kept adopting every earlier record (measured: each run
+      // drew its own card plus the previous run's). The seat hands no session id, and time windows
+      // reached backwards too.
+      //
+      // What is exact: the store is newest-first and every record carries a monotonic sequence
+      // number. A tail is owed exactly the records produced since the previous tail drew — one
+      // contiguous prefix — so a watermark is enough, and nothing can be delivered twice.
       var mine = state.records.filter(function (r) { return r.claimedBy === turn; });
       if (!mine.length) {
-        for (var i = 0; i < state.records.length; i++) {
+        var watermark = Number((globalThis as any).__diffsWatermark ?? -1);
+        for (var i = state.records.length - 1; i >= 0; i--) {
           var candidate = state.records[i];
-          if (candidate.claimedBy === undefined && now - Number(candidate.at ?? 0) <= RECENT_MS) {
-            candidate.claimedBy = turn;
-          }
+          if (candidate.claimedBy !== undefined) continue;
+          if (Number((candidate as any).seq ?? -1) <= watermark) continue;
+          candidate.claimedBy = turn;
         }
+        var newest = 0;
+        for (var w = 0; w < state.records.length; w++) newest = Math.max(newest, Number((state.records[w] as any).seq ?? 0));
+        (globalThis as any).__diffsWatermark = newest;
         mine = state.records.filter(function (r) { return r.claimedBy === turn; });
       }
-      // ONE card per file in this tail.
-      //
-      // The store legitimately holds more than one record for a file: an `edit` writes one, and a
-      // `bash` that touches the same path writes another. Showing both meant a single edit produced
-      // two identical cards stacked on top of each other (measured: three cards on screen for one
-      // change). `state.records` is newest-first, so the first record for a path is the one to keep.
-      // Keyed by the record's own id. Keying by FILE was tried and dropped every card: a record whose
-      // paths are empty (a bash payload names the file only in `meta`) collapses to one shared key,
-      // so the whole turn became a single "duplicate". The store already de-duplicates by call id;
-      // this only guards against the same tail resolving twice.
-      // De-duplicated by the record's own id — the store's own key.
-      //
-      // Collapsing by FILE was tried twice and is not safe here: a record whose display name is
-      // empty shares a key with every other nameless record, so the filter can empty the whole turn
-      // (measured twice: cards 0). Showing a repeated card for a file that an `edit` and a following
-      // `bash` both touched is the lesser problem, and a known one.
-      var seenIds: Record<string, boolean> = {};
-      mine = mine.filter(function (r) {
-        if (seenIds[r.id] === true) return false;
-        seenIds[r.id] = true;
-        return true;
-      });
       if (!mine.length) return null;
       return h(
         "div",
