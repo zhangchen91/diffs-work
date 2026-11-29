@@ -876,6 +876,14 @@ declare const __DIFFS_SITE_CSS__: string;
           if (Number((candidate as any).seq ?? -1) <= watermark) continue;
           candidate.claimedBy = turn;
         }
+        // KNOWN LIMITATION, measured twice and not solved: a card that belongs to an EARLIER
+        // conversation can re-render after this tail (a history row scrolling into view does it), land
+        // above the watermark, and be claimed by the next turn — observed as all-ops-gen.cjs appearing
+        // beside ts.before.ts. Raising the watermark past the newest record fixes that and empties the
+        // turn instead, because the turn's own records arrive in the same batch.
+        //
+        // The real fix is to know the conversation, and this seat has no id for it; the store is
+        // page-wide. Until that exists, prefer a stray card over a missing one.
         var newest = 0;
         for (var w = 0; w < state.records.length; w++) newest = Math.max(newest, Number((state.records[w] as any).seq ?? 0));
         (globalThis as any).__diffsWatermark = newest;
