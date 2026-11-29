@@ -375,3 +375,28 @@ test("the tail also draws with 0.1.6 props, which carry sessionId", () => {
   assert.ok(tree !== null && tree !== undefined, "0.1.6 props must yield a tail");
   assert.match(JSON.stringify(tree), /"callId":"c2"/, "the card element must be inside the seat");
 });
+
+test("the tail draws with exactly the props DSH 0.2.2's contract declares", () => {
+  // Verified against @deepseek-ai/dsh-client-ui-chat@0.2.2-rc.5, whose
+  //   export interface TurnTailOwnerProps { turn: TurnLocation; seq: number; openFile: (path) => void }
+  // has no sessionId, and whose slot types mention sessionId nowhere else. The desktop app runs that
+  // release, so this is the shape that decides whether its card appears at all.
+  const { mod } = load();
+  const payload = {
+    schema: "diffs.work/portable@1",
+    name: "合同.docx",
+    kind: "binary",
+    family: "docx",
+    hunks: [{ header: "## 正文", lines: [
+      { op: "del", oldLine: 1, newLine: null, text: "交付：30 日内" },
+      { op: "add", oldLine: null, newLine: 1, text: "交付：45 日内" },
+    ] }],
+  };
+  mod.__internals.recordCard(mod.__internals.toDiff({ callId: "d022", name: "bash", meta: payload }));
+
+  const tree = mod.__internals.turnTail({ turn: { turn: 1 }, seq: 77, openFile: () => {} });
+  assert.ok(tree !== null && tree !== undefined, "0.2.2 props must render a tail");
+  const html = JSON.stringify(tree);
+  assert.match(html, /diffs-turn-tail/, "the seat renders");
+  assert.match(html, /"callId":"d022"/, "with the card inside");
+});

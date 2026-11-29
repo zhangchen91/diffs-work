@@ -179,6 +179,35 @@ Desktop 进程，`tool.call.toolview` 里有 **7 个 `@diffs/dsh-plugin` 注册�
    document.querySelectorAll('[data-testid="diffs-card"]').length
    ```
 
+## 两个宿主的 `turnTail` 契约不同（有官方类型为证）
+
+桌面端跑 **0.2.2-rc.5**，本仓库是 **0.1.6-alpha.2**。这个差异曾经让桌面端卡片永不显示。
+
+`@deepseek-ai/dsh-client-ui-chat@0.2.2-rc.5` 的 `lib/types/client/contract/slots.d.ts`：
+
+```ts
+export interface TurnTailOwnerProps {
+    turn: TurnLocation;
+    seq: number;
+    openFile: (path: string) => void;
+}
+```
+
+**没有 `sessionId`**，而且整个 slots 类型里 `sessionId` 只作为某个方法参数出现一次，不是标准 prop。
+
+插件的归属逻辑因此必须两种形态都成立：
+
+| 宿主 | 传入 | 归属键 |
+|---|---|---|
+| 0.1.6 | `{ turn, seq, sessionId, … }` | `sessionId` |
+| 0.2.2 | `{ turn, seq, openFile }` | `"seq:" + seq` |
+
+`apps/dsh-plugin/test/client.test.mjs` 里有两条测试分别按这两种 props 驱动座位；其中
+「0.2.2 contract」那条是照着上面这段官方类型写的。
+
+**教训**：曾经只看 0.1.6 的 Web 端就宣布「已修复」，而用户跑的是 0.2.2。判断 API 形状要以
+目标版本的类型定义为准，不能以手边能跑的那个版本为准。
+
 ## 已知缺陷：正文卡片偶尔拿不到（或拿错）本轮的差异
 
 `conversation.chat.turnTail` 里那张卡，归属判断依赖一个**插件拿不到的**信息：会话身份。
