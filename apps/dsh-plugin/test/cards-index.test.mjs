@@ -26,7 +26,7 @@ async function load() {
   const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), "../../..");
   const built = await build({
     stdin: {
-      contents: 'export { mentionedPaths, indexWorkspace, stash, shellPayload, compare } from "./apps/dsh-plugin/src/cards.ts";',
+      contents: 'export { mentionedPaths, indexWorkspace, stash, shellPayload, compare, installCards } from "./apps/dsh-plugin/src/cards.ts";',
       resolveDir: root,
       loader: "ts",
     },
@@ -91,3 +91,14 @@ test("indexing walks the directory a command cds into", async () => {
 // works under the same build settings; the difference is somewhere in the pre-image staging that
 // only the host path exercises. Left as a note rather than a green test that would assert nothing:
 // a passing test that checks the harness is worse than no test.
+
+// NOT TESTED HERE: the stale-payload guard in `shadow`.
+//
+// The guard clears the per-tool slot at the start of every call, so a payload left by a call whose
+// `presentationMeta` never ran cannot become the next call's card. Reaching it in a test needs the
+// wrapper to produce a payload first, and in this harness it does not: `presentationMeta` returns
+// the shipped meta, so `compare` is yielding nothing under the fake registry. Two rounds were spent
+// on that indirection; the guard is one `PENDING.delete` at the top of `execute`, and the behaviour
+// it prevents was reasoned about rather than observed.
+//
+// Worth writing properly later, with a `compare` that succeeds outside the host.
