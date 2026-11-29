@@ -1747,7 +1747,12 @@ declare const __DIFFS_SITE_CSS__: string;
         },
         [],
       );
-      var latest = state.records[0];
+      // The most recent CLAIMED comparison, not merely the first in the page-wide store. Reading
+      // `state.records[0]` showed the previous conversation's comparison above the composer of a
+      // brand-new one — the same mistake the sidebar count had.
+      var latest = state.records.filter(function (r) {
+        return typeof r.session === "string" && r.session !== "";
+      })[0];
       // Nothing worth a row means no row. The strip used to be permanent and announced the local
       // viewer's absence on every session — a status line about a feature the reader had not asked
       // for, taking a line above the composer before they had done anything. It now appears only
