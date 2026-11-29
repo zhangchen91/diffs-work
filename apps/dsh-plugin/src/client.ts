@@ -932,6 +932,13 @@ declare const __DIFFS_SITE_CSS__: string;
             // "+0 -0 / 两版内容一致" card beside two correct ones (measured).
             if (many[mi].pending) continue;
             if (!many[mi].hunks || many[mi].hunks.length === 0) continue;
+            // A comparison with no rows at all says nothing a reader can use, and it appeared twice
+            // in a four-file command (t4.docx carried both a "+0 -0" and a real "+1 -1" record).
+            // The real one is drawn; the empty one is not.
+            var addedN = Number(many[mi].added || 0);
+            var removedN = Number(many[mi].removed || 0);
+            var modifiedN = Number((many[mi] as any).modified || 0);
+            if (addedN + removedN + modifiedN === 0) continue;
             fromChat.push(many[mi]);
           }
         }
