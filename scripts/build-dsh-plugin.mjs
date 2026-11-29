@@ -6,6 +6,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(fileURLToPath(new URL("..", import.meta.url)));
+/** Stamp the browser half so a running page can report which build it loaded. */
+const BUILD_STAMP = new Date().toISOString().replace(/[-:T]/g, "").slice(0, 14);
 
 // Browser half: TypeScript source → one IIFE for the client module table.
 // It must stay a single self-contained file (no imports survive), because the host
@@ -21,6 +23,7 @@ await build({
   legalComments: "none",
   // the type-only import disappears on its own; everything else must stay inline
   external: [],
+  define: { __DIFFS_BUILD_STAMP__: JSON.stringify(BUILD_STAMP) },
   logLevel: "info",
 });
 

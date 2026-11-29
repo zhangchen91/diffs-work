@@ -30,6 +30,9 @@
  * from the module table, never bundled.
  */
 import type { DiffPayload, DiffRecord, DiffRow, DiffHunk, ReactLike, SlotContext } from "./types";
+
+/** Replaced at build time with the bundle's timestamp (see scripts/build-dsh-plugin.mjs). */
+declare const __DIFFS_BUILD_STAMP__: string;
 // The site's highlighter, not a copy of it. `highlight.ts` depends only on `@diffs/core-code`
 // (plain TypeScript, no DOM) and compiles into this bundle at ~10 KB, so the card colours a line
 // exactly as the website does — the plugin having its own colouring is how the two drifted.
@@ -43,6 +46,8 @@ import { rulerMarksFrom } from "../../../packages/diff-ui/src/lib/ruler-marks";
   "use strict";
 
   var ID = "@diffs/dsh-plugin";
+  /** Build stamp: lets the running page say WHICH build it loaded. */
+  var BUILD = typeof __DIFFS_BUILD_STAMP__ === "string" ? __DIFFS_BUILD_STAMP__ : "dev";
   /** Local viewer address, overridable from the plugin's settings row (`localUrl`). */
   var DEFAULT_LOCAL = "http://127.0.0.1:5279";
 
@@ -1345,6 +1350,10 @@ import { rulerMarksFrom } from "../../../packages/diff-ui/src/lib/ruler-marks";
         name: ID,
         inject: ["slots"],
         apply: function (ctx: SlotContext) {
+          // The running page can be asked which build it loaded: an app that packs the client at
+          // start keeps executing the bundle it booted with, so "it still looks old" and "it is a
+          // different build" must be distinguishable without guessing.
+          try { (globalThis as any).__diffsPluginBuild = BUILD; } catch { /* no globalThis */ }
           var doc = typeof document !== "undefined" ? document : null;
           if (doc && typeof ctx.effect === "function") {
             ctx.effect(function () {
