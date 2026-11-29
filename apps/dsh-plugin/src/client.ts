@@ -533,6 +533,8 @@ declare const __DIFFS_SITE_CSS__: string;
     ".dsw-ruler-mark.mod{background:var(--dsw-alias-state-warn-primary,#f59e0b)}",
     ".dsw-ruler-mark.move{background:#a78bfa}",
     ".dsw-ruler-window{position:absolute;left:0;right:0;background:var(--dsw-alias-label-primary,rgba(127,127,127,.6));opacity:.2;border-radius:1px;pointer-events:none}",
+    ".dsw-diffs-body:focus{outline:2px solid var(--dsw-alias-brand-primary,#3b82f6);outline-offset:-2px}",
+    ".dsw-diffs-card [data-change]{scroll-margin-top:24px}",
         // Three columns when the ruler is present (4px + the two panes), two otherwise: a grid with a
     // fixed track count would push the ruler onto a row of its own.
     // The CARD is the container, not the grid: `@container` measures an ancestor, so putting the
@@ -1157,6 +1159,14 @@ declare const __DIFFS_SITE_CSS__: string;
         var part = buildRows(hunks[hi2].lines || []);
         for (var pi = 0; pi < part.length; pi++) rows.push(part[pi]);
       }
+      // A row the reader cares about: anything that is not unchanged context. Kept beside `side`
+      // so the marker and the class it explains cannot drift apart.
+      function isChange(line: DiffLine | undefined): boolean {
+        if (!line) return false;
+        var op = String((line as any).op || (line as any).kind || "same");
+        return op !== "same" && op !== "equal";
+      }
+
       function side(line: DiffLine | undefined, which: "old" | "new"): unknown {
         if (!line) return h("div", { className: "dsw-2p-side dsw-2p-blank" });
         var op: string = (line as any).op || (line as any).kind || "same";
@@ -1240,6 +1250,40 @@ declare const __DIFFS_SITE_CSS__: string;
         scroller.addEventListener("scroll", update, { passive: true });
         return function () { scroller.removeEventListener("scroll", update); };
       }, [lines.length]);
+
+      // `n` / `p` step between changes, the way the site's view does. Bound to the scroller rather
+      // than the window so two cards on one page cannot both answer the same key, and ignored while
+      // a field has focus — the composer is a textarea and "n" is a letter.
+      React.useEffect(function () {
+        var node = hostRef.current;
+        var scroller = node ? (node.closest(".dsw-diffs-body") as HTMLElement | null) : null;
+        if (!scroller) return undefined;
+        if (scroller.getAttribute("tabindex") === null) scroller.setAttribute("tabindex", "0");
+        var onKey = function (event: KeyboardEvent): void {
+          if (event.key !== "n" && event.key !== "p") return;
+          var target = event.target as HTMLElement | null;
+          if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable)) return;
+          var rows = Array.prototype.slice.call(scroller.querySelectorAll("[data-change]")) as HTMLElement[];
+          if (!rows.length) return;
+          // Positions in the scroller's own space: `offsetTop` is relative to the nearest positioned
+          // ancestor, which is the grid, so every row would report nearly the same number.
+          var origin = scroller.getBoundingClientRect().top - scroller.scrollTop;
+          var stops = rows.map(function (row) { return row.getBoundingClientRect().top - origin; });
+          stops.sort(function (a, b) { return a - b; });
+          var here = scroller.scrollTop;
+          var anchor = here + 24;
+          var next = event.key === "n"
+            ? (stops.filter(function (y) { return y > anchor + 8; })[0] ?? stops[stops.length - 1])
+            : ([...stops].reverse().filter(function (y) { return y < anchor - 8; })[0] ?? stops[0]);
+          scroller.scrollTo({ top: Math.max(0, next - 24), behavior: "auto" });
+          event.preventDefault();
+        };
+        // Bound to the window, like the site's view: a card body is not focusable by default, so a
+        // scroller-scoped listener never fires unless the reader happens to click exactly on it.
+        // The field guard below keeps `n` out of the composer.
+        window.addEventListener("keydown", onKey);
+        return function () { window.removeEventListener("keydown", onKey); };
+      }, [lines.length]);
       var rulerMarks: Array<{ at: number; kind: string }> = [];
       if (lines.length >= 8 && typeof rulerMarksFrom === "function") {
         try {
@@ -1300,7 +1344,7 @@ declare const __DIFFS_SITE_CSS__: string;
             if (r.fold) return h("div", { key: "lf" + i, className: "dsw-fold", onClick: function () { setFold({}); } }, "⋯ " + r.fold + " 行未改动");
             return r.gap
               ? h("div", { key: "lg" + i, className: "dsw-2p-head" }, "⋯ " + String(r.header || ""))
-              : h("div", { key: "l" + i, className: "dsw-2p-row-l" }, side(r.left, "old"));
+              : h("div", { key: "l" + i, className: "dsw-2p-row-l", "data-change": isChange(r.left) ? "" : undefined }, side(r.left, "old"));
           })),
         h("div", { className: "dsw-2p-col" },
           h("div", { className: "dsw-2p-head" }, "新版"),
@@ -1308,7 +1352,7 @@ declare const __DIFFS_SITE_CSS__: string;
             if (r.fold) return h("div", { key: "rf" + i, className: "dsw-fold", onClick: function () { setFold({}); } }, "");
             return r.gap
               ? h("div", { key: "rg" + i, className: "dsw-2p-head" }, " ")
-              : h("div", { key: "r" + i, className: "dsw-2p-row-r" }, side(r.right, "new"));
+              : h("div", { key: "r" + i, className: "dsw-2p-row-r", "data-change": isChange(r.right) ? "" : undefined }, side(r.right, "new"));
           })),
       );
     }
