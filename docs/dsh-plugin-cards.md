@@ -464,10 +464,17 @@ mtime   2026-11-29T15:47:40Z
 
 这张卡属于哪一轮，靠两个东西判断，**不是启发式**：
 
-| 宿主 | 传入 | 归属键 |
-|---|---|---|
-| 0.1.6 | `{ turn, seq, sessionId, … }` | `sessionId` |
-| 0.2.2 | `{ turn, seq, openFile }`（无 sessionId） | 回退到 `seq` |
+| 宿主 | `ownerProps` 声明的字段 | `standardProps` | 归属键 |
+|---|---|---|---|
+| 0.1.6 | `{ turn, seq, sessionId, … }` | 含 `sessionId` | `sessionId` |
+| 0.2.2 | `{ turn, seq, openFile }` | **同样含 `sessionId`** | `sessionId`，取不到时回退 `seq` |
+
+**2026-11-30 更正**：之前写「0.2.2 不传 sessionId」是不完整的。用 `cordis_inspect_query` 读桌面端
+（0.2.2-rc.5）的 slot 目录，`standardProps` 列表里明确有 `sessionId: SessionId` —— 它与
+`ownerProps` 是**两套独立注入的 props**。`ownerProps` 只声明这个 seat 自己关心的 owner 数据
+（`turn` / `seq` / `openFile`），不代表组件拿不到 `standardProps`。
+
+所以 `seq` 回退是**保险**，不是必需品；这也解释了为什么删掉它在 Web 端毫无影响。
 
 `seq` 是 `closing.finalNode.seq`，两版都有、每轮唯一。
 

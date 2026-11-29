@@ -967,16 +967,18 @@ declare const __DIFFS_SITE_CSS__: string;
         }
       } catch { /* a snapshot that throws must not take the row down */ }
       var sessionId = props && typeof props.sessionId === "string" ? props.sessionId : "";
-      // `seq` fallback for 0.2.2, which passes no sessionId.
+      // `seq` fallback, kept as insurance.
       //
-      // Audited by deleting it: all 29 tests passed, and a real edit in the web app still drew its
-      // card. After the `fromChat` work the tail's main path reads the turn's tool results from the
-      // chat snapshot and never consults `ownerKey`; the store fallback below does use it, but that
-      // path claims every unclaimed record before comparing, so an empty key still matches.
+      // CORRECTION: this comment used to say 0.2.2 "passes no sessionId". Reading the DESKTOP's own
+      // slot catalog (cordis_inspect_query → Slots) shows `sessionId: SessionId` in `standardProps`
+      // there too — `ownerProps` and `standardProps` are two separate injections, and only the first
+      // lists `{ turn, seq, openFile }`. So both hosts supply it.
       //
-      // Kept rather than removed: the desktop's tail could reach the store path in an order the web
-      // app never does, and that cannot be checked from here. Removing it would be a guess dressed
-      // as a cleanup, and the cost of keeping it is one line.
+      // That matches the audit: deleting this line left all 29 tests passing and the web app still
+      // drew its card, because the `fromChat` path never consults `ownerKey` and the store path
+      // claims unclaimed records before comparing.
+      //
+      // Kept because the cost is one line and the alternative is a guess about a host I cannot run.
       var ownerKey = sessionId !== "" ? sessionId : "seq:" + String((props as any).seq ?? "?");
       // One card per FILE in this turn.
       //
