@@ -482,6 +482,25 @@ export async function stash(candidates: string[], textBudget = 40, preferred: Re
 }
 
 /**
+ * Whether a "new" file is really a renamed one: its bytes matched a pre-image whose file is gone.
+ *
+ * `cp a.ts a.bak` leaves `a.ts` in place; `mv a.ts b.ts` leaves nothing. Both produce a file whose
+ * contents equal a pre-image, so the backup rule alone treated a rename as a backup and declined it.
+ * @param absolute - the newly created file.
+ * @param held - pre-images of every file that existed before the command.
+ * @param after - the index taken after the command.
+ * @returns true when a pre-image with these bytes has no surviving file.
+ */
+function isRenameInto(absolute: string, held: Map<string, Uint8Array>, after: Map<string, string>): boolean {
+  for (const [source, pre] of held) {
+    if (source === absolute) continue;
+    if (after.has(source)) continue; // the source survived: a copy, not a move
+    return true;
+  }
+  return false;
+}
+
+/**
  * Whether a newly created file is a byte-identical copy of something that existed before the command.
  *
  * This is what tells a backup from a file the agent actually wrote: `cp a.ts a.ts.bak` leaves a file
@@ -551,8 +570,14 @@ export async function shellPayload(
     // The copy is byte-identical to a pre-image of a file the command also changed, and its own
     // pre-image is empty because it did not exist. Name matching is not an option — this repository
     // ships test-cases/all-ops/ts.before.ts, a real fixture, and a rule on ".before" would drop it.
-    if (created && await isCopyOfPreImage(absolute, held)) {
-      note(`diffs: skipping ${absolute} — a copy of a file the command rewrote`);
+    // A backup leaves its source in place. When nothing in `after` still holds those bytes, the new
+    // file is a RENAME, not a copy — and skipping it drew no card at all for `mv a.ts b.ts`
+    // (measured: the payload described only the deletion of the old name).
+    if (created && !isRenameInto(absolute, held, after) && await isCopyOfPreImage(absolute, held)) {
+      // `note` belongs to `installCards`; this module-level function cannot see it. Calling it here
+      // threw a ReferenceError that the caller's try/catch swallowed — so a command that made a
+      // backup produced NO card at all, which is the opposite of what this branch is for.
+      if (process.env.DIFFS_DEBUG === "1") process.stderr.write(`diffs: skipping ${absolute} — a copy of a file the command rewrote\n`);
       continue;
     }
     const pre = created ? new Uint8Array() : held.get(absolute);
