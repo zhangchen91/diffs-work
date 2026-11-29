@@ -46,7 +46,7 @@
 | PDF | `+1 -1 ~1 >1`（文本层，含移动），与归一路径的 CLI / MCP 同值 |
 
 `dsh web` 里的界面截图：`docs/evidence/dsh-web-word-card.png`（agent 用 `bash` + python 改了一份
-`.docx`，卡片并排显示旧版「45 日」与新版「30 日」）。
+`.docx`，卡片并排显示旧版「45 日」与新版「30 日」）。更完整的证据表见下面「证据」一节。
 
 复现检查：
 
@@ -55,6 +55,24 @@ node scripts/inspect-session-cards.mjs <session 目录>
 ```
 
 会把每条工具结果是否带卡片、卡片指向哪个文件打出来。
+
+## 证据（每张图对应一条已验证的行为）
+
+都在 `docs/evidence/`，都是 Web 版真实会话的截图，不是示意图。
+
+| 图 | 证明什么 |
+|---|---|
+| `dsh-card-accepted.png` | 卡片在正文里，排在宿主「已编辑 1 个文件」之上；并排、高亮、`+1 -1` |
+| `dsh-card-two-files.png` | 一条命令改两个文件 → 两张卡，各 `+1 -1` |
+| `dsh-card-three-families.png` | 一条命令改 `.ts` / `.md` / `.csv` → 三张卡，没有空卡、没有备用文件 |
+| `dsh-card-two-turns.png` | 同一会话连续两轮，每轮只显示自己的卡 |
+| `dsh-card-word-fixed.png` | Word 卡片用正文字体、深色文字，`30 日 → 88 日` 可读 |
+| `dsh-card-host-tokens.png` | 改用宿主 `--dsw-alias-*` token 后的浅色主题 |
+| `dsh-card-dark-syntax.png` | 深色主题下语法色可读（关键字亮蓝、字符串亮绿） |
+| `dsh-pending-scoped.png` | 「待处理对比」只列本会话的 2 条，不是整页的 50 条 |
+| `dsh-dock-quiet.png` | 输入框上方不再有常驻横条 |
+
+过时的截图已删除 —— 留着它们会让读者以为现状还是那样。
 
 ## 改完插件之后需要重启吗：不需要，先查它到底在跑什么
 
