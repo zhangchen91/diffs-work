@@ -138,6 +138,30 @@ Desktop 进程，`tool.call.toolview` 里有 **7 个 `@diffs/dsh-plugin` 注册�
 `highlight.ts`（语法高亮）、`token-colours.ts`（配色）、`diff-metrics.ts`（行度量）、
 `ruler-marks.ts`（标尺位置计算）。
 
+## 桌面端与 Web 端用的是同一份代码（已核实）
+
+有人反馈「桌面端还是空的」。核实结论：**两端行为应当一致**，差异不在代码。
+
+| 检查项 | 结果 |
+|---|---|
+| 两个 profile 的插件路径 | 同一个目录 `diffs.work/apps/dsh-plugin` |
+| 桌面端 `diffs-turn-tail` | `order: -10`、`active: true`，排在宿主前面 |
+| 桌面端 `tool.call.toolview` | 7 个 `@diffs/dsh-plugin` 注册全部 `active: true` |
+| 热重载 | `client-hmr` 轮询 bundle 并通过 `/plugins/events` 推送，进程启动时间与代码新旧无关 |
+
+桌面 profile 比 web 多 6 个 bundle，但都不占 `tool.call.toolview` 或 `conversation.chat.turnTail`。
+（注：`dsh --profile desktop` 无法用 CLI 启动——被 Electron 独占。要复现桌面环境只能开 Electron。）
+
+**所以再遇到「桌面端空」，请提供具体现象**，而不是「还是空的」：
+
+1. 卡片完全不出现，还是出现了但内容不对？
+2. 「N 次工具调用」点开后，里面有没有卡片？
+3. 控制台里这两行是什么？
+   ```js
+   document.querySelectorAll('[data-testid="diffs-turn-tail"]').length
+   document.querySelectorAll('[data-testid="diffs-card"]').length
+   ```
+
 ## 已知缺陷：正文卡片偶尔拿不到（或拿错）本轮的差异
 
 `conversation.chat.turnTail` 里那张卡，归属判断依赖一个**插件拿不到的**信息：会话身份。
