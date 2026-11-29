@@ -177,6 +177,24 @@ MATCH      the app is serving the build in this checkout
 要真正做到，只能改 DSH 的客户端加载器（让插件在 factory 求值期解析 React），或把官网视图改成
 不使用任何 hook 的纯组件。
 
+### 具体是"两份 React"，位置已定位到行
+
+在编译产物里可以直接看出来：
+
+| 代码 | 取 React 的方式 | 拿到的是 |
+|---|---|---|
+| 插件自己的代码 | `var React4 = require2("react")` | **宿主的** |
+| 官网组件 | `var React3 = __toESM(require_react(), 1)` | **打包进来的**（`node_modules/.pnpm/react@19.3.1/.../react.development.js` 整份在 bundle 里） |
+
+所以不是"挂载姿势不对"，是官网组件的 hook 从一开始就绑在另一份 React 上，dispatcher 永远是 null。
+
+**还没试过的一条**：bundle 里那份 React 的 `ReactSharedInternals` 出现 45 次，是可访问的；
+理论上可以在宿主渲染前把它的 dispatcher 指向宿主。这比改 `external` 侵入性小（不影响其他模块），
+但属于依赖 React 内部结构的做法，失败时要能干净回退。
+
+**已经排除的**：改 `external: ["react"]` / jsx-runtime 走宿主 / 各种 shim —— 三种都会让 55 个客户端
+入口全部 import 失败，应用起不来（见上表）。
+
 **现在插件里复用的官网代码**（这些是纯函数/常量，不涉及 React 运行时）：
 `highlight.ts`（语法高亮）、`token-colours.ts`（配色）、`diff-metrics.ts`（行度量）、
 `ruler-marks.ts`（标尺位置计算）。
