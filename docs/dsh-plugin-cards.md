@@ -72,10 +72,16 @@ node scripts/inspect-session-cards.mjs <session 目录>
 | `dsh-pending-scoped.png` | 「待处理对比」只列本会话的 2 条，不是整页的 50 条 |
 | `dsh-dock-quiet.png` | 输入框上方不再有常驻横条 |
 | `dsh-card-write-created.png` | `write` 新建文件：旧版为空、新版三行、`+3 -0` |
+| `dsh-card-rename.png` | 重命名：`new.ts +1 -0` 与 `old.ts +0 -1` 两张卡 |
 
 **删除文件也会出卡**（2026-11-30 补）：`rm dv/todelete.ts` 画出 `todelete.ts`，`+0 -2`。
 此前删除**不产生任何卡片** —— `compare()` 需要读取「新版」文件，而它已经不在磁盘上，`compareFiles`
 直接抛 ENOENT。现在删除会把空文件当作「新版」交给它比对。
+
+**重命名出两张卡**（2026-11-30 补）：`mv dv/old.ts dv/new.ts` 画出 `new.ts` `+1 -0` 与
+`old.ts` `+0 -1`，即「新名字是新建、旧名字是删除」。此前**完全不出卡**，两个原因叠加：
+`shellPayload` 里调用了只存在于 `installCards` 的 `note()`（ReferenceError 被外层 catch 吞掉），
+以及新名字的内容等于旧文件前像，被「备份副本」规则误判。
 
 过时的截图已删除 —— 留着它们会让读者以为现状还是那样。
 
