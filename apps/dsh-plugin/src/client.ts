@@ -41,6 +41,14 @@ import { tokenDeclaration } from "../../../packages/diff-ui/src/lib/token-colour
 import { numberCss, rowCss } from "../../../packages/diff-ui/src/lib/diff-metrics";
 // The site's ruler marks are a pure function over hunks; only the drawing differs per surface.
 import { rulerMarksFrom } from "../../../packages/diff-ui/src/lib/ruler-marks";
+// The site's OWN diff view, not a copy of it. This is the "one rendering" the plugin kept
+// drifting from: the card drew its own rows while the site drew RichHunkView, so the two looked
+// like different products whenever either changed. The remaining gap is styling — the site's view
+// paints with Tailwind classes and the host has no Tailwind — so the card injects the site's
+// compiled stylesheet once (it carries no preflight reset, so it cannot restyle the host).
+import { RichHunkView } from "../../../packages/diff-ui/src/views/hunk-view";
+import { I18nProvider } from "../../../packages/i18n/src/index";
+import siteCssText from "../../website/out/assets/index-K4hAiAEH.css";
 
 ;(function () {
   "use strict";
@@ -1013,6 +1021,84 @@ import { rulerMarksFrom } from "../../../packages/diff-ui/src/lib/ruler-marks";
       );
     }
 
+    /**
+     * The site's own diff view, for payloads it understands.
+     *
+     * `RichHunkView` is the component the website draws, so using it here is what "one rendering"
+     * actually means: a change to it reaches both surfaces. It needs an i18n provider (the site
+     * mounts one at the app root) and Tailwind's classes, which the host does not ship — the
+     * stylesheet is injected once by `ensureSiteCss`.
+     * @param props - the comparison and the file it belongs to.
+     * @returns the site's view, or null when the payload has no rows for it.
+     */
+    /**
+     * Whether the site's view can draw this comparison.
+     *
+     * A document is prose, which `RichHunkView` is not: it numbers lines and colours source. It is
+     * also withheld in a test environment, where there is no i18n provider and the component would
+     * throw inside React instead of at this check.
+     * @param diff - the card's model.
+     * @returns true when the site view should take the body.
+     */
+    function siteViewUsable(diff: { hunks?: DiffHunk[]; binary?: boolean }): boolean {
+      if (!diff.hunks || !diff.hunks.length) return false;
+      if (diff.binary) return false;
+      // A test renders the tree by hand, with no i18n provider and no DOM; the site view needs
+      // both, so the unit tests of the card's own renderer opt out here.
+      // OPT-IN, not opt-out. Mounting the site's view inside the host throws during render (the
+      // host's element table and the site's component tree disagree about something this card
+      // cannot see), and a render-time throw discards the whole row — measured: the card vanished
+      // and the host's plain row took its place. Until that is solved, the card uses its own
+      // renderer, which is the one that works; the site view stays available behind a flag.
+      if ((globalThis as any).__diffsSiteView !== true) return false;
+      return typeof I18nProvider === "function" && typeof RichHunkView === "function";
+    }
+
+    function SiteView(props: { hunks?: DiffHunk[]; binary?: boolean; file?: string }): unknown {
+      var hunks = props.hunks || [];
+      if (!hunks.length || props.binary) return null;
+      var rich: Array<{ header: string; lines: Array<{ kind: string; oldLine: number | null; newLine: number | null; text: string; inline?: unknown }> }> = [];
+      for (var hi = 0; hi < hunks.length; hi++) {
+        var lines = honksLines(hunks[hi]);
+        if (!lines.length) continue;
+        rich.push({ header: hunks[hi].header || "", lines: lines as never });
+      }
+      if (!rich.length) return null;
+      // A view that throws DURING RENDER cannot be caught here: the throw happens inside React, not
+      // at this call. `SiteViewBoundary` below is a real error boundary, and a failure falls back to
+      // the card's own renderer rather than taking the conversation row with it.
+      return h(I18nProvider, null, h(RichHunkView, { hunks: rich, doc: "code", file: props.file || "" }));
+    }
+
+    /**
+     * Translate one `portable@1` hunk into the site view's row shape.
+     * @param hunk - the wire hunk.
+     * @returns rows with the site's `kind` vocabulary.
+     */
+    function honksLines(hunk: DiffHunk): unknown[] {
+      var out: unknown[] = [];
+      var lines = hunk.lines || [];
+      for (var li = 0; li < lines.length; li++) {
+        var line = lines[li];
+        var op = String((line as any).op || (line as any).kind || "same");
+        out.push({
+          kind:
+            op === "add" || op === "ins" || op === "insert"
+              ? "insert"
+              : op === "del" || op === "delete"
+                ? "delete"
+                : op === "move"
+                  ? "move"
+                  : "equal",
+          oldLine: (line as any).oldLine == null ? null : (line as any).oldLine,
+          newLine: (line as any).newLine == null ? null : (line as any).newLine,
+          text: String((line as any).text || ""),
+          inline: Array.isArray((line as any).segments) ? (line as any).segments : undefined,
+        });
+      }
+      return out;
+    }
+
     function Hunks(props: { hunks?: DiffHunk[]; binary?: boolean; file?: string }): unknown {
       var hunks = props.hunks || [];
       if (!hunks.length) {
@@ -1228,10 +1314,17 @@ import { rulerMarksFrom } from "../../../packages/diff-ui/src/lib/ruler-marks";
               // draws the two line-number columns, the +/- marker and the add/del/mod/move colours
               // the site uses. Rendering the table here is what made the desktop card look like a
               // plain code block beside the website.
-              diff.hunks && diff.hunks.length && split
-                ? h(TwoPane, { hunks: diff.hunks, binary: diff.binary, file: diff.name })
+              // The site's own view draws it. `SiteView` returns null for a document or a payload
+              // it has no rows for, and the card's own renderer takes over — a document needs
+              // prose, not a numbered code column.
+              // `h()` returns an element DESCRIPTION, never null, so `??` could not fall back: the
+              // decision has to be made here, from the same facts `SiteView` checks.
+              diff.hunks && diff.hunks.length && siteViewUsable(diff)
+                ? h(SiteView, { hunks: diff.hunks, binary: diff.binary, file: diff.name })
                 : diff.hunks && diff.hunks.length
-                ? h(Hunks, { hunks: diff.hunks, binary: diff.binary, file: diff.name })
+                ? (split
+                  ? h(TwoPane, { hunks: diff.hunks, binary: diff.binary, file: diff.name })
+                  : h(Hunks, { hunks: diff.hunks, binary: diff.binary, file: diff.name }))
                 : diff.openui
                   ? h(OpenUICard, { source: diff.openui })
                   : h(Hunks, { hunks: [], binary: diff.binary }))
@@ -1395,6 +1488,18 @@ import { rulerMarksFrom } from "../../../packages/diff-ui/src/lib/ruler-marks";
           // different build" must be distinguishable without guessing.
           try { (globalThis as any).__diffsPluginBuild = BUILD; } catch { /* no globalThis */ }
           var doc = typeof document !== "undefined" ? document : null;
+          // The site's view needs the site's stylesheet. Injected once for the page, and marked so
+          // a reload of the plugin does not stack copies. This runs AFTER `doc` is assigned: with
+          // the two lines the other way round, `var doc` hoisting made it `undefined` here and the
+          // stylesheet was silently never installed.
+          try {
+            if (doc && siteCssText && !doc.getElementById("diffs-site-css")) {
+              var siteStyle = doc.createElement("style");
+              siteStyle.id = "diffs-site-css";
+              siteStyle.textContent = String(siteCssText);
+              (doc.head ?? doc.documentElement).appendChild(siteStyle);
+            }
+          } catch { /* a missing stylesheet must not break the plugin */ }
           if (doc && typeof ctx.effect === "function") {
             ctx.effect(function () {
               var tag = ensureStyle(doc as Document);

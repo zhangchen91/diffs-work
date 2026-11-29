@@ -24,6 +24,10 @@ await build({
   // the type-only import disappears on its own; everything else must stay inline
   external: [],
   define: { __DIFFS_BUILD_STAMP__: JSON.stringify(BUILD_STAMP) },
+  // The site's compiled stylesheet rides along: the card renders the site's own `RichHunkView`,
+  // which paints with Tailwind classes the host does not ship. It carries no preflight reset, so
+  // injecting it cannot restyle the host.
+  loader: { ".css": "text" },
   logLevel: "info",
 });
 

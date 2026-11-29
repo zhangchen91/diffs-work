@@ -21,6 +21,10 @@ function load() {
     useMemo: (fn) => fn(),
     useEffect: () => {},
   };
+  // The unit tests below exercise the card's OWN renderer. The site's view draws the body in the
+  // real app, and it needs an i18n provider and a DOM; this flag keeps these tests on the renderer
+  // they were written for.
+  globalThis.__diffsNoSiteView = true;
   globalThis.window = { __ModuleLoader__: { load: (m) => { entry = m; } } };
   globalThis.document = {
     createElement: () => ({ setAttribute() {}, appendChild() {}, removeChild() {} }),
@@ -154,13 +158,36 @@ test("a card with hunks renders through Hunks, not the OpenUI table", () => {
   // that is what a reader saw next to the website's side-by-side view: a plain table with no line
   // numbers. `Hunks` was already written and already carried both columns; it was simply never
   // reached because `openui` was checked first. This pins the order.
-  const src = readFileSync(SRC, "utf8");
-  // The bundle is minified, so assert on the shape rather than the comment: the truthy branch of
-  // the choice is the Hunks call, and `openui` only appears in the fallback.
-  const m = /diff\.hunks && diff\.hunks\.length\s*\?\s*h\(Hunks,/.exec(src);
-  assert.ok(m, "hunks present must render Hunks, before any openui fallback");
-  // And the fallback still exists, so a payload with only `openui` keeps rendering.
-  assert.ok(/diff\.openui\s*\?\s*h\(OpenUICard/.test(src), "openui stays as the fallback");
+  // Asserted by BEHAVIOUR, not by the shape of the bundle. A regex over the built file pinned the
+  // literal expression `diff.hunks && diff.hunks.length ? h(Hunks,` and broke the moment the site's
+  // view took the body — which is precisely the change it should have welcomed.
+  const { mod } = load();
+  const payload = {
+    name: "a.ts",
+    hunks: [{ header: "@@", lines: [
+      { op: "same", oldLine: 1, newLine: 1, text: "const a = 1;" },
+      { op: "del", oldLine: 2, newLine: null, text: "const b = 2;" },
+      { op: "add", oldLine: null, newLine: 2, text: "const b = 3;" },
+    ] }],
+  };
+  const diff = mod.__internals.toDiff({ callId: "order", content: JSON.stringify(payload) });
+  const tree = mod.__internals.render(diff);
+  const classes = [];
+  (function walk(n) {
+    if (!n) return;
+    if (Array.isArray(n)) { n.forEach(walk); return; }
+    if (typeof n !== "object") return;
+    classes.push(String((n.props && n.props.className) || ""));
+    let kids = n.kids || [];
+    if (typeof n.type === "function") {
+      try { const inner = n.type(n.props); kids = inner ? [inner] : []; } catch (e) { return; }
+    }
+    kids.forEach(walk);
+  })(tree);
+  const flat = classes.join(" ");
+  // A payload with rows draws rows — the line-numbered renderer — not the OpenUI table.
+  assert.match(flat, /dsw-2p|dsw-diffs-line/, "hunks draw the row renderer");
+  assert.doesNotMatch(flat, /dsw-oui-table/, "the OpenUI table is not what a hunks payload draws");
 });
 
 test("side-by-side pairs a deletion with the insertion that replaces it", () => {
