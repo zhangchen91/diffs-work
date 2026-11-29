@@ -188,9 +188,17 @@ MATCH      the app is serving the build in this checkout
 
 所以不是"挂载姿势不对"，是官网组件的 hook 从一开始就绑在另一份 React 上，dispatcher 永远是 null。
 
-**还没试过的一条**：bundle 里那份 React 的 `ReactSharedInternals` 出现 45 次，是可访问的；
-理论上可以在宿主渲染前把它的 dispatcher 指向宿主。这比改 `external` 侵入性小（不影响其他模块），
-但属于依赖 React 内部结构的做法，失败时要能干净回退。
+**试过并失败的第四条：共享 dispatcher。**
+
+打包进来的是 React 19.3.1 的 **development** 构建，它的 dispatcher 挂在
+`__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE` 上；思路是把官网组件那份的这个
+键指向宿主的同一个对象。为此给 `hunk-view` 加了一个 `VIEW_REACT` 导出，让插件能拿到那一份实例。
+
+**实测结果：宿主的 React 根本没有这个键**（`hostHasKey: false`）——
+它是生产构建，内部结构与开发构建不同，两者无法对上。这不是实现问题，是两个构建产物不兼容。
+
+所以这条也关了：**只要 bundle 内打包的是 development React 而宿主是 production React，
+dispatcher 就无法共享**。可行的方向只剩两个——改 DSH 加载器，或让打包时用宿主的 React 解析。
 
 **已经排除的**：改 `external: ["react"]` / jsx-runtime 走宿主 / 各种 shim —— 三种都会让 55 个客户端
 入口全部 import 失败，应用起不来（见上表）。
