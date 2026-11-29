@@ -1687,10 +1687,18 @@ declare const __DIFFS_SITE_CSS__: string;
       );
     }
 
-    /** Sidebar foot button: opens the pending list. */
+    /**
+     * Sidebar foot button: opens the pending list.
+     *
+     * Hidden when there is nothing to compare. It used to render unconditionally as "对比 0", which
+     * is a permanent label in the sidebar that says the plugin has done nothing — the same kind of
+     * decoration the card work exists to avoid. The plugin's own UI should be quiet until it has
+     * something to show.
+     */
     function ChangesButton() {
       var [, force] = React.useState(0);
       React.useEffect(function () { return subscribe(function () { force(function (n) { return n + 1; }); }); }, []);
+      if (state.records.length === 0 && !state.open) return null;
       return h(
         "button",
         {
