@@ -72,7 +72,7 @@
 | `movedWithEdit` | 内核 `MoveBlock` 只带一侧 `text` |
 | VS Code 扩展 | 不存在，也没在市场里；`config` 页标 `planned` |
 | npm 发布 | `diffs` 属于别人（`synder`），无权限；文案已标注 |
-| **桌面端（0.2.2-rc.5）的实际渲染** | 代码、契约、构建、加载四层都核实过（`node scripts/check-desktop-plugin.mjs` 报 `MATCH`），但**没有人在桌面端真正跑过一次编辑**，所以「卡片出现了」这件事在桌面端未被观测。这是目前唯一没闭合的验证 |
+| **桌面端（0.2.2-rc.5）的实际渲染** | 六个环节都已实测：加载的 bundle 是当前构建（`check-desktop-plugin.mjs` 报 `MATCH`）、bundle 里含全部渲染修复、`diffs-turn-tail` 席位 `order: -10` 且排在宿主之前、host 半与仓库 md5 相同、host 半能执行并产出 `portable@1`、工具包装逻辑齐全。**缺的是第七环**：一轮对话真的把载荷交给 turnTail 画出来 —— 那需要一次真实编辑，工具执行成功不等于对话渲染成功。逐环证据见 `docs/dsh-plugin-cards.md`「桌面端证据链」 |
 | `turnTail` 里多文件/备份规则的单元测试 | 在裸 Node 进程里 `shellPayload` 返回 null（`compare` 单独跑是好的），差异在前像暂存那一段，只有宿主路径会走到。规则本身在应用内实测过 |
 
 ## 容易误会的三点
