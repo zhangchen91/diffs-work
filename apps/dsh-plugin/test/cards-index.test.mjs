@@ -95,10 +95,16 @@ test("indexing walks the directory a command cds into", async () => {
 // NOT TESTED HERE: the stale-payload guard in `shadow`.
 //
 // The guard clears the per-tool slot at the start of every call, so a payload left by a call whose
-// `presentationMeta` never ran cannot become the next call's card. Reaching it in a test needs the
-// wrapper to produce a payload first, and in this harness it does not: `presentationMeta` returns
-// the shipped meta, so `compare` is yielding nothing under the fake registry. Two rounds were spent
-// on that indirection; the guard is one `PENDING.delete` at the top of `execute`, and the behaviour
-// it prevents was reasoned about rather than observed.
+// `presentationMeta` never ran cannot become the next call's card.
 //
-// Worth writing properly later, with a `compare` that succeeds outside the host.
+// Three rounds tried to test it and each eliminated a suspect rather than finding the fault:
+//
+//   compare(path, preBytes, "x.ts", "update")  → a payload; it does NOT need the host
+//   installCards on a fake registry            → "diffs: shadowed edit"; the wrap happens
+//   wrapped.execute({file_path: …}, {agent…})  → returns the inner value; no throw
+//   wrapped.presentationMeta({}, {})           → the SHIPPED meta, i.e. nothing was stored
+//
+// So every piece works alone and the combination stores nothing — the disagreement is inside
+// `execute`, between its input and the compare call. The next attempt should instrument `execute`
+// with a note() at each early return instead of reasoning from outside it. The guard itself is one
+// `PENDING.delete` and the failure it prevents was reasoned from the code, not observed.
