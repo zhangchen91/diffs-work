@@ -1261,6 +1261,11 @@ declare const __DIFFS_SITE_CSS__: string;
         if (scroller.getAttribute("tabindex") === null) scroller.setAttribute("tabindex", "0");
         var onKey = function (event: KeyboardEvent): void {
           if (event.key !== "n" && event.key !== "p") return;
+          // Mid-composition means an IME is assembling a character — `n` is the first letter of most
+          // pinyin syllables, so answering here would scroll the card out from under someone typing
+          // 你 or 跑. `isComposing` covers the document-level case; `keyCode === 229` is what some
+          // IMEs on macOS still send instead.
+          if (event.isComposing || event.keyCode === 229) return;
           var target = event.target as HTMLElement | null;
           if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable)) return;
           var rows = Array.prototype.slice.call(scroller.querySelectorAll("[data-change]")) as HTMLElement[];
