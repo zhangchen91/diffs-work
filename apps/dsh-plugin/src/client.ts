@@ -762,7 +762,7 @@ declare const __DIFFS_SITE_CSS__: string;
   }
 
   /** Filled in by `register`, where the card components live; read through `__internals`. */
-  var internals: { render?: (d: any) => any } = {};
+  var internals: { render?: (d: any) => any; turnTail?: (props: any) => any; recordCard?: (d: any) => void } = {};
 
   function register(React: ReactLike, ctx: SlotContext): void {
     var h = React.createElement;
@@ -1507,6 +1507,10 @@ declare const __DIFFS_SITE_CSS__: string;
 
     // A headless way to draw the card, for tests: rendering the tree is how "the counts say +0 -0
     // beside six real rows" should have been caught before it reached a reader.
+    // Exposed so a test can drive the tail with a given host's props — DSH 0.1.6 passes
+    // `sessionId`, 0.2.2 does not, and the difference decided whether the card drew at all.
+    internals.turnTail = function (props: any) { return TurnTail(props); };
+    internals.recordCard = function (d: any) { record(d); };
     internals.render = function (d: any) {
       return DiffCard({ block: undefined, callId: d.id, record: d } as never);
     };
@@ -1690,6 +1694,12 @@ declare const __DIFFS_SITE_CSS__: string;
           OP: OP,
           get render() {
             return internals.render;
+          },
+          get turnTail() {
+            return internals.turnTail;
+          },
+          get recordCard() {
+            return internals.recordCard;
           },
         },
       };

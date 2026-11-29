@@ -331,3 +331,47 @@ test("an edit inside one line is not reported as identical", () => {
   assert.equal(diff.hunks.length, 1, "the payload's row is drawn");
   assert.equal(diff.summary, "1 insertion(s) / 1 deletion(s) across 1 part(s)");
 });
+
+test("the tail draws a card for a host that passes no sessionId (DSH 0.2.2)", () => {
+  // The desktop app reports release 0.2.2-rc.5 and its bundle renders
+  //   renderSlot('conversation.chat.turnTail', { turn, seq, openFile })
+  // — three fields, no sessionId. Keying ownership on sessionId alone returned null there, so the
+  // card could never draw on the version the user runs, while every web test on 0.1.6 passed.
+  const { mod } = load();
+  const payload = {
+    schema: "diffs.work/portable@1",
+    name: "a.ts",
+    kind: "code",
+    hunks: [{ header: "@@", lines: [
+      { op: "del", oldLine: 1, newLine: null, text: "const a = 1;" },
+      { op: "add", oldLine: null, newLine: 1, text: "const a = 2;" },
+    ] }],
+  };
+  mod.__internals.recordCard(mod.__internals.toDiff({ callId: "c1", name: "edit", meta: payload }));
+
+  const tree = mod.__internals.turnTail({ turn: { turn: 1 }, seq: 42 });
+  assert.ok(tree !== null && tree !== undefined, "0.2.2 props must still yield a tail");
+  const html = JSON.stringify(tree);
+  assert.match(html, /diffs-turn-tail/, "the seat must render");
+  // The record is passed to the card component; `diffs-card` only appears once that component
+  // renders, so the assertion is on the payload the seat hands it.
+  assert.match(html, /"callId":"c1"/, "the card element must be inside the seat");
+  assert.match(html, /"name":"a.ts"/, "and it must carry the recorded payload");
+});
+
+test("the tail also draws with 0.1.6 props, which carry sessionId", () => {
+  const { mod } = load();
+  const payload = {
+    schema: "diffs.work/portable@1",
+    name: "b.ts",
+    kind: "code",
+    hunks: [{ header: "@@", lines: [
+      { op: "del", oldLine: 1, newLine: null, text: "const b = 1;" },
+      { op: "add", oldLine: null, newLine: 1, text: "const b = 2;" },
+    ] }],
+  };
+  mod.__internals.recordCard(mod.__internals.toDiff({ callId: "c2", name: "edit", meta: payload }));
+  const tree = mod.__internals.turnTail({ turn: { turn: 1 }, seq: 43, sessionId: "session-abc" });
+  assert.ok(tree !== null && tree !== undefined, "0.1.6 props must yield a tail");
+  assert.match(JSON.stringify(tree), /"callId":"c2"/, "the card element must be inside the seat");
+});
