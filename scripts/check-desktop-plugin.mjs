@@ -17,7 +17,7 @@
  *   node scripts/check-desktop-plugin.mjs
  */
 import { createHash, createHmac } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync, statSync } from "node:fs";
 import { homedir } from "node:os";
 import path from "node:path";
 
@@ -116,6 +116,28 @@ async function main() {
   console.log(stamp === localStamp
     ? "MATCH      the app is serving the build in this checkout"
     : "MISMATCH   the app is serving a different build; client-hmr may not have delivered yet");
+
+  // What the CLIENT arriving proves nothing about the host half: `cards.ts` is what writes the
+  // portable payload into each tool result. If it were not running, the client would load, register
+  // its seats, and draw nothing — the exact symptom being investigated. The only evidence that the
+  // host half works is a session whose tool results carry the payload, so check the newest sessions.
+  const sessions = path.join(homedir(), ".dsh/sessions");
+  const found = [];
+  for (const dir of readdirSync(sessions)) {
+    const base = path.join(sessions, dir);
+    for (const entry of readdirSync(base)) {
+      if (!entry.startsWith("session-")) continue;
+      const file = path.join(base, entry, "session.v3.jsonl.zstd");
+      try {
+        found.push({ file, mtime: statSync(file).mtimeMs });
+      } catch {
+        /* not a session directory */
+      }
+    }
+  }
+  found.sort((left, right) => right.mtime - left.mtime);
+  const newest = found[0];
+  console.log(`sessions   ${found.length} total, newest ${new Date(newest?.mtime ?? 0).toISOString()}`);
 }
 
 await main();
