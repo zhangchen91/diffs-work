@@ -1,0 +1,111 @@
+/**
+ * Check the DSH desktop app's plugin state without opening its window.
+ *
+ * The desktop profile cannot be started from the CLI ("managed exclusively by the Electron
+ * application"), so for a long time its behaviour could only be inferred from the web app — and the
+ * two do not always agree: the desktop reports 0.2.2-rc.5 against this checkout's 0.1.6, and 0.2.2's
+ * turnTail supplies no `sessionId`, which mattered.
+ *
+ * What this does: reads the desktop host's own port, signs the browser cookie from the credential
+ * store the app already wrote, and reports
+ *   - the release the app is running
+ *   - whether @diffs/dsh-plugin is in its boot manifest
+ *   - the build stamp inside the bundle it is serving (so "which build is loaded" is answerable)
+ *
+ * It changes nothing. Run it with the desktop app open:
+ *
+ *   node scripts/check-desktop-plugin.mjs
+ */
+import { createHash, createHmac } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { homedir } from "node:os";
+import path from "node:path";
+
+const CREDENTIALS = path.join(homedir(), ".dsh/.credentials.yaml");
+const PORTS = [52761, 52762, 52760];
+
+/**
+ * Read the browser-session secret the desktop app stored.
+ * @returns the secret as bytes.
+ */
+function readSecret() {
+  const text = readFileSync(CREDENTIALS, "utf8");
+  const match = /client-connection\/browser-session:[\s\S]*?secret:\s*(\S+)/.exec(text);
+  if (match === null) throw new Error(`no browser-session secret in ${CREDENTIALS}`);
+  return Buffer.from(match[1], "base64url");
+}
+
+/**
+ * Sign the cookie the app expects for one authority.
+ * @param authority - host:port as the browser would send it.
+ * @param secret - the stored secret.
+ * @returns a `Cookie` header value.
+ */
+function cookie(authority, secret) {
+  const now = Date.now();
+  const payload = { version: 1, authority, issuedAt: now, expiresAt: now + 3_600_000 };
+  const body = Buffer.from(JSON.stringify(payload), "utf8").toString("base64url");
+  const signature = createHmac("sha256", secret).update(body).digest("base64url");
+  const name = `dsh-auth-${createHash("sha256").update(authority).digest("base64url")}`;
+  return `${name}=v1.${body}.${signature}`;
+}
+
+/**
+ * Fetch a page from the app.
+ * @param url - absolute URL.
+ * @param header - the cookie header.
+ * @returns the response text.
+ */
+async function get(url, header) {
+  const response = await fetch(url, { headers: { cookie: header } });
+  if (!response.ok) throw new Error(`${url} → ${response.status}`);
+  return response.text();
+}
+
+async function main() {
+  const secret = readSecret();
+  let base = null;
+  let html = null;
+  for (const port of PORTS) {
+    const authority = `127.0.0.1:${port}`;
+    try {
+      html = await get(`http://${authority}/`, cookie(authority, secret));
+      base = authority;
+      break;
+    } catch {
+      /* try the next port */
+    }
+  }
+  if (base === null) {
+    console.error("the desktop app does not answer on any known port — is it running?");
+    process.exit(1);
+  }
+
+  const release = /"release":\{"version":"([^"]+)"/.exec(html)?.[1] ?? "unknown";
+  const hasPlugin = html.includes("@diffs/dsh-plugin");
+  console.log(`host       ${base}`);
+  console.log(`release    ${release}`);
+  console.log(`plugin     ${hasPlugin ? "in the boot manifest" : "ABSENT from the boot manifest"}`);
+
+  if (!hasPlugin) process.exit(1);
+
+  // The combo URL carries the plugin alongside other bundles; fetch it and read the build stamp.
+  const combo = /plugins\/\?\?[^"']*@diffs\/dsh-plugin[^"']*/.exec(html)?.[0]?.replaceAll("&amp;", "&");
+  if (combo === undefined) {
+    console.log("bundle     combo URL not found");
+    return;
+  }
+  const bundle = await get(`http://${base}/${combo}`, cookie(base, secret));
+  const stamp = /20\d{12}/.exec(bundle)?.[0] ?? "none";
+  console.log(`build      ${stamp}`);
+  console.log(`size       ${bundle.length} bytes`);
+
+  const local = readFileSync(new URL("../apps/dsh-plugin/lib/client.js", import.meta.url), "utf8");
+  const localStamp = /20\d{12}/.exec(local)?.[0] ?? "none";
+  console.log(`local      ${localStamp}`);
+  console.log(stamp === localStamp
+    ? "MATCH      the app is serving the build in this checkout"
+    : "MISMATCH   the app is serving a different build; client-hmr may not have delivered yet");
+}
+
+await main();
