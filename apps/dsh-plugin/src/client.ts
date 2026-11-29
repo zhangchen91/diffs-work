@@ -1515,12 +1515,28 @@ declare const __DIFFS_SITE_CSS__: string;
       return DiffCard({ block: undefined, callId: d.id, record: d } as never);
     };
 
-    function PendingList() {
+    function PendingList(props: { sessionId?: string }): unknown {
       var [, force] = React.useState(0);
       React.useEffect(function () { return subscribe(function () { force(function (n) { return n + 1; }); }); }, []);
       var [expanded, setExpanded] = React.useState("");
       var base = localBase(ctx);
       if (!state.open) return null;
+      // Only this conversation's comparisons.
+      //
+      // `state.records` is one list for the whole page, capped at 50. In the screenshot that started
+      // this work the panel held fifty rows, most from earlier conversations, which is not a
+      // "待处理" list — it is an archive with no way to tell which row belongs to what you are
+      // reading. A record is stamped with its session by the first tail that draws it, so this
+      // filters on that; records from a conversation that never drew a tail are left out rather than
+      // guessed at.
+      var sessionId = props && typeof props.sessionId === "string" ? props.sessionId : "";
+      // `shell.overlay` is root-scoped and may not supply a session id at all. When it does not, the
+      // unfiltered list is the honest fallback — an empty panel would be a worse answer than a long
+      // one. (Measured before assuming: if the id is absent, `shown` equals every record.)
+      var bySession = sessionId === ""
+        ? state.records
+        : state.records.filter(function (r) { return r.session === sessionId; });
+      var shown = bySession.length > 0 ? bySession : state.records;
       return h(
         "div",
         { className: "dsw-diffs-list", "data-testid": "diffs-pending" },
@@ -1528,14 +1544,14 @@ declare const __DIFFS_SITE_CSS__: string;
           "div",
           { className: "dsw-diffs-listhead" },
           h("span", null, "待处理对比"),
-          h("span", { className: "dsw-diffs-count" }, String(state.records.length)),
+          h("span", { className: "dsw-diffs-count" }, String(shown.length)),
           h("span", { className: "dsw-diffs-close", onClick: function () { state.open = false; notify(); } }, "✕"),
         ),
         h(
           "div",
           { className: "dsw-diffs-items" },
-          state.records.length
-            ? state.records.map(function (r) {
+          shown.length
+            ? shown.map(function (r) {
                 var isOpen = expanded === r.id;
                 return h(
                   "div",
