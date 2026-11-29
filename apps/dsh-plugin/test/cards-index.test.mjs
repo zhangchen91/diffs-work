@@ -8,7 +8,7 @@
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtemp, mkdir, writeFile } from "node:fs/promises";
+import { mkdtemp, mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import os from "node:os";
 import { build } from "esbuild";
@@ -24,7 +24,7 @@ async function load() {
   const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), "../../..");
   const built = await build({
     stdin: {
-      contents: 'export { mentionedPaths, indexWorkspace, stash } from "./apps/dsh-plugin/src/cards.ts";',
+      contents: 'export { mentionedPaths, indexWorkspace, stash, shellPayload } from "./apps/dsh-plugin/src/cards.ts";',
       resolveDir: root,
       loader: "ts",
     },
@@ -77,3 +77,10 @@ test("indexing walks the directory a command cds into", async () => {
   assert.ok(index !== null, "index must not be null");
   assert.ok(index.has(target), [...index.keys()].join(", "));
 });
+// NOT TESTED HERE: the backup rule (a file the command created that duplicates a pre-image).
+//
+// Two attempts to exercise `shellPayload` end to end failed the same way: it returned null outside
+// the running host, so the assertions tested the harness rather than the rule. The rule itself is
+// measured in the app — `cp contract.docx contract.before.docx` plus an edit drew one card, and a
+// newly created document drew its own. Writing this needs a fixture whose `compare` succeeds in a
+// bare Node process, which is a change to the harness, not to the rule.
