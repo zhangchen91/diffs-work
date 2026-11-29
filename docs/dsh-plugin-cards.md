@@ -441,6 +441,9 @@ mtime   2026-11-29T15:47:40Z
 
 `cd dv && sed -i … m1.ts && sed -i … m2.ts` 现在画出**两张**卡，各 `+1/-1`。
 
+**改代码又改文档也成立**（2026-11-30 复验）：一条命令同时改 `m1.ts` 和 `w.docx`，画出两张卡，
+`w.docx` `+1/-1`、`m1.ts` `+1/-1` —— 文本和二进制两条比对路径可以在同一条结果里并存。
+
 **关键入口**：`turnTail` 里调 `useChat(st => st)`，`locations.getTurn(turn)` 返回的节点中，
 工具结果藏在 `tool-call` 节点的 `root` 字段（`root.kind === "tool-result"`）。逐个 `root` 交给
 `toDiffs()` 拆分 `meta.files`，每个文件一张卡。
