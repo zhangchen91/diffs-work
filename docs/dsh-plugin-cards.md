@@ -201,6 +201,15 @@ MATCH      the app is serving the build in this checkout
 
 `client-hmr` 每 500ms 轮询 bundle 并通过 `/plugins/events` 推送重建，所以改完通常**不用重启**。
 
+**桌面端确有这条通道**（2026-11-30 实测）：`curl http://127.0.0.1:52761/plugins/events` 返回
+`: connected` 加一帧 graph，其中含
+
+```json
+{"id":"@diffs/dsh-plugin","url":"plugins/??@diffs/dsh-plugin/client.js&rev=f8131946d61e","rev":"f8131946d61e"}
+```
+
+也就是说**桌面端登记了我们这个插件的客户端 bundle 并跟踪它的 revision**。客户端修复会通过这条通道下发。
+
 **但它只轮询客户端 bundle**（`packages/client/hmr/src/index.ts` 的注释写明 "stat-polls every graph
 row's **client** bundle"），`lib/index.js` 这一半**不在它的监视范围内**。所以：
 
