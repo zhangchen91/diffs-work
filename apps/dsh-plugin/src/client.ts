@@ -1484,9 +1484,16 @@ declare const __DIFFS_SITE_CSS__: string;
       var block = (props && props.block) || {};
       // Our host half writes the real comparison into the result's meta. Reading it first is the
       // difference between a card that shows the change and one that says "两版内容一致" over a file
-      // the agent plainly edited: deriving rows from `old_string`/`new_string` compares them LINE BY
-      // LINE, so any edit inside one line (`45` → `30`) has no differing line index and produced
-      // `+0 -0`. Document edits have no text arguments at all and were always empty.
+      // the agent plainly edited.
+      //
+      // The cause, stated precisely after reproducing it: an `edit` of a DOCUMENT (`45` → `30` in a
+      // .docx) carries no `old_string` / `new_string` at all — the agent drives python-docx through
+      // `bash` — so the arguments held nothing to derive rows from and the card was empty. Text
+      // edits were never affected: `"a" !== "b"` on the same line index yields +1/−1, which a
+      // reconstruction of the old code confirms (+1 -1, not +0 -0).
+      //
+      // This comment used to blame edits inside one line. That was wrong, and wrong in a way that
+      // would send the next reader looking at line-splitting instead of at arguments.
       // The marker is on `meta`; a shell command's payload nests its files under `meta.files`, so
       // checking the PARSED result for `schema` never matched and every `edit` fell back to the
       // line-by-line derivation — the empty card in the screenshots.
