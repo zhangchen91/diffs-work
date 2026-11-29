@@ -207,7 +207,7 @@ export async function compare(
   absolute: string,
   before: Uint8Array | null,
   displayPath: string,
-  operation: "create" | "update",
+  operation: "create" | "update" | "delete",
 ): Promise<Record<string, unknown> | null> {
   const { compareFiles, summarizeThin, toOpenUI } = await import("@diffs/diff-tool");
   const suffix = extname(basename(absolute));
@@ -215,7 +215,13 @@ export async function compare(
   try {
     const staged = `${dir}/before${suffix}`;
     await writeFile(staged, before ?? new Uint8Array());
-    const result = await compareFiles({ old: staged, new: absolute, context: 3 });
+    // A deleted file has no "after" on disk. The shipped comparison takes two PATHS, so an empty
+    // one is staged for it to read: every pre-image line then reads as removed, which is what the
+    // reader should see. Without this the `readFile` inside `compareFiles` threw ENOENT and the
+    // command produced no card at all (measured: `rm dv/todelete.ts` drew nothing).
+    const empty = `${dir}/after${suffix}`;
+    if (operation === "delete") await writeFile(empty, new Uint8Array());
+    const result = await compareFiles({ old: staged, new: operation === "delete" ? empty : absolute, context: 3 });
     const summary = summarizeThin(result);
     return {
       schema: SCHEMA,
@@ -539,6 +545,8 @@ export async function shellPayload(
     // carried one). The pre-image of a new file is empty, and `compare` already knows how to say
     // "created".
     const created = !before.has(absolute);
+    // The file is gone from disk: it was here before the command and is not now.
+    const deleted = before.has(absolute) && !after.has(absolute);
     // A backup the agent made to protect the original: `cp contract.docx contract.before.docx`.
     // The copy is byte-identical to a pre-image of a file the command also changed, and its own
     // pre-image is empty because it did not exist. Name matching is not an option — this repository
@@ -550,7 +558,7 @@ export async function shellPayload(
     const pre = created ? new Uint8Array() : held.get(absolute);
     if (pre === undefined) continue;
     const display = absolute.startsWith(`${root}/`) ? absolute.slice(root.length + 1) : absolute;
-    const payload = await compare(absolute, pre, display, created ? "create" : "update");
+    const payload = await compare(absolute, pre, display, deleted ? "delete" : created ? "create" : "update");
     if (payload !== null) files.push(payload);
   }
   if (files.length === 0) return null;

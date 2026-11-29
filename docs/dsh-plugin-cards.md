@@ -73,6 +73,10 @@ node scripts/inspect-session-cards.mjs <session 目录>
 | `dsh-dock-quiet.png` | 输入框上方不再有常驻横条 |
 | `dsh-card-write-created.png` | `write` 新建文件：旧版为空、新版三行、`+3 -0` |
 
+**删除文件也会出卡**（2026-11-30 补）：`rm dv/todelete.ts` 画出 `todelete.ts`，`+0 -2`。
+此前删除**不产生任何卡片** —— `compare()` 需要读取「新版」文件，而它已经不在磁盘上，`compareFiles`
+直接抛 ENOENT。现在删除会把空文件当作「新版」交给它比对。
+
 过时的截图已删除 —— 留着它们会让读者以为现状还是那样。
 
 ## 窄窗口下并排会塌成上下两栏
