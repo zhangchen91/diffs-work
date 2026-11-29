@@ -561,7 +561,12 @@ declare const __DIFFS_SITE_CSS__: string;
     ".dsw-2p-txt{font-size:12.5px;line-height:1.6;white-space:pre-wrap;word-break:break-word}",
     // A document's rows are prose, not source: the reader is checking a sentence, not scanning a
     // column of code, and a monospace 12.5px paragraph reads as broken markup.
-    ".dsw-2p.dsw-2p--doc .dsw-2p-txt{font-family:var(--dsw-font-family,inherit);font-size:13px;line-height:1.7}",
+    // A document row needs its own foreground for the same reason a code row does: the host's
+    // `--dsw-text-color-primary` resolves to a near-white value here, and measured on a Word card
+    // the paragraph was a faint orange smear on a white panel — present, laid out, unreadable.
+    // `inherit` was the mistake: it inherited the unreadable colour.
+    ".dsw-2p.dsw-2p--doc .dsw-2p-txt{font-family:var(--dsw-font-family,inherit);font-size:13px;line-height:1.7;color:var(--dsw-text-color-primary,#1f2328)}",
+    ".dsw-2p.dsw-2p--doc .dsw-diffs-ln{color:var(--dsw-text-color-tertiary,#6b7280)}",
     ".dsw-doc-line{gap:6px;padding:2px 12px;font-family:var(--dsw-font-family,inherit);font-size:13px;line-height:1.7;white-space:pre-wrap}",
     ".dsw-diffs-txt{flex:1;min-width:0;display:flex;gap:4px}",
     ".dsw-diffs-mark{flex:none;width:10px;color:var(--dsw-text-color-tertiary,#888);user-select:none}",

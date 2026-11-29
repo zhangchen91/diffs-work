@@ -312,12 +312,20 @@ async function indexWorkspace(root: string, command: string): Promise<Map<string
 
   const named = mentionedPaths(String(command ?? ""));
   const candidates = new Set<string>();
+  // Directories the command `cd`s into: a bare filename after one is relative to that directory.
+  const cdDirs: string[] = [];
   for (const token of named) {
     candidates.add(token.startsWith("/") ? token : resolvePath(root, token));
     // A document referenced by a script is often only its basename (`python -c ... 'report.docx'`);
     // resolving against the cwd already covers that, and one level of nesting covers `cd sub && …`.
     for (const prefix of ["", "diffs-gui-check/", "diffs-gui/"]) {
       if (!token.includes("/")) candidates.add(resolvePath(root, prefix + token));
+    }
+    // A bare filename after a `cd` is relative to THAT directory: `cd diffs-doc && python3 -c
+    // "...save('合同.docx')"` was resolved against the workspace root, which does not contain it, so
+    // the file was never indexed and a real document edit produced no card at all (measured).
+    if (!token.startsWith("/") && !token.includes("/")) {
+      for (const dir of cdDirs) candidates.add(resolvePath(dir, token));
     }
   }
   candidates.add(root);
@@ -327,7 +335,9 @@ async function indexWorkspace(root: string, command: string): Promise<Map<string
   for (const token of String(command ?? "").match(/(?:cd\s+|>\s*)[\w.@+\/\u4e00-\u9fff-]+/gu) ?? []) {
     const path = token.replace(/^(?:cd\s+|>\s*)/, "").replace(/[\/]$/, "");
     if (path === "" || path.startsWith("-")) continue;
-    candidates.add(path.startsWith("/") ? path : resolvePath(root, path));
+    const absolute = path.startsWith("/") ? path : resolvePath(root, path);
+    candidates.add(absolute);
+    if (/^cd\s/.test(token)) cdDirs.push(absolute);
   }
   for (const candidate of candidates) await visit(candidate);
 
