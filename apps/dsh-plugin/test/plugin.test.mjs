@@ -4,7 +4,7 @@ import { mkdtemp, writeFile } from "node:fs/promises";
 import path from "node:path";
 import os from "node:os";
 import { fileURLToPath } from "node:url";
-import { apply } from "../lib/index.js";
+import { apply, Config } from "../lib/index.js";
 
 /** The repository root: the fixture pairs live under examples/. */
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
@@ -137,4 +137,20 @@ test("tool can be turned off by config", () => {
   apply(ctx, { tool: false, commands: false });
   assert.equal(ctx._tools.length, 0);
   assert.equal(ctx._commands.length, 0);
+});
+
+test("every option the code honours is declared in the Config schema", async () => {
+  // `card` was applied but never declared, so DSH's validation rejected `card: false` as an unknown
+  // field and the cards could not be turned off at all.
+  //
+  // Read the source, not the exported `Config`: outside a DSH install `schemastery` is absent and
+  // the export is deliberately undefined (`Config` is wrapped in a try/catch so the plugin still
+  // loads). The declaration is what has to be right, and it is plain text.
+  const { readFile } = await import("node:fs/promises");
+  const source = await readFile(path.join(REPO, "apps/dsh-plugin/src/index.ts"), "utf8");
+  const declared = [...source.matchAll(/Schema\.object\(\{([^}]*)\}\)/gs)]
+    .flatMap((m) => [...m[1].matchAll(/(\w+):\s*Schema\./g)].map((k) => k[1]));
+  for (const name of ["localUrl", "tool", "commands", "card"]) {
+    assert.ok(declared.includes(name), `Config is missing "${name}" (has: ${declared.join(", ") || "none"})`);
+  }
 });

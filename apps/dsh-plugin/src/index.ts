@@ -286,7 +286,15 @@ export const Config = (() => {
     // tested standalone, in which case the row's config is accepted as-is.
     // eslint-disable-next-line @typescript-eslint/no-var-requires
     const Schema = require("@deepseek-ai/schemastery").default ?? require("@deepseek-ai/schemastery");
-    return Schema.object({ localUrl: Schema.string(), tool: Schema.boolean(), commands: Schema.boolean() });
+    // `card` was applied (line ~322) but never declared here, so DSH — which validates config
+    // against this schema — rejected it as an unknown field and `dsh-plugin: { card: false }` could
+    // not turn the cards off. Every option the code honours has to be declared.
+    return Schema.object({
+      localUrl: Schema.string(),
+      tool: Schema.boolean(),
+      commands: Schema.boolean(),
+      card: Schema.boolean(),
+    });
   } catch {
     return undefined;
   }
