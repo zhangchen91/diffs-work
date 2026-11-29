@@ -96,20 +96,33 @@ MATCH      the app is serving the build in this checkout
 默认并排双栏。窄于 420px 时会自动改成上下两栏（容器查询），那是给被拖窄的窗口和侧栏准备的，
 不是桌面端的常态。
 
-## 卡片在哪儿：一个绕不过去的界面限制
+## 卡片在哪儿：在正文里，排在宿主那一行之上
 
-装好插件后，卡片**渲染在「N 次工具调用」的折叠区里**。主界面上那一行
-「已编辑 N 个文件 · +1 -1」是 **DSH 宿主的组件**（`ui-deliverables` 的 `ChangedFiles`），
-不是我们的，而且插件无法替换它：
+装好插件后，卡片**渲染在对话正文里**，插在宿主那张「已编辑 N 个文件 · +1 -1」的**上方**。
+宿主那一行是 DSH 自己的组件（`ui-deliverables` 的 `ChangedFiles`），插件不能替换它，但可以排在
+它前面：`conversation.chat.turnTail` 是 **list** slot，宿主用默认 `order: 0`，插件用 `order: -10`。
 
-| 能不能换 | 结论 |
+| 问题 | 结论 |
 |---|---|
-| `conversation.chat.turnTail` | 是 `list` slot，只能**追加**，不能替换宿主的 `ChangedFiles` |
-| 从 turnTail 拿到本轮的差异 | **拿不到**。该 seat 只给 `{ turn, seq, openFile }`；`useChat().locations.getTurn(n)` 返回的是系统提示、用户消息、`turn-process` 折叠容器与 context 行——工具结果在容器内部，不在其中 |
-| 宿主那张卡的数据 | 宿主自己按 turn 开始/结束抓文件算的（`workspace-changes/capture.ts`），与我们的 `meta` 无关 |
+| 能不能替换宿主那张卡 | 不能。list slot 只能追加 |
+| 能不能排到它前面 | **能**，`order` 为负即可 |
+| 能不能拿到本轮的差异 | **能**，见下 |
 
-所以现状是：**卡片内容是对的，位置在折叠区**。要让它出现在主界面，只有一条路——DSH 上游
-把「工具行」或「变更行」的渲染做成可替换的 keyed slot。插件侧没有别的办法。
+### 从 turnTail 读本轮的工具结果
+
+`useChat(st => st).locations.getTurn(turn)` 返回的节点里，工具结果**不是平铺的**，而是藏在一个
+`tool-call` 节点里：
+
+```
+{ kind: "tool-call",
+  rootKeys: ["kind","seq","time","callId","call","callTime","content","isError"],
+  rootKind: "tool-result" }
+```
+
+`root` 就是 `tool-result`，`meta` 可达。**这一条我错了好几轮**：按平铺遍历只看到
+`system-prompt` / `user` / `turn-process` / `context`，就断定"拿不到"，而它就下移了一层。
+
+找到这个入口之后，一条命令改多个文件才能画出多张卡（见下文「多文件」一节）。
 
 ## 「顶部那些功能介绍」不是本插件的
 
@@ -260,67 +273,48 @@ curl -s http://127.0.0.1:9230/json/list
 
 唯一的破坏性差异是 `turnTail` 少了 `sessionId` —— 也就是让桌面端卡片永不显示的那一个。
 
-## 已知缺陷：一条命令改多个文件，只显示第一个
+## 一条命令改多个文件，画多张卡（已解决）
 
-**现象**：`cd dv && sed -i '' -e 's/a/b/' multi.ts && sed -i '' -e 's/c/d/' single.ts`
-改了两个文件，但对话里只出现 `multi.ts` 一张卡片。
+`cd dv && sed -i … m1.ts && sed -i … m2.ts` 现在画出**两张**卡，各 `+1/-1`。
 
-**已确认**：host 侧完全正确。`node scripts/inspect-session-cards.mjs` 显示会话里两张卡都在
-（`multi.ts` 和 `single.ts`，各 `+1/-1`）。**丢在客户端**。
+**关键入口**：`turnTail` 里调 `useChat(st => st)`，`locations.getTurn(turn)` 返回的节点中，
+工具结果藏在 `tool-call` 节点的 `root` 字段（`root.kind === "tool-result"`）。逐个 `root` 交给
+`toDiffs()` 拆分 `meta.files`，每个文件一张卡。
 
-**原因**：`parseResult` 只取 `meta.files[0]`；记录是在卡片渲染时创建的，而 `turnTail` 渲染卡片用的是
-已存下的 record（`record: rec`，没有 `block`），那时多文件载荷已经收敛成一条。
+**之前失败的三次**（都实测过，别再走）：
 
-**试过但没成功的修法**（别重试）：
-
-| 尝试 | 结果 |
+| 尝试 | 为什么不行 |
 |---|---|
-| `toDiffs()` 返回全部文件，在卡片 effect 里逐个 `record()` | 仍只有 1 张：`props.block` 在 turnTail 路径上是 `undefined`（实测 `hasBlock: false`） |
-| 把记录提到 `EditCard` 的 `useEffect` 里 | 仍只有 1 张：`EditCard` 渲染在折叠区内，默认不挂载，effect 不执行 |
-| 在 `DiffCard` 里用 `props.block` 判断、多文件时 `recordAll(toDiffs(block))` | 仍只有 1 张。`turnTail` 渲染卡片时传入的是存好的 record（无 block），而 `EditCard` 那条路又没挂载 —— 两条路都拿不到完整载荷 |
+| 卡片渲染时的 `props.block` | `turnTail` 渲染卡片传的是存好的 record，没有 `block` |
+| 在 `EditCard` 的 effect 里记录 | `EditCard` 在折叠区里，默认不挂载 |
+| 从 `state.records` 取 | 页面级共享，`parseResult` 只存了第一个文件 |
 
-**为什么这条路走不通（结构性原因）**：`ToolDefinition.presentationMeta` 的签名是 `(args, value) => JsonValue`，
-**一个 tool result 只能带一个 `meta`**，没法拆成多条结果。而客户端能拿到完整 `meta.files` 的时机只有
-工具视图挂载时 —— 它默认在折叠区里，不挂载。
+**为什么早期判断"拿不到"是错的**：按平铺遍历 `getTurn` 只看到 `system-prompt` / `user` /
+`turn-process` / `context`，工具结果下移了一层没看见。教训：**判断节点里有没有某样东西，要把节点
+的全部键名打出来**，而不是看它像不像。
 
-**所以要么改协议**（host 侧让一条命令产出多条 tool result，或让 `presentationMeta` 支持数组），
-**要么在折叠区之外先把 payload 读出来**。
+另外两个必须处理的细节：还没比对完的记录（`pending`）不画，否则多一张 `+0 -0` 的杂卡；
+无新增/删除/修改的比对也不画。
 
-### 出口 2 的实测进展（`turnTail` 能不能直接读工具结果）
+## 卡片归属：用 (会话, 轮次)，两个宿主都成立
 
-在 turnTail 里调用 `useChat(s => s)`，`locations.getTurn(turn)` 返回 13 个节点，其中有：
+这张卡属于哪一轮，靠两个东西判断，**不是启发式**：
 
-```
-{ kind: "tool-call", rootKeys: ["kind","seq","time","callId","call","callTime","content","isError"],
-  rootKind: "tool-result" }
-```
+| 宿主 | 传入 | 归属键 |
+|---|---|---|
+| 0.1.6 | `{ turn, seq, sessionId, … }` | `sessionId` |
+| 0.2.2 | `{ turn, seq, openFile }`（无 sessionId） | 回退到 `seq` |
 
-**`root` 就是 `tool-result`，`meta` 可达。** 所以这条路技术上成立 —— 之前判断「拿不到工具结果」是错的，
-平铺节点里确实没有，但它藏在 `tool-call` 节点的 `root` 字段里。
+`seq` 是 `closing.finalNode.seq`，两版都有、每轮唯一。
 
-**尚未验证的部分**：用 bash 多文件场景时，`meta` 里是不是 `files` 数组（探测时该次只读到单文件结构，
-且第二次探测 `tool-call` 节点没有出现 —— 结果不稳定）。要继续验证，探测要打完整 `meta` 的键名，
-并且确认 `tool-call` 节点在 `getTurn` 里的出现条件。
+**这段走了很多弯路，记下来免得重犯**：我一度断言"这个 seat 拿不到会话身份"，并为此试了六种判据
+（`turn` 号、时间窗口、`seq`、单调水位、文件名去重、每个 tail 实例独立 key），全部失败。真相是
+`sessionId` **一直是标准 prop**，只是我自己的 TS 签名只声明了 `{ turn }`，从没读过它。
 
-**下一步该从哪下手**：需要一个在**折叠区之外**、又能拿到完整 `block` 的时机 —— 工具视图挂载时不可靠，
-`turnTail` 又拿不到 `block`。可能的出口是让 host 半把 `meta.files` 拆成**多次 tool result**，
-而不是一个结果里塞多份。那不改变客户端结构，值得先试。
+**教训**：怀疑某个信息拿不到时，先把实际的 props 打出来；不要用自己的类型声明当事实。
 
-## 已知缺陷：正文卡片偶尔拿不到（或拿错）本轮的差异
-
-`conversation.chat.turnTail` 里那张卡，归属判断依赖一个**插件拿不到的**信息：会话身份。
-
-这个 seat 只给 `{ turn, seq, openFile }`，而 `turn` **在每个会话都从 1 开始**，卡片 store 又是
-整个页面共享的。于是：
-
-- 先看过历史会话，再开新会话 → 新回合的 tail 可能拿到**历史卡片**
-- 或者反之 → 历史会话用 turn 1 认领过之后，**新会话的 turn 1 拿不到自己的卡**（卡片退回折叠区）
-
-**试过并失败**的判据（都实测过，不要重试）：`turn` 号、时间窗口、tail 的 `seq`、单调序号水位、
-按文件名去重、每个 tail 实例独立 key。每一种要么串卡，要么一张都拿不到。
-
-**根治需要 DSH 侧**：让 tail 的 owner props 带上会话 id（或让插件能读到 `ctx.sessionId`）。
-在此之前，工具视图（折叠区里那张）的归属**永远正确**，因为它按 call id 派发。
+现在的实现还从 `useChat` 直接读本轮工具结果（见上节），所以归属与内容都来自快照，而不是页面级的
+共享 store —— store 只作回退。
 
 ## 已知边界（不打算含糊）
 
