@@ -299,6 +299,16 @@ import { rulerMarksFrom } from "../../../packages/diff-ui/src/lib/ruler-marks";
     });
   }
 
+  /**
+   * Whether a family is a document rather than source.
+   * @param family - the payload's family, if it has one.
+   * @returns true for Word, Excel, PowerPoint and PDF.
+   */
+  function isDocumentFamily(family: unknown): boolean {
+    var name = String(family || "");
+    return name === "docx" || name === "xlsx" || name === "pptx" || name === "pdf";
+  }
+
   /** Normalise a tool result into the shape every view here uses. */
   function toDiff(block: any): DiffRecord {
     var data = parseResult(block);
@@ -399,7 +409,10 @@ import { rulerMarksFrom } from "../../../packages/diff-ui/src/lib/ruler-marks";
       openui: typeof data.openui === "string" ? data.openui : undefined,
       // The contract says `kind: "binary"`; reading `data.binary` made every docx/xlsx/pptx
       // card claim it had nothing to show, even when the result carried its revisions.
-      binary: !!(data.binary || data.kind === "binary"),
+      // A document family is binary whatever the payload's `kind` says: a shell command's payload
+      // nests one file per entry under `meta.files`, and those entries carry `family` but not
+      // `kind`, so the flag never reached the card and Word rows were drawn as numbered source.
+      binary: !!(data.binary || data.kind === "binary" || isDocumentFamily(data.family)),
       pending: false,
       // The block carries the turn it belongs to; the turn's tail uses it to find its cards.
       turn: typeof (block as any)?.turn === "number" ? (block as any).turn : undefined,
@@ -471,8 +484,15 @@ import { rulerMarksFrom } from "../../../packages/diff-ui/src/lib/ruler-marks";
     // host's chat typography and read as a different widget even with the same colours.
     // Metrics come from `diff-metrics.ts`, the same numbers the site's rows use.
     ".dsw-diffs-line{display:flex;gap:8px;" + rowCss() + "font-family:var(--dsw-font-family-mono,ui-monospace,monospace);white-space:pre-wrap;word-break:break-word}",
-    ".dsw-diffs-ln{" + numberCss() + "flex:none;text-align:right;color:var(--dsw-text-color-tertiary,#9aa4b2);user-select:none}",
+    // A document row: prose typography, no gutter, and the change colour on the paragraph itself.
+    ".dsw-doc-line{gap:6px;padding:2px 12px;font-family:var(--dsw-font-family,inherit);font-size:13px;line-height:1.7;white-space:pre-wrap}",
+    ".dsw-doc-line .dsw-diffs-mark{width:10px;flex:none}",
+        ".dsw-diffs-ln{" + numberCss() + "flex:none;text-align:right;color:var(--dsw-text-color-tertiary,#9aa4b2);user-select:none}",
     ".dsw-2p-txt{font-size:12.5px;line-height:1.6;white-space:pre-wrap;word-break:break-word}",
+    // A document's rows are prose, not source: the reader is checking a sentence, not scanning a
+    // column of code, and a monospace 12.5px paragraph reads as broken markup.
+    ".dsw-2p.dsw-2p--doc .dsw-2p-txt{font-family:var(--dsw-font-family,inherit);font-size:13px;line-height:1.7}",
+    ".dsw-doc-line{gap:6px;padding:2px 12px;font-family:var(--dsw-font-family,inherit);font-size:13px;line-height:1.7;white-space:pre-wrap}",
     ".dsw-diffs-txt{flex:1;min-width:0;display:flex;gap:4px}",
     ".dsw-diffs-mark{flex:none;width:10px;color:var(--dsw-text-color-tertiary,#888);user-select:none}",
     // Token colours from the site's highlighter (`highlight.ts` emits these three kinds). They are
@@ -894,7 +914,7 @@ import { rulerMarksFrom } from "../../../packages/diff-ui/src/lib/ruler-marks";
           "div",
           { className: "dsw-2p-side " + cls },
           h("span", { className: "dsw-diffs-ln" }, no == null ? "" : String(no)),
-          h("span", { className: "dsw-2p-txt" }, colourLine(h, text, props.file || "", "p" + which + no)),
+          h("span", { className: "dsw-2p-txt" }, props.binary ? text : colourLine(h, text, props.file || "", "p" + which + no)),
         );
       }
       // Unchanged runs fold away, in BOTH columns at once: each column is drawn from the same
@@ -972,7 +992,7 @@ import { rulerMarksFrom } from "../../../packages/diff-ui/src/lib/ruler-marks";
         : null;
       return h(
         "div",
-        { className: "dsw-2p" },
+        { className: "dsw-2p" + (props.binary ? " dsw-2p--doc" : "") },
         ruler,
         h("div", { className: "dsw-2p-col" },
           h("div", { className: "dsw-2p-head" }, "旧版"),
@@ -1038,6 +1058,17 @@ import { rulerMarksFrom } from "../../../packages/diff-ui/src/lib/ruler-marks";
                       }),
                     )
                   : colourLine(h, line.text || "", props.file || "", "hl");
+                // A document is read as paragraphs, not as numbered source lines: `45 日 → 30 日` in
+                // a contract has no line number worth a gutter, and a monospace column of XML
+                // paragraphs is what made the Word card read as broken code rather than a redline.
+                if (props.binary) {
+                  return h(
+                    "div",
+                    { key: "l" + li, className: "dsw-diffs-line dsw-doc-line " + cls },
+                    h("span", { className: "dsw-diffs-mark" }, cls === "add" ? "+" : cls === "del" ? "-" : cls === "move" ? "~" : " "),
+                    h("span", { className: "dsw-diffs-txt" }, body ? null : null, textPart),
+                  );
+                }
                 return h(
                   "div",
                   { key: "l" + li, className: "dsw-diffs-line " + cls },

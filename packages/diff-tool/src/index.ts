@@ -111,6 +111,31 @@ export async function resolveRevisionFile(file: string, revision: string, cwd: s
   }
 }
 
+/**
+ * A package part's name as a reader would say it.
+ *
+ * The kernel reports revisions per part (`word/document.xml`, `ppt/slides/slide3.xml`), which is
+ * how the zip is laid out rather than what the person is reviewing. The body gets a plain name;
+ * everything else keeps its identity, because "slide 3" and "the header" are real distinctions.
+ * @param part - the part path inside the package.
+ * @param family - the document family.
+ * @returns a short label for the card's group header.
+ */
+function partLabel(part: string, family: "docx" | "pptx"): string {
+  if (family === "docx") {
+    if (part === "word/document.xml") return "正文";
+    if (/^word\/header\d*\.xml$/.test(part)) return "页眉";
+    if (/^word\/footer\d*\.xml$/.test(part)) return "页脚";
+    if (part === "word/footnotes.xml") return "脚注";
+    if (part === "word/comments.xml") return "批注";
+    return part;
+  }
+  const slide = /^ppt\/slides\/slide(\d+)\.xml$/.exec(part);
+  if (slide !== null) return `第 ${slide[1]} 页`;
+  if (part === "ppt/presentation.xml") return "演示文稿";
+  return part;
+}
+
 /** Run the comparison and return the canonical structured result (never throws for a diffable pair). */
 import { opcDiff, sheetDiff } from "./kernel.ts";
 import { diffPdfText, type PdfTextRow } from "./pdf-text.ts";
@@ -271,7 +296,10 @@ export async function compareFiles(input: CompareInput = {}): Promise<CompareRes
               added: opc.added,
               removed: opc.removed,
               hunks: parts.map((part) => ({
-                header: `## ${part}`,
+                // A Word comparison is read by a person, and `word/document.xml` names a file
+                // inside the zip, not anything they wrote. The part is still identified when it is
+                // not the body (a header, a footer, a slide), but in the reader's words.
+                header: `## ${partLabel(part, family as "docx" | "pptx")}`,
                 lines: opc.revisions
                   .filter((r) => r.part === part)
                   .slice(0, 200)

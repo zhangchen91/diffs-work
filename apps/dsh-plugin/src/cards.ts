@@ -141,6 +141,20 @@ function pathOf(args: unknown): string | null {
 }
 
 /**
+ * Whether a path is a scratch file rather than the person's work.
+ *
+ * Temp directories and the agent's own helper scripts live outside the session workspace and exist
+ * only for the duration of one command; a diff card for them is noise that pushes the real change
+ * out of view.
+ * @param absolute - the resolved path.
+ * @returns true for a temporary file.
+ */
+function isScratchPath(absolute: string): boolean {
+  const temp = tmpdir();
+  return absolute.startsWith(`${temp}/`) || absolute.startsWith("/tmp/") || absolute.startsWith("/var/folders/");
+}
+
+/**
  * Read a file, reporting absence separately from failure.
  * @param {string} absolute - the file.
  * @returns {Promise<{ bytes: Uint8Array | null, missing: boolean }>}
@@ -377,6 +391,11 @@ async function shellPayload(
   moved.sort((left, right) => rank(left) - rank(right) || left.localeCompare(right));
   const files = [];
   for (const absolute of moved.slice(0, MAX_CARDS_PER_CALL) as string[]) {
+    // A command usually touches a scratch copy first (`cp contract.docx /tmp/before.docx`). Both
+    // files move, and the card showed whichever came first — measured: the `/tmp` copy reported
+    // `+0 -0` while the contract it was copied from reported the real `+1 -1`, so the reader saw
+    // "two versions are identical" for a document that had just been rewritten.
+    if (isScratchPath(absolute)) continue;
     const pre = held.get(absolute);
     if (pre === undefined) continue;
     const display = absolute.startsWith(`${root}/`) ? absolute.slice(root.length + 1) : absolute;
@@ -410,6 +429,11 @@ function shadow(
         const file = pathOf(args);
         if (file === null) return inner.execute(args, exec);
         const absolute = isAbsolute(file) ? file : resolve(cwd, file);
+        // A scratch file is not the work. An agent that drives `python-docx` first writes its
+        // script — measured: `/tmp/replace_contract.py` produced a 56-line card that covered the
+        // card for the contract it had just edited. The reader cares about the document, so the
+        // temporary file declines the card and the real change stays the one on screen.
+        if (isScratchPath(absolute)) return inner.execute(args, exec);
         const before = await readSafely(absolute);
         const value = await inner.execute(args, exec);
         try {
