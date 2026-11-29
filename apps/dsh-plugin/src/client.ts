@@ -1034,6 +1034,33 @@ declare const __DIFFS_SITE_CSS__: string;
      * @returns the site's view, or null when the payload has no rows for it.
      */
     /**
+     * A React error boundary around the site's view.
+     *
+     * The view throws during render (inside React), and an uncaught render error does not just fail
+     * the view: React discards the nearest boundary's whole subtree, which here is the card. The
+     * boundary catches it and draws the card's own renderer instead, so a regression in the shared
+     * view costs a fallback rather than a missing diff.
+     */
+    var SiteBoundary = (function () {
+      var Base = (React as any).Component;
+      if (typeof Base !== "function") return null;
+      function Boundary(props: any) {
+        Base.call(this, props);
+        this.state = { failed: false };
+      }
+      Boundary.prototype = Object.create(Base.prototype);
+      Boundary.prototype.constructor = Boundary;
+      Boundary.getDerivedStateFromError = function () { return { failed: true }; };
+      Boundary.prototype.componentDidCatch = function (error: unknown) {
+        try { (globalThis as any).__diffsSiteViewError = String(error).slice(0, 200); } catch { /* no globalThis */ }
+      };
+      Boundary.prototype.render = function () {
+        return this.state.failed ? this.props.fallback : this.props.children;
+      };
+      return Boundary as any;
+    })();
+
+    /**
      * Whether the site's view can draw this comparison.
      *
      * A document is prose, which `RichHunkView` is not: it numbers lines and colours source. It is
@@ -1047,13 +1074,20 @@ declare const __DIFFS_SITE_CSS__: string;
       if (diff.binary) return false;
       // A test renders the tree by hand, with no i18n provider and no DOM; the site view needs
       // both, so the unit tests of the card's own renderer opt out here.
-      // OPT-IN, not opt-out. Mounting the site's view inside the host throws during render (the
-      // host's element table and the site's component tree disagree about something this card
-      // cannot see), and a render-time throw discards the whole row — measured: the card vanished
-      // and the host's plain row took its place. Until that is solved, the card uses its own
-      // renderer, which is the one that works; the site view stays available behind a flag.
+      // OPT-IN, and it does not work yet — the boundary now says why instead of the card vanishing.
+      //
+      // Decoupling the view from the i18n provider removed one blocker; the other remains and is
+      // the real one: `RichHunkView` calls `useContext` and gets `Cannot read properties of null
+      // (reading 'useContext')`, because the site's module tree resolves React to the copy that was
+      // bundled at build time, not the page's. Sharing the page's React is not reachable from an
+      // IIFE bundle (every shim tried made all 55 client entries fail to import).
+      //
+      // So the flag stays off: the card uses its own renderer, the boundary catches a regression in
+      // the shared view instead of losing the row, and the fix belongs upstream — either the host
+      // serving its module table to a factory-time `require`, or the site's views dropped to
+      // providers-free components.
       if ((globalThis as any).__diffsSiteView !== true) return false;
-      return typeof I18nProvider === "function" && typeof RichHunkView === "function";
+      return typeof RichHunkView === "function";
     }
 
     function SiteView(props: { hunks?: DiffHunk[]; binary?: boolean; file?: string }): unknown {
@@ -1066,10 +1100,10 @@ declare const __DIFFS_SITE_CSS__: string;
         rich.push({ header: hunks[hi].header || "", lines: lines as never });
       }
       if (!rich.length) return null;
-      // A view that throws DURING RENDER cannot be caught here: the throw happens inside React, not
-      // at this call. `SiteViewBoundary` below is a real error boundary, and a failure falls back to
-      // the card's own renderer rather than taking the conversation row with it.
-      return h(I18nProvider, null, h(RichHunkView, { hunks: rich, doc: "code", file: props.file || "" }));
+      // No `I18nProvider`: the view reads its five labels optionally now and falls back to the
+      // default copy, and the provider loads its dictionary asynchronously — inside a card that is
+      // a guaranteed first-render miss for something the card does not need.
+      return h(RichHunkView, { hunks: rich, doc: "code", file: props.file || "" });
     }
 
     /**
@@ -1321,8 +1355,12 @@ declare const __DIFFS_SITE_CSS__: string;
               // prose, not a numbered code column.
               // `h()` returns an element DESCRIPTION, never null, so `??` could not fall back: the
               // decision has to be made here, from the same facts `SiteView` checks.
-              diff.hunks && diff.hunks.length && siteViewUsable(diff)
-                ? h(SiteView, { hunks: diff.hunks, binary: diff.binary, file: diff.name })
+              diff.hunks && diff.hunks.length && siteViewUsable(diff) && SiteBoundary !== null
+                ? h(SiteBoundary, {
+                  fallback: split
+                    ? h(TwoPane, { hunks: diff.hunks, binary: diff.binary, file: diff.name })
+                    : h(Hunks, { hunks: diff.hunks, binary: diff.binary, file: diff.name }),
+                }, h(SiteView, { hunks: diff.hunks, binary: diff.binary, file: diff.name }))
                 : diff.hunks && diff.hunks.length
                 ? (split
                   ? h(TwoPane, { hunks: diff.hunks, binary: diff.binary, file: diff.name })

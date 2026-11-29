@@ -3,8 +3,29 @@ import { cn } from "../lib/cn";
 import { CodeLine } from "./code-line";
 import { highlightSided } from "../lib/highlight";
 import type { TextDiffResult } from "@diffs/core-text";
-import { useI18n } from "@diffs/i18n";
+import { useOptionalI18n } from "@diffs/i18n";
 import { DiffRuler, rulerMarksFrom } from "./diff-ruler";
+
+/**
+ * The five labels this view needs, with or without an i18n provider.
+ *
+ * `hunk-view` is mounted both by the site (inside `<I18nProvider>`) and by surfaces that have no
+ * provider at all — the DSH card among them. Requiring the provider made those surfaces throw and
+ * lose the whole row, so the labels are read optionally and fall back to the same Chinese copy the
+ * default locale carries.
+ * @returns a `t` function with the view's own keys resolved.
+ */
+function useViewLabels(): (key: string, vars?: { count?: number }) => string {
+  const runtime = useOptionalI18n();
+  return React.useCallback((key: string, vars?: { count?: number }) => {
+    if (runtime !== null) return runtime.t(key, vars as never);
+    if (key === "compare.same") return "两份内容完全一致";
+    if (key === "compare.same.desc") return "结构化比对后没有差异。";
+    if (key === "compare.pickTwo") return "选择两个文件后，这里会显示差异。";
+    if (key === "compare.truncated") return `结果较长，已截断显示前 ${vars?.count ?? 0} 行`;
+    return key;
+  }, [runtime]);
+}
 
 /** Rich row produced by the markdown/AST engines (inline marks + move tags). */
 export interface RichLine {
@@ -21,7 +42,7 @@ export interface RichHunk {
 }
 
 export function RichHunkView({ hunks, doc, file = "" }: { hunks: RichHunk[]; doc?: "md" | "code"; file?: string }): React.ReactElement {
-  const { t } = useI18n();
+  const t = useViewLabels();
   // Ruler + keyboard navigation, the same two affordances the block view has: `n` / `p` step
   // through the changes, so a long comparison can be read without scrolling by hand.
   const scrollRef = React.useRef<HTMLDivElement | null>(null);
@@ -196,7 +217,7 @@ export function HunkView({
   mode?: "unified" | "split";
   maxLines?: number;
 }): React.ReactElement {
-  const { t } = useI18n();
+  const t = useViewLabels();
   if (!result) {
     return (
       <div className="flex h-full items-center justify-center px-6 text-center text-[13px] text-slate-500">

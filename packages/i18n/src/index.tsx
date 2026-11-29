@@ -170,6 +170,19 @@ export function useI18n(): I18n {
   return ctx;
 }
 
+/**
+ * The runtime, or a fallback when the tree has no provider.
+ *
+ * A view mounted outside the app — a DSH card, a test, a story — has no provider and no reason to
+ * refuse to draw: it needs a handful of labels, and `useI18n` throwing took the whole surface down
+ * with it. Components that want to survive a hostless tree call this and pass what it returns to
+ * `labels`. `useI18n` stays strict, so the app still fails loudly on a genuinely missing provider.
+ * @returns the provider's runtime, or `null` outside one.
+ */
+export function useOptionalI18n(): I18n | null {
+  return React.useContext(I18nContext);
+}
+
 /** Convenience: `const t = useT()`. */
 export function useT(): I18n["t"] {
   return useI18n().t;
