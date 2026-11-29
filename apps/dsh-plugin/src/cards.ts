@@ -352,21 +352,19 @@ export async function indexWorkspace(root: string, command: string): Promise<Map
  * @returns {string[]} candidate paths, longest first so a directory is visited before its files.
  */
 export function mentionedPaths(command: string): string[] {
+  // Strip substitution expressions BEFORE scraping, rather than trying to recognise their debris
+  // afterwards. `s/1\.06/6.01/` yields `/1` and `.06/6.01`, and no "does this look like a path"
+  // filter catches all of that reliably — the first attempt here let `.06/6.01` through, which is
+  // exactly what a test caught.
+  const withoutExpressions = String(command ?? "")
+    .replace(/\bsed\b[^;&|]*/gu, (segment) => segment.replace(/(['"])[^'"]*\1/gu, " "))
+    .replace(/\{s[/,#|][^}]*\}/gu, " ")
+    .replace(/\bs\/.*?\/[^/\s]*\/[gi]*/gu, " ");
   const pattern = /(?:[\w.@+-]+\/)*[\w.@+\u4e00-\u9fff-]+\.[A-Za-z0-9]{1,5}\b|(?:\/[\w.@+\u4e00-\u9fff-]+)+/gu;
-  const found = command.match(pattern) ?? [];
+  const found = withoutExpressions.match(pattern) ?? [];
   return [...new Set(found)]
-    // A `sed`/`perl` expression is not a path, and a real command is full of them:
-    //   sed -i '' -e 's/1\.06/5.01/' ts.before.ts
-    // yields `/1`, `.06/5.01`, `/1`, `.13/5.02` — four phantom tokens per substitution. Measured
-    // on a two-file command: both files were rewritten and NO card was produced, because the
-    // phantom paths crowded the index. A path does not begin with a replacement separator, and a
-    // single-letter or numeric "directory" never is one.
-    .filter((token) => {
-      if (/^\/\d/.test(token)) return false;
-      if (/^\.?\d+$/.test(token)) return false;
-      if (/\/[\w.]+\/[\.\d]/.test(token) && !token.includes("test-cases")) return false;
-      return true;
-    })
+    // A token that starts or ends at a replacement boundary is debris regardless of the above.
+    .filter((token) => !/^\.[\w.]*\//.test(token) && !/[.]\d{1,2}\/\d/.test(token))
     .sort((left, right) => right.length - left.length)
     .slice(0, 200);
 }
@@ -382,7 +380,7 @@ export function mentionedPaths(command: string): string[] {
  * @param {number} textBudget - how many non-document files may also be held.
  * @returns {Promise<Map<string, Uint8Array>>} path → bytes.
  */
-async function stash(candidates: string[], textBudget = 40, preferred: ReadonlySet<string> = new Set()): Promise<Map<string, Uint8Array>> {
+export async function stash(candidates: string[], textBudget = 40, preferred: ReadonlySet<string> = new Set()): Promise<Map<string, Uint8Array>> {
   const { stat } = await import("node:fs/promises");
   const held = new Map();
   let textHeld = 0;
