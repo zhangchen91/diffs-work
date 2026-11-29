@@ -37,9 +37,13 @@ export const TOKEN_COLOURS: Readonly<Record<TokenKind, TokenColour>> = {
   // were the dark-theme palette, and on the card's white background they were roughly 2:1 — the code
   // was there and could not be read. These are the same hues, darkened until text on white clears
   // 4.5:1.
-  comment: { variable: "--dsw-color-text-tertiary", fallback: "#5c6470", italic: true, siteClass: "text-slate-500 italic" },
-  string: { variable: "--dsw-color-string", fallback: "#0f7a52", italic: false, siteClass: "text-emerald-300/80" },
-  keyword: { variable: "--dsw-color-keyword", fallback: "#0a5fa8", italic: false, siteClass: "text-sky-300/90" },
+  comment: { variable: "--dsw-alias-label-tertiary", fallback: "#5c6470", italic: true, siteClass: "text-slate-500 italic" },
+  // The host has no token for syntax hues — its palette is UI chrome, not code. These two carry no
+  // variable on purpose: a name that resolves nowhere is worse than none, because the fallback looks
+  // like a decision when it is really the only value ever used. Both are chosen to read on the
+  // card's light panel; the dark theme needs its own pair and does not have one yet.
+  string: { variable: "", fallback: "#0f7a52", italic: false, siteClass: "text-emerald-300/80" },
+  keyword: { variable: "", fallback: "#0a5fa8", italic: false, siteClass: "text-sky-300/90" },
 };
 
 /**
@@ -49,5 +53,6 @@ export const TOKEN_COLOURS: Readonly<Record<TokenKind, TokenColour>> = {
  */
 export function tokenDeclaration(kind: TokenKind): string {
   const colour = TOKEN_COLOURS[kind];
-  return `color:var(${colour.variable},${colour.fallback})` + (colour.italic ? ";font-style:italic" : "");
+  const value = colour.variable === "" ? colour.fallback : `var(${colour.variable},${colour.fallback})`;
+  return `color:${value}` + (colour.italic ? ";font-style:italic" : "");
 }

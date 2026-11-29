@@ -495,14 +495,14 @@ declare const __DIFFS_SITE_CSS__: string;
   // ------------------------------------------------------------------- styles
 
   var CSS = [
-    ".dsw-diffs-card{border:1px solid var(--dsw-border-color,rgba(127,127,127,.24));border-radius:10px;overflow:hidden;font-size:12px}",
-    ".dsw-diffs-head{display:flex;align-items:center;gap:8px;padding:6px 10px;background:var(--dsw-fill-color-secondary,rgba(127,127,127,.08));cursor:pointer;user-select:none}",
-    ".dsw-diffs-name{font-family:var(--dsw-font-family-mono,ui-monospace,monospace);font-size:12px;color:var(--dsw-text-color-primary,inherit)}",
-    ".dsw-diffs-count{margin-left:auto;display:flex;gap:6px;align-items:center;color:var(--dsw-text-color-secondary,#888);font-variant-numeric:tabular-nums}",
-    ".dsw-diffs-add{color:var(--dsw-color-success,#22c55e)}",
-    ".dsw-diffs-mod{color:var(--dsw-color-warning,#f59e0b)}",
+    ".dsw-diffs-card{border:1px solid var(--dsw-alias-border-l2,rgba(127,127,127,.24));border-radius:10px;overflow:hidden;font-size:12px}",
+    ".dsw-diffs-head{display:flex;align-items:center;gap:8px;padding:6px 10px;background:var(--dsw-alias-bg-layer-2,rgba(127,127,127,.08));cursor:pointer;user-select:none}",
+    ".dsw-diffs-name{font-family:var(--dsw-font-family-mono,ui-monospace,monospace);font-size:12px;color:var(--dsw-alias-label-primary,inherit)}",
+    ".dsw-diffs-count{margin-left:auto;display:flex;gap:6px;align-items:center;color:var(--dsw-alias-label-secondary,#888);font-variant-numeric:tabular-nums}",
+    ".dsw-diffs-add{color:var(--dsw-alias-state-success-primary,#22c55e)}",
+    ".dsw-diffs-mod{color:var(--dsw-alias-state-warn-primary,#f59e0b)}",
     ".dsw-diffs-move{color:#a78bfa}",
-    ".dsw-diffs-del{color:var(--dsw-color-danger,#ef4444)}",
+    ".dsw-diffs-del{color:var(--dsw-alias-state-error-primary,#ef4444)}",
     // The card pins its own foreground instead of trusting the host's.
     //
     // `--dsw-text-color-primary` resolves to rgb(230,232,238) in this host while the card sits on a
@@ -521,16 +521,16 @@ declare const __DIFFS_SITE_CSS__: string;
     // dark panel.
     ".dsw-diffs-card{color:var(--dsw-alias-label-primary,#1f2328)}",
     ".dsw-2p,.dsw-diffs-line,.dsw-2p-txt{color:inherit}",
-    ".dsw-diffs-body{border-top:1px solid var(--dsw-border-color,rgba(127,127,127,.24));max-height:min(70vh,560px);overflow:auto;color:var(--dsw-alias-label-primary,#1f2328)}",
+    ".dsw-diffs-body{border-top:1px solid var(--dsw-alias-border-l2,rgba(127,127,127,.24));max-height:min(70vh,560px);overflow:auto;color:var(--dsw-alias-label-primary,#1f2328)}",
     // Long runs of unchanged lines fold away, the way the site does it; a 300-line file should not
     // push the conversation off the screen.
     // The ruler: a 4px column of marks showing where the changes are, so a reader can tell whether
     // the thing they want is above or below without scrolling the whole comparison.
-    ".dsw-ruler{position:relative;width:4px;flex:none;background:var(--dsw-fill-color-secondary,rgba(127,127,127,.08))}",
+    ".dsw-ruler{position:relative;width:4px;flex:none;background:var(--dsw-alias-bg-layer-2,rgba(127,127,127,.08))}",
     ".dsw-ruler-mark{position:absolute;left:0;right:0;height:2px;border-radius:1px}",
-    ".dsw-ruler-mark.add{background:var(--dsw-color-success,#22c55e)}",
-    ".dsw-ruler-mark.del{background:var(--dsw-color-danger,#ef4444)}",
-    ".dsw-ruler-mark.mod{background:var(--dsw-color-warning,#f59e0b)}",
+    ".dsw-ruler-mark.add{background:var(--dsw-alias-state-success-primary,#22c55e)}",
+    ".dsw-ruler-mark.del{background:var(--dsw-alias-state-error-primary,#ef4444)}",
+    ".dsw-ruler-mark.mod{background:var(--dsw-alias-state-warn-primary,#f59e0b)}",
     ".dsw-ruler-mark.move{background:#a78bfa}",
         // Three columns when the ruler is present (4px + the two panes), two otherwise: a grid with a
     // fixed track count would push the ruler onto a row of its own.
@@ -543,13 +543,13 @@ declare const __DIFFS_SITE_CSS__: string;
     // fragments (measured at 300px: `export function applyTax(value: number)` became six lines) and
     // the comparison stops being readable. Below that width the panes take turns down the page
     // instead of side by side — the same content, laid out for the space there is.
-    "@container dsw-diff (max-width: 420px){.dsw-2p{grid-template-columns:4px 1fr}.dsw-2p-col:last-child{border-right:0;border-top:1px solid var(--dsw-border-color,rgba(127,127,127,.24))}}",
+    "@container dsw-diff (max-width: 420px){.dsw-2p{grid-template-columns:4px 1fr}.dsw-2p-col:last-child{border-right:0;border-top:1px solid var(--dsw-alias-border-l2,rgba(127,127,127,.24))}}",
     ".dsw-2p:not(:has(.dsw-ruler)){grid-template-columns:1fr 1fr}",
-    ".dsw-2p-col{min-width:0;border-right:1px solid var(--dsw-border-color,rgba(127,127,127,.18))}",
+    ".dsw-2p-col{min-width:0;border-right:1px solid var(--dsw-alias-border-l2,rgba(127,127,127,.18))}",
     ".dsw-2p-col:last-child{border-right:0}",
-    ".dsw-2p-head{padding:2px 10px;color:var(--dsw-text-color-tertiary,#888);font-size:11px;border-bottom:1px solid var(--dsw-border-color,rgba(127,127,127,.18))}",
+    ".dsw-2p-head{padding:2px 10px;color:var(--dsw-alias-label-tertiary,#888);font-size:11px;border-bottom:1px solid var(--dsw-alias-border-l2,rgba(127,127,127,.18))}",
     ".dsw-2p-side{display:flex;gap:6px;padding:0 8px;white-space:pre-wrap;word-break:break-all}",
-    ".dsw-2p-blank{background:var(--dsw-fill-color-secondary,rgba(127,127,127,.05))}",
+    ".dsw-2p-blank{background:var(--dsw-alias-bg-layer-2,rgba(127,127,127,.05))}",
     // The band is deliberately light: it marks WHERE the change is, not what colour the code is.
     // At 22% it competed with the syntax colours and a whole added file read as washed out —
     // measured on a 15-row creation, where every token was a pastel on a pastel.
@@ -560,8 +560,8 @@ declare const __DIFFS_SITE_CSS__: string;
     // panel — about 1.1:1. The card had been trusting a variable that means a different thing on
     // each surface. The band is now a background only, and the text keeps whatever the row uses.
     ".dsw-2p-side.add,.dsw-2p-side.del{background:transparent}",
-    ".dsw-2p-row-r.dsw-2p-pad{background:color-mix(in srgb,var(--dsw-color-success,#22c55e) 10%,transparent)}",
-    ".dsw-2p-row-l.dsw-2p-rem{background:color-mix(in srgb,var(--dsw-color-danger,#ef4444) 10%,transparent)}",
+    ".dsw-2p-row-r.dsw-2p-pad{background:color-mix(in srgb,var(--dsw-alias-state-success-primary,#22c55e) 10%,transparent)}",
+    ".dsw-2p-row-l.dsw-2p-rem{background:color-mix(in srgb,var(--dsw-alias-state-error-primary,#ef4444) 10%,transparent)}",
     // The site tints the TEXT of a changed line, not only its background (`text-emerald-400` /
     // `text-red-400` in `HunkView`). Without that, a one-line change reads as "somewhere in this
     // band" rather than "this line" — the single biggest difference in how the two look.
@@ -570,22 +570,22 @@ declare const __DIFFS_SITE_CSS__: string;
     // measured on a 15-row creation where every line was near-invisible. The site tints the text
     // too, but on a much darker panel; matching it here would have copied the rule and lost the
     // reason.
-    ".dsw-2p-side.add .dsw-diffs-mark{color:var(--dsw-color-success,#1a7f37)}",
-    ".dsw-2p-side.del .dsw-diffs-mark{color:var(--dsw-color-danger,#cf222e)}",
-    ".dsw-diffs-line.add .dsw-diffs-mark{color:var(--dsw-color-success,#1a7f37)}",
-    ".dsw-diffs-line.del .dsw-diffs-mark{color:var(--dsw-color-danger,#cf222e)}",
-    ".dsw-2p-side.mod{background:color-mix(in srgb,var(--dsw-color-warning,#f59e0b) 14%,transparent)}",
+    ".dsw-2p-side.add .dsw-diffs-mark{color:var(--dsw-alias-state-success-primary,#1a7f37)}",
+    ".dsw-2p-side.del .dsw-diffs-mark{color:var(--dsw-alias-state-error-primary,#cf222e)}",
+    ".dsw-diffs-line.add .dsw-diffs-mark{color:var(--dsw-alias-state-success-primary,#1a7f37)}",
+    ".dsw-diffs-line.del .dsw-diffs-mark{color:var(--dsw-alias-state-error-primary,#cf222e)}",
+    ".dsw-2p-side.mod{background:color-mix(in srgb,var(--dsw-alias-state-warn-primary,#f59e0b) 14%,transparent)}",
     ".dsw-2p-txt{flex:1;min-width:0}",
-    ".dsw-toggle{font:inherit;color:var(--dsw-text-color-secondary,#888);background:none;border:0;cursor:pointer;padding:2px 6px}",
-    ".dsw-toggle:hover{color:var(--dsw-text-color-primary,inherit)}",
-    ".dsw-fold{display:flex;align-items:center;gap:8px;padding:2px 10px;color:var(--dsw-text-color-tertiary,#888);background:var(--dsw-fill-color-secondary,rgba(127,127,127,.06));cursor:pointer;font-size:11px;user-select:none}",
-    ".dsw-fold:hover{color:var(--dsw-text-color-primary,inherit)}",
-    ".dsw-diffs-hunk{padding:2px 0;border-bottom:1px dashed var(--dsw-border-color,rgba(127,127,127,.18))}",
+    ".dsw-toggle{font:inherit;color:var(--dsw-alias-label-secondary,#888);background:none;border:0;cursor:pointer;padding:2px 6px}",
+    ".dsw-toggle:hover{color:var(--dsw-alias-label-primary,inherit)}",
+    ".dsw-fold{display:flex;align-items:center;gap:8px;padding:2px 10px;color:var(--dsw-alias-label-tertiary,#888);background:var(--dsw-alias-bg-layer-2,rgba(127,127,127,.06));cursor:pointer;font-size:11px;user-select:none}",
+    ".dsw-fold:hover{color:var(--dsw-alias-label-primary,inherit)}",
+    ".dsw-diffs-hunk{padding:2px 0;border-bottom:1px dashed var(--dsw-alias-border-l2,rgba(127,127,127,.18))}",
     ".dsw-diffs-hunk:last-child{border-bottom:0}",
     // The site pins the hunk header while its rows scroll (`sticky left-0 bg-panel-2/80`), so a
     // reader deep in a long comparison still knows which hunk they are in. The card scrolls in
     // `.dsw-diffs-body`, which is the sticky container here.
-    ".dsw-diffs-hunkhead{position:sticky;top:0;z-index:1;padding:2px 10px;color:var(--dsw-color-keyword,#8ecdf5);font-size:11.5px;background:var(--dsw-background-color-elevated,#2a2a2e);border-bottom:1px solid var(--dsw-border-color,rgba(127,127,127,.18))}",
+    ".dsw-diffs-hunkhead{position:sticky;top:0;z-index:1;padding:2px 10px;color:var(--dsw-color-keyword,#8ecdf5);font-size:11.5px;background:var(--dsw-alias-bg-layer-1,#2a2a2e);border-bottom:1px solid var(--dsw-alias-border-l2,rgba(127,127,127,.18))}",
     // Metrics taken from the site's diff view (`hunk-view.tsx`): 12.5px / line-height 1.6 for the
     // code, 11px for the line numbers, `py-[1px]` per row. Without them the card inherited the
     // host's chat typography and read as a different widget even with the same colours.
@@ -594,7 +594,7 @@ declare const __DIFFS_SITE_CSS__: string;
     // A document row: prose typography, no gutter, and the change colour on the paragraph itself.
     ".dsw-doc-line{gap:6px;padding:2px 12px;font-family:var(--dsw-font-family,inherit);font-size:13px;line-height:1.7;white-space:pre-wrap}",
     ".dsw-doc-line .dsw-diffs-mark{width:10px;flex:none}",
-        ".dsw-diffs-ln{" + numberCss() + "flex:none;text-align:right;color:var(--dsw-text-color-tertiary,#9aa4b2);user-select:none}",
+        ".dsw-diffs-ln{" + numberCss() + "flex:none;text-align:right;color:var(--dsw-alias-label-tertiary,#9aa4b2);user-select:none}",
     ".dsw-2p-txt{font-size:12.5px;line-height:1.6;white-space:pre-wrap;word-break:break-word}",
     // A document's rows are prose, not source: the reader is checking a sentence, not scanning a
     // column of code, and a monospace 12.5px paragraph reads as broken markup.
@@ -602,11 +602,11 @@ declare const __DIFFS_SITE_CSS__: string;
     // `--dsw-text-color-primary` resolves to a near-white value here, and measured on a Word card
     // the paragraph was a faint orange smear on a white panel — present, laid out, unreadable.
     // `inherit` was the mistake: it inherited the unreadable colour.
-    ".dsw-2p.dsw-2p--doc .dsw-2p-txt{font-family:var(--dsw-font-family,inherit);font-size:13px;line-height:1.7;color:var(--dsw-text-color-primary,#1f2328)}",
-    ".dsw-2p.dsw-2p--doc .dsw-diffs-ln{color:var(--dsw-text-color-tertiary,#6b7280)}",
+    ".dsw-2p.dsw-2p--doc .dsw-2p-txt{font-family:var(--dsw-font-family,inherit);font-size:13px;line-height:1.7;color:var(--dsw-alias-label-primary,#1f2328)}",
+    ".dsw-2p.dsw-2p--doc .dsw-diffs-ln{color:var(--dsw-alias-label-tertiary,#6b7280)}",
     ".dsw-doc-line{gap:6px;padding:2px 12px;font-family:var(--dsw-font-family,inherit);font-size:13px;line-height:1.7;white-space:pre-wrap}",
     ".dsw-diffs-txt{flex:1;min-width:0;display:flex;gap:4px}",
-    ".dsw-diffs-mark{flex:none;width:10px;color:var(--dsw-text-color-tertiary,#888);user-select:none}",
+    ".dsw-diffs-mark{flex:none;width:10px;color:var(--dsw-alias-label-tertiary,#888);user-select:none}",
     // Token colours from the site's highlighter (`highlight.ts` emits these three kinds). They are
     // muted on purpose: a diff row already carries a background for add/delete, and saturated
     // syntax colour on top of it makes the change harder to find, not easier.
@@ -615,20 +615,20 @@ declare const __DIFFS_SITE_CSS__: string;
     ".dsw-hl-comment{" + tokenDeclaration("comment") + "}",
     ".dsw-hl-string{" + tokenDeclaration("string") + "}",
     ".dsw-hl-keyword{" + tokenDeclaration("keyword") + "}",
-        ".dsw-seg-ins{background:color-mix(in srgb,var(--dsw-color-success,#22c55e) 32%,transparent);border-radius:2px}",
-    ".dsw-seg-del{background:color-mix(in srgb,var(--dsw-color-danger,#ef4444) 32%,transparent);border-radius:2px;text-decoration:line-through}",
+        ".dsw-seg-ins{background:color-mix(in srgb,var(--dsw-alias-state-success-primary,#22c55e) 32%,transparent);border-radius:2px}",
+    ".dsw-seg-del{background:color-mix(in srgb,var(--dsw-alias-state-error-primary,#ef4444) 32%,transparent);border-radius:2px;text-decoration:line-through}",
     ".dsw-seg-strong{font-weight:600}",
-    ".dsw-diffs-line.add{background:color-mix(in srgb,var(--dsw-color-success,#22c55e) 10%,transparent)}",
-    ".dsw-diffs-line.del{background:color-mix(in srgb,var(--dsw-color-danger,#ef4444) 10%,transparent)}",
-    ".dsw-diffs-line.mod{background:color-mix(in srgb,var(--dsw-color-warning,#f59e0b) 12%,transparent)}",
+    ".dsw-diffs-line.add{background:color-mix(in srgb,var(--dsw-alias-state-success-primary,#22c55e) 10%,transparent)}",
+    ".dsw-diffs-line.del{background:color-mix(in srgb,var(--dsw-alias-state-error-primary,#ef4444) 10%,transparent)}",
+    ".dsw-diffs-line.mod{background:color-mix(in srgb,var(--dsw-alias-state-warn-primary,#f59e0b) 12%,transparent)}",
     ".dsw-diffs-line.move{background:color-mix(in srgb,var(--dsw-color-info,#8b5cf6) 12%,transparent)}",
-    ".dsw-diffs-foot{display:flex;gap:10px;align-items:center;padding:5px 10px;border-top:1px solid var(--dsw-border-color,rgba(127,127,127,.24));color:var(--dsw-text-color-secondary,#888)}",
-    ".dsw-diffs-link{margin-left:auto;color:var(--dsw-color-primary,#3b82f6);cursor:pointer;text-decoration:none}",
-    ".dsw-diffs-list{position:fixed;right:16px;bottom:64px;width:420px;max-height:min(70vh,620px);display:flex;flex-direction:column;background:var(--dsw-background-color-elevated,#fff);border:1px solid var(--dsw-border-color,rgba(127,127,127,.28));border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.18);z-index:60;overflow:hidden}",
-    ".dsw-diffs-listhead{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--dsw-border-color,rgba(127,127,127,.24));font-weight:600}",
-    ".dsw-diffs-close{margin-left:auto;cursor:pointer;color:var(--dsw-text-color-secondary,#888)}",
+    ".dsw-diffs-foot{display:flex;gap:10px;align-items:center;padding:5px 10px;border-top:1px solid var(--dsw-alias-border-l2,rgba(127,127,127,.24));color:var(--dsw-alias-label-secondary,#888)}",
+    ".dsw-diffs-link{margin-left:auto;color:var(--dsw-alias-brand-primary,#3b82f6);cursor:pointer;text-decoration:none}",
+    ".dsw-diffs-list{position:fixed;right:16px;bottom:64px;width:420px;max-height:min(70vh,620px);display:flex;flex-direction:column;background:var(--dsw-alias-bg-layer-1,#fff);border:1px solid var(--dsw-alias-border-l2,rgba(127,127,127,.28));border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.18);z-index:60;overflow:hidden}",
+    ".dsw-diffs-listhead{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--dsw-alias-border-l2,rgba(127,127,127,.24));font-weight:600}",
+    ".dsw-diffs-close{margin-left:auto;cursor:pointer;color:var(--dsw-alias-label-secondary,#888)}",
     ".dsw-diffs-items{overflow:auto;flex:1}",
-    ".dsw-diffs-item{border-bottom:1px solid var(--dsw-border-color,rgba(127,127,127,.16))}",
+    ".dsw-diffs-item{border-bottom:1px solid var(--dsw-alias-border-l2,rgba(127,127,127,.16))}",
     ".dsw-diffs-row{display:flex;align-items:center;gap:8px;padding:6px 12px;cursor:pointer}",
     ".dsw-oui-card{padding:8px 12px}",
     ".dsw-oui-title{font-weight:500;font-size:13px}",
@@ -643,13 +643,13 @@ declare const __DIFFS_SITE_CSS__: string;
     ".dsw-oui-ins{color:#34d399}",
     ".dsw-oui-del{color:#f87171}",
     ".dsw-diffs-raw{white-space:pre-wrap;font-size:11.5px;padding:8px 12px}",
-    ".dsw-diffs-row:hover{background:var(--dsw-fill-color-secondary,rgba(127,127,127,.08))}",
-    ".dsw-diffs-empty{padding:20px 12px;text-align:center;color:var(--dsw-text-color-tertiary,#999)}",
+    ".dsw-diffs-row:hover{background:var(--dsw-alias-bg-layer-2,rgba(127,127,127,.08))}",
+    ".dsw-diffs-empty{padding:20px 12px;text-align:center;color:var(--dsw-alias-label-tertiary,#999)}",
     ".dsw-diffs-ops{display:flex;gap:4px;margin-left:auto;font-variant-numeric:tabular-nums}",
-    ".dsw-diffs-dock{display:flex;align-items:center;gap:8px;padding:4px 10px;font-size:12px;color:var(--dsw-text-color-secondary,#888)}",
-    ".dsw-diffs-dot{width:6px;height:6px;border-radius:50%;background:var(--dsw-color-success,#22c55e)}",
-    ".dsw-diffs-dot.off{background:var(--dsw-text-color-tertiary,#bbb)}",
-    ".dsw-diffs-btn{border:0;background:var(--dsw-fill-color-secondary,rgba(127,127,127,.12));color:inherit;border-radius:6px;padding:2px 8px;cursor:pointer;font-size:12px}",
+    ".dsw-diffs-dock{display:flex;align-items:center;gap:8px;padding:4px 10px;font-size:12px;color:var(--dsw-alias-label-secondary,#888)}",
+    ".dsw-diffs-dot{width:6px;height:6px;border-radius:50%;background:var(--dsw-alias-state-success-primary,#22c55e)}",
+    ".dsw-diffs-dot.off{background:var(--dsw-alias-label-tertiary,#bbb)}",
+    ".dsw-diffs-btn{border:0;background:var(--dsw-alias-bg-layer-2,rgba(127,127,127,.12));color:inherit;border-radius:6px;padding:2px 8px;cursor:pointer;font-size:12px}",
   ].join("");
 
   function ensureStyle(doc: Document): HTMLStyleElement {
