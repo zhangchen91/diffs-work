@@ -337,6 +337,33 @@ declare const __DIFFS_SITE_CSS__: string;
   }
 
   /** Normalise a tool result into the shape every view here uses. */
+  /**
+   * Every comparison one tool result carries.
+   *
+   * `parseResult` returns only the first entry of `meta.files`, so a command that rewrote two files
+   * yielded one card. This returns all of them, each shaped as its own single-file payload.
+   * @param block - the tool result.
+   * @returns one record per comparison, in payload order.
+   */
+  function toDiffs(block: any): DiffRecord[] {
+    var meta = block && block.meta;
+    if (meta && typeof meta === "object" && meta.schema === "diffs.work/portable@1"
+      && Array.isArray(meta.files) && meta.files.length > 1) {
+      var out: DiffRecord[] = [];
+      for (var i = 0; i < meta.files.length; i++) {
+        var entry = meta.files[i] as Record<string, unknown>;
+        var named = { ...entry } as Record<string, unknown>;
+        if (named.name === undefined && typeof named.path === "string") named.name = named.path;
+        // Drop `files` so `parseResult` takes the single-file branch for THIS entry.
+        delete named.files;
+        named.schema = "diffs.work/portable@1";
+        out.push(toDiff({ ...block, meta: named }));
+      }
+      return out;
+    }
+    return [toDiff(block)];
+  }
+
   function toDiff(block: any): DiffRecord {
     var data = parseResult(block);
     var args = argsOf(block) || {};
@@ -877,6 +904,38 @@ declare const __DIFFS_SITE_CSS__: string;
       //   renderSlot(`conversation.chat.turnTail`, { turn, seq: …, openFile })
       // — no sessionId at all. So the identity falls back to the closing `seq`, which exists in both
       // versions and is unique per turn within a page.
+      // The turn's own tool results, read straight from the chat snapshot.
+      //
+      // Flat iteration of `locations.getTurn(turn)` shows system-prompt / user / turn-process /
+      // context nodes and appears to hold no tool results — which is why several rounds concluded
+      // the payload was unreachable from this seat. It is reachable: a `tool-call` node carries the
+      // result in its `root` field (`root.kind === "tool-result"`). Reading it here means a multi-file
+      // command's `meta.files` is available without the collapsed tool view ever mounting.
+      var fromChat: DiffRecord[] = [];
+      try {
+        var chat = (props as any).useChat(function (st: any) { return st; });
+        var keys = chat && chat.locations ? (chat.locations.getTurn(turn) || []) : [];
+        var seenCall: Record<string, boolean> = {};
+        for (var ki = 0; ki < keys.length; ki++) {
+          var nd = chat.nodes && chat.nodes.get ? chat.nodes.get(keys[ki]) : undefined;
+          var dat = nd && nd.data;
+          if (!dat) continue;
+          if (nd.kind !== "tool-call" && dat.kind !== "tool-call") continue;
+          var root = dat.root;
+          if (!root || root.kind !== "tool-result") continue;
+          var cid = String(root.callId || dat.callId || keys[ki]);
+          if (seenCall[cid] === true) continue;
+          seenCall[cid] = true;
+          var many = toDiffs(root);
+          for (var mi = 0; mi < many.length; mi++) {
+            // A result still being compared has no payload yet; drawing it produced a stray
+            // "+0 -0 / 两版内容一致" card beside two correct ones (measured).
+            if (many[mi].pending) continue;
+            if (!many[mi].hunks || many[mi].hunks.length === 0) continue;
+            fromChat.push(many[mi]);
+          }
+        }
+      } catch { /* a snapshot that throws must not take the row down */ }
       var sessionId = props && typeof props.sessionId === "string" ? props.sessionId : "";
       var ownerKey = sessionId !== "" ? sessionId : "seq:" + String((props as any).seq ?? "?");
       // One card per FILE in this turn.
@@ -889,6 +948,24 @@ declare const __DIFFS_SITE_CSS__: string;
       // de-duplication keyed on a possibly-empty path and collapsed a whole turn to nothing. A
       // nameless record falls back to its id, which never collides with a name.
       var seen: Record<string, boolean> = {};
+      // The snapshot is authoritative when it has results: it knows exactly which tool calls belong
+      // to this turn, whereas the store is a page-wide list the tail can only guess about. Measured:
+      // a two-file command put m1.ts AND m2.ts in `fromChat`, while the store only ever carried the
+      // first. Falling back to the store keeps older hosts working.
+      if (fromChat.length > 0) {
+        var seenChat: Record<string, boolean> = {};
+        var chatCards = fromChat.filter(function (r) {
+          var key = typeof r.name === "string" && r.name !== "" ? "n:" + r.name : "i:" + r.id;
+          if (seenChat[key] === true) return false;
+          seenChat[key] = true;
+          return true;
+        });
+        return h(
+          "div",
+          { className: "dsw-diffs-tail", "data-testid": "diffs-turn-tail", "data-turn": String(turn) },
+          chatCards.map(function (rec) { return h(DiffCard, { key: rec.id, callId: rec.id, record: rec } as never); }),
+        );
+      }
       var mine = state.records.filter(function (r) {
         if (r.session !== ownerKey || r.turn !== turn) return false;
         var key = typeof r.name === "string" && r.name !== "" ? "n:" + r.name : "i:" + r.id;
