@@ -509,9 +509,14 @@ declare const __DIFFS_SITE_CSS__: string;
     // WHITE panel, so every row was near-white on white: a created file was invisible, and the
     // earlier "band too pale" readings were chasing the wrong layer. A card that draws code needs a
     // foreground it can reason about.
-    ".dsw-diffs-card{color:var(--dsw-text-color-primary,#e6e8ee)}",
+    // The fallback is what a reader actually sees here: the host does not define this variable, so the
+    // literal value is the colour. It was #e6e8ee — a near-white, correct for the site's dark panel
+    // and about 1.1:1 on this card's white background. Measured: plain code rows resolved to
+    // rgb(230,232,238) while the keyword beside them was a readable rgb(10,95,168), so a line read as
+    // "one blue word and a ghost".
+    ".dsw-diffs-card{color:var(--dsw-text-color-primary,#1f2328)}",
     ".dsw-2p,.dsw-diffs-line,.dsw-2p-txt{color:inherit}",
-    ".dsw-diffs-body{border-top:1px solid var(--dsw-border-color,rgba(127,127,127,.24));max-height:min(70vh,560px);overflow:auto;color:var(--dsw-text-color-primary,#e6e8ee)}",
+    ".dsw-diffs-body{border-top:1px solid var(--dsw-border-color,rgba(127,127,127,.24));max-height:min(70vh,560px);overflow:auto;color:var(--dsw-text-color-primary,#1f2328)}",
     // Long runs of unchanged lines fold away, the way the site does it; a 300-line file should not
     // push the conversation off the screen.
     // The ruler: a 4px column of marks showing where the changes are, so a reader can tell whether
