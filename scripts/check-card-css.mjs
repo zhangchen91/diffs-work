@@ -29,6 +29,16 @@ const sheet = [...document.querySelectorAll('style')].find((s) => (s.textContent
 if (!sheet) { console.log('EGO_RESULT ' + JSON.stringify({ error: 'no card stylesheet on the page' })); }
 else {
   const css = sheet.textContent;
+  // What the LIVE card shows, if one is on screen: a card that exists but is empty is the
+  // failure this whole plugin was built to fix, and it is invisible to a stylesheet assertion.
+  // Only cards inside a turn tail. The tool view inside the collapsed "N 次工具调用" group draws the
+  // same comparison, so a bare [data-testid=diffs-card] query returned every card twice —
+  // measured: two identical "cc.ts" entries for one card the reader sees once.
+  const live = [...document.querySelectorAll('[data-testid="diffs-turn-tail"] [data-testid="diffs-card"]')].map((c) => ({
+    name: (c.querySelector('.dsw-diffs-name')?.textContent ?? '').trim(),
+    count: (c.querySelector('.dsw-diffs-count')?.textContent ?? '').trim(),
+    rows: c.querySelectorAll('.dsw-2p-col').length,
+  }));
   const measure = (width, dark) => {
     const frame = document.createElement('iframe');
     frame.style.width = width + 'px';
@@ -51,6 +61,7 @@ else {
     return out;
   };
   return {
+    live,
     wide: measure(900, false),
     narrow: measure(600, false),
     dark: measure(900, true),
@@ -106,6 +117,10 @@ const check = (ok, label, detail) => {
   if (!ok) failed += 1;
 };
 
+for (const card of result.live ?? []) {
+  const empty = card.count === "+0 -0" || card.rows === 0 || card.name === "diff";
+  check(!empty, `live card "${card.name}" carries a real change`, `${card.count}, ${card.rows} pane(s)`);
+}
 check(result.wide.columns.split(" ").length === 2, "wide card is side by side", result.wide.columns);
 check(result.narrow.columns.split(" ").length === 2, "narrow card stacks", result.narrow.columns);
 check(

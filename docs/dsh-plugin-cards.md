@@ -115,14 +115,21 @@ node scripts/inspect-session-cards.mjs <session 目录>
 node scripts/check-card-css.mjs "http://127.0.0.1:<port>/?token=<token>"
 ```
 
-它在页面里把插件的样式表注入不同宽度的 iframe，断言三件事：宽卡片并排、窄卡片塌成单列、
-深色主题换掉语法颜色。当前输出：
+它断言四件事：**页面上当前那张卡有真实内容**（不是 `+0 -0`、不是 `diff`、有两侧）、宽卡片并排、
+窄卡片塌成单列、深色主题换掉语法颜色。当前输出：
 
 ```
+OK    live card "cc.ts" carries a real change — +1-1, 2 pane(s)
 OK    wide card is side by side — 441px 441px
 OK    narrow card stacks — 4px 578px
 OK    dark theme recolours syntax — rgb(10, 95, 168) → rgb(142, 205, 245)
 ```
+
+第一条是原来那张图的症状（「两版内容一致」）的自动检查。
+
+**查卡片必须限定在 `conversation.chat.turnTail` 里**：折叠区里的工具视图会画同一份比对，
+所以 `[data-testid="diffs-card"]` 不加限定会把每张卡查到两次 —— 实测同一张 `cc.ts` 出现两条，
+而读者只看到一张。
 
 **为什么不放进 `pnpm test`**：它需要一个正在运行的 `dsh web` 和 token，没有 URL 就无法执行；
 挂进套件只会让 CI 失败。
