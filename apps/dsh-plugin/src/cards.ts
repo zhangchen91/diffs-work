@@ -321,6 +321,14 @@ async function indexWorkspace(root: string, command: string): Promise<Map<string
     }
   }
   candidates.add(root);
+  // The directory a command `cd`s into is where its new files land. The comment claimed these were
+  // remembered, but only file tokens and the root were ever visited — so `cd sub && cp a.ts b.ts`
+  // created a file in a directory that had never been indexed, and the command got no card at all.
+  for (const token of String(command ?? "").match(/(?:cd\s+|>\s*)[\w.@+\/\u4e00-\u9fff-]+/gu) ?? []) {
+    const path = token.replace(/^(?:cd\s+|>\s*)/, "").replace(/[\/]$/, "");
+    if (path === "" || path.startsWith("-")) continue;
+    candidates.add(path.startsWith("/") ? path : resolvePath(root, path));
+  }
   for (const candidate of candidates) await visit(candidate);
 
   // Files created by the command do not exist before it runs, so also remember the directories the
@@ -396,10 +404,16 @@ async function shellPayload(
     // `+0 -0` while the contract it was copied from reported the real `+1 -1`, so the reader saw
     // "two versions are identical" for a document that had just been rewritten.
     if (isScratchPath(absolute)) continue;
-    const pre = held.get(absolute);
+    // A file the command CREATED has no pre-image: it did not exist when the index was taken, so
+    // `held` has nothing for it. Skipping those meant `cp a.ts b.ts && sed -i … b.ts` — the most
+    // ordinary way an agent writes a file — produced no card at all (measured: 0 of 2 results
+    // carried one). The pre-image of a new file is empty, and `compare` already knows how to say
+    // "created".
+    const created = !before.has(absolute);
+    const pre = created ? new Uint8Array() : held.get(absolute);
     if (pre === undefined) continue;
     const display = absolute.startsWith(`${root}/`) ? absolute.slice(root.length + 1) : absolute;
-    const payload = await compare(absolute, pre, display, "update");
+    const payload = await compare(absolute, pre, display, created ? "create" : "update");
     if (payload !== null) files.push(payload);
   }
   if (files.length === 0) return null;

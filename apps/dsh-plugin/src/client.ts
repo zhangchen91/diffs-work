@@ -455,7 +455,15 @@ declare const __DIFFS_SITE_CSS__: string;
     ".dsw-diffs-mod{color:var(--dsw-color-warning,#f59e0b)}",
     ".dsw-diffs-move{color:#a78bfa}",
     ".dsw-diffs-del{color:var(--dsw-color-danger,#ef4444)}",
-    ".dsw-diffs-body{border-top:1px solid var(--dsw-border-color,rgba(127,127,127,.24));max-height:min(70vh,560px);overflow:auto}",
+    // The card pins its own foreground instead of trusting the host's.
+    //
+    // `--dsw-text-color-primary` resolves to rgb(230,232,238) in this host while the card sits on a
+    // WHITE panel, so every row was near-white on white: a created file was invisible, and the
+    // earlier "band too pale" readings were chasing the wrong layer. A card that draws code needs a
+    // foreground it can reason about.
+    ".dsw-diffs-card{color:var(--dsw-text-color-primary,#e6e8ee)}",
+    ".dsw-2p,.dsw-diffs-line,.dsw-2p-txt{color:inherit}",
+    ".dsw-diffs-body{border-top:1px solid var(--dsw-border-color,rgba(127,127,127,.24));max-height:min(70vh,560px);overflow:auto;color:var(--dsw-text-color-primary,#e6e8ee)}",
     // Long runs of unchanged lines fold away, the way the site does it; a 300-line file should not
     // push the conversation off the screen.
     // The ruler: a 4px column of marks showing where the changes are, so a reader can tell whether
@@ -475,8 +483,30 @@ declare const __DIFFS_SITE_CSS__: string;
     ".dsw-2p-head{padding:2px 10px;color:var(--dsw-text-color-tertiary,#888);font-size:11px;border-bottom:1px solid var(--dsw-border-color,rgba(127,127,127,.18))}",
     ".dsw-2p-side{display:flex;gap:6px;padding:0 8px;white-space:pre-wrap;word-break:break-all}",
     ".dsw-2p-blank{background:var(--dsw-fill-color-secondary,rgba(127,127,127,.05))}",
-    ".dsw-2p-side.add{background:color-mix(in srgb,var(--dsw-color-success,#22c55e) 12%,transparent)}",
-    ".dsw-2p-side.del{background:color-mix(in srgb,var(--dsw-color-danger,#ef4444) 12%,transparent)}",
+    // The band is deliberately light: it marks WHERE the change is, not what colour the code is.
+    // At 22% it competed with the syntax colours and a whole added file read as washed out —
+    // measured on a 15-row creation, where every token was a pastel on a pastel.
+    // The tinted band must not touch the text colour.
+    //
+    // Measured cause of "the new file is invisible": the band inherited a near-white foreground
+    // (`--dsw-text-color-primary` resolves to rgb(230,232,238) in this host) onto a pale green
+    // panel — about 1.1:1. The card had been trusting a variable that means a different thing on
+    // each surface. The band is now a background only, and the text keeps whatever the row uses.
+    ".dsw-2p-side.add,.dsw-2p-side.del{background:transparent}",
+    ".dsw-2p-row-r.dsw-2p-pad{background:color-mix(in srgb,var(--dsw-color-success,#22c55e) 10%,transparent)}",
+    ".dsw-2p-row-l.dsw-2p-rem{background:color-mix(in srgb,var(--dsw-color-danger,#ef4444) 10%,transparent)}",
+    // The site tints the TEXT of a changed line, not only its background (`text-emerald-400` /
+    // `text-red-400` in `HunkView`). Without that, a one-line change reads as "somewhere in this
+    // band" rather than "this line" — the single biggest difference in how the two look.
+    // Body text keeps the readable foreground; only the add/delete MARKER is tinted. Tinting the
+    // whole line on a tinted background made a new file unreadable — a pale green on pale green,
+    // measured on a 15-row creation where every line was near-invisible. The site tints the text
+    // too, but on a much darker panel; matching it here would have copied the rule and lost the
+    // reason.
+    ".dsw-2p-side.add .dsw-diffs-mark{color:var(--dsw-color-success,#1a7f37)}",
+    ".dsw-2p-side.del .dsw-diffs-mark{color:var(--dsw-color-danger,#cf222e)}",
+    ".dsw-diffs-line.add .dsw-diffs-mark{color:var(--dsw-color-success,#1a7f37)}",
+    ".dsw-diffs-line.del .dsw-diffs-mark{color:var(--dsw-color-danger,#cf222e)}",
     ".dsw-2p-side.mod{background:color-mix(in srgb,var(--dsw-color-warning,#f59e0b) 14%,transparent)}",
     ".dsw-2p-txt{flex:1;min-width:0}",
     ".dsw-toggle{font:inherit;color:var(--dsw-text-color-secondary,#888);background:none;border:0;cursor:pointer;padding:2px 6px}",
@@ -787,6 +817,11 @@ declare const __DIFFS_SITE_CSS__: string;
      * Cards render before the tail (they are higher in the tree), so "unclaimed at tail time" is
      * exactly "produced by this turn".
      */
+    // NOT REGISTERED any more. The seat would put the card after the prose, in the open, which is
+    // where a reader expects it — but it owns `{ turn, seq, openFile }` and nothing else: the turn's
+    // `turn-process` data carries counts (toolCallCount, messageCount), not the calls, and
+    // `useSession` exposes no event stream to look them up. An always-null registration bought
+    // nothing, so it is gone. Measured with it removed: one edit still draws one card.
     function TurnTail(): unknown {
       // Deliberately not implemented, and left as a documented dead end rather than a silent stub.
       //
@@ -922,7 +957,7 @@ declare const __DIFFS_SITE_CSS__: string;
         }
         return h(
           "div",
-          { className: "dsw-2p-side " + cls },
+          { className: "dsw-2p-side " + cls + (cls === "add" ? " dsw-2p-pad" : cls === "del" ? " dsw-2p-rem" : "") },
           h("span", { className: "dsw-diffs-ln" }, no == null ? "" : String(no)),
           h("span", { className: "dsw-2p-txt" }, props.binary ? text : colourLine(h, text, props.file || "", "p" + which + no)),
         );
@@ -958,6 +993,11 @@ declare const __DIFFS_SITE_CSS__: string;
         }
         flushRun();
       })();
+      // A file the payload reports as created has no old side: every row is an insertion.
+      var created = lines.length > 0 && lines.every(function (line) {
+        var op = String((line as any).op || (line as any).kind || "same");
+        return op === "add" || op === "ins";
+      });
       // Where the changes are, down the side — the site's ruler, in the sit's own dialect. It earns
       // its width only on a comparison long enough to scroll; on two rows it is noise.
       var rulerMarks: Array<{ at: number; kind: string }> = [];
@@ -1005,7 +1045,9 @@ declare const __DIFFS_SITE_CSS__: string;
         { className: "dsw-2p" + (props.binary ? " dsw-2p--doc" : "") },
         ruler,
         h("div", { className: "dsw-2p-col" },
-          h("div", { className: "dsw-2p-head" }, "旧版"),
+          // A created file has no old side at all. Drawing it as a column of blanks reads as a
+          // failed comparison; naming it reads as what happened.
+          h("div", { className: "dsw-2p-head" }, created ? "旧版 · 空文件（新建）" : "旧版"),
           shown.map(function (r, i) {
             if (r.fold) return h("div", { key: "lf" + i, className: "dsw-fold", onClick: function () { setFold({}); } }, "⋯ " + r.fold + " 行未改动");
             return r.gap
@@ -1167,7 +1209,7 @@ declare const __DIFFS_SITE_CSS__: string;
                 var body: unknown = h(
                   "span",
                   { className: "dsw-diffs-mark" },
-                  cls === "add" ? "+" : cls === "del" ? "-" : cls === "move" ? "~" : " ",
+                  cls === "add" ? "+" : cls === "del" ? "\u2212" : cls === "move" ? "~" : " ",
                 );
                 var textPart: unknown = segs && segs.length
                   ? h(
@@ -1187,7 +1229,7 @@ declare const __DIFFS_SITE_CSS__: string;
                   return h(
                     "div",
                     { key: "l" + li, className: "dsw-diffs-line dsw-doc-line " + cls },
-                    h("span", { className: "dsw-diffs-mark" }, cls === "add" ? "+" : cls === "del" ? "-" : cls === "move" ? "~" : " "),
+                    h("span", { className: "dsw-diffs-mark" }, cls === "add" ? "+" : cls === "del" ? "\u2212" : cls === "move" ? "~" : " "),
                     h("span", { className: "dsw-diffs-txt" }, body ? null : null, textPart),
                   );
                 }
@@ -1501,9 +1543,6 @@ declare const __DIFFS_SITE_CSS__: string;
       return function () { for (var j = 0; j < out.length; j++) out[j](); };
     });
     // The turn's tail, where a diff belongs: after the prose, in the open.
-    ctx.slots.inject("conversation.chat.turnTail", function () {
-      return ctx.slots.register({ name: "conversation.chat.turnTail", id: "diffs-turn-tail", order: 5, label: "对比" }, TurnTail);
-    });
     ctx.slots.inject("sidebar.footer.action", function () {
       return ctx.slots.register({ name: "sidebar.footer.action", id: "diffs-changes", order: 5, label: "对比" }, ChangesButton);
     });
