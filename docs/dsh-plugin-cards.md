@@ -93,9 +93,19 @@ node scripts/inspect-session-cards.mjs <session 目录>
 **媒体查询机制本身验证过**：在一个 600px 宽的 iframe 里（iframe 有自己的视口），同样写法的
 规则把网格变成了 `4px 580px` 单列。
 
-**没有做的**：在本应用的真实窄窗口里目视确认。本机的浏览器自动化改不了视口
-（`Emulation.setDeviceMetricsOverride` 被拒，`newPage` 不接受尺寸参数），
-把插件样式表塞进 iframe 也不成立（只注入了 8956 字节，样式未生效）。
+**在真实样式表上验证过，而且抓到一个真 bug**：把插件的 `<style>` 用 `textContent` 注入一个
+600px 的 iframe（第一次失败是因为拼字符串时被 CSS 里的引号截断），媒体查询匹配上了，网格却
+仍是 `291px 291px` —— 因为同一样式表后面还有一条
+
+```css
+.dsw-2p:not(:has(.dsw-ruler)){grid-template-columns:1fr 1fr}
+```
+
+`:not(:has(…))` 的特异性高于裸 `.dsw-2p`，把媒体查询的单列覆盖掉了。给塌陷规则加上同样的
+选择器后，同一个 iframe 里量到 **`4px 578px`**（单列）。
+
+**没有做的**：在本应用的真实窄窗口里目视确认 —— 本机的浏览器自动化改不了视口
+（`Emulation.setDeviceMetricsOverride` 被拒，`newPage` 不接受尺寸参数）。
 
 ## 改完插件之后需要重启吗：不需要，先查它到底在跑什么
 

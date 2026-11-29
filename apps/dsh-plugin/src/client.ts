@@ -548,7 +548,11 @@ declare const __DIFFS_SITE_CSS__: string;
     // the rule ordered after the base one (measured at a 300px card: still two 149px columns). The
     // viewport is the width a reader can do something about anyway — they resize the window, not
     // the card — so a side panel or a narrow window is exactly when this should apply.
-    "@media (max-width: 760px){.dsw-2p{grid-template-columns:4px 1fr}.dsw-2p-col:last-child{border-right:0;border-top:1px solid var(--dsw-alias-border-l2,rgba(127,127,127,.24))}}",
+    // The selector inside carries `:not(:has(…))` — the same shape as the two-column rule below,
+    // which is more specific than a bare `.dsw-2p` and therefore won the cascade. Measured in a
+    // 600px iframe with this sheet injected: the query matched, both rules applied, and the grid
+    // stayed at 291px 291px. The stacking rule has to match that specificity to take effect.
+    "@media (max-width: 760px){.dsw-2p:not(:has(.dsw-ruler)),.dsw-2p{grid-template-columns:4px 1fr !important}.dsw-2p-col:last-child{border-right:0;border-top:1px solid var(--dsw-alias-border-l2,rgba(127,127,127,.24))}}",
     ".dsw-2p:not(:has(.dsw-ruler)){grid-template-columns:1fr 1fr}",
     ".dsw-2p-col{min-width:0;border-right:1px solid var(--dsw-alias-border-l2,rgba(127,127,127,.18))}",
     ".dsw-2p-col:last-child{border-right:0}",
