@@ -56,23 +56,35 @@ node scripts/inspect-session-cards.mjs <session 目录>
 
 会把每条工具结果是否带卡片、卡片指向哪个文件打出来。
 
-## 改完插件之后，先重启宿主
+## 改完插件之后需要重启吗：不需要，先查它到底在跑什么
 
-DSH 在**启动时**把客户端插件打进页面。装上新版本后，已经在跑的 Desktop / `dsh web` 进程仍然
-加载着旧代码——本地站改了、构建产物变了，界面上一点不会变。
+**不要靠进程启动时间判断代码新旧。** 本机曾因此把「桌面端一直空」误判成"跑着旧进程"，浪费了
+好几轮 —— 那次判断是错的。
 
-这是本机实际踩到的：Desktop 于 11/27 16:00 启动，而插件在那之后才修好，于是"桌面端一直空"
-被当成插件 bug 排查了很久，实际是那个进程里跑的还是修复前的版本（当时 `EditCard` 尚未读取
-`meta`，每张卡都是 `+0 -0`）。
+正确做法是直接问：
 
-**但「桌面端是旧进程」这个结论是错的，已实测推翻。** 用 `cordis_inspect_query` 查运行中的
-Desktop 进程，`tool.call.toolview` 里有 **7 个 `@diffs/dsh-plugin` 注册全部 `active: true`**，
-宿主自己的 `edit` / `write` / `apply_patch` 是 `active: false`（被覆盖）；`conversation.chat.turnTail`
-里 `diffs-turn-tail` 的 `order` 是 **-10**——那是很晚才加的排序值。**桌面端跑的就是最新代码。**
+```bash
+node scripts/check-desktop-plugin.mjs
+```
 
-原因是 `client-hmr` 每 500ms 轮询 bundle 文件并通过 `/plugins/events`（SSE）推送重建，
-进程启动时间与代码新旧无关。所以不要再把「改了没生效」归因于没重启——先查槽位树。
+它会读出桌面端正在提供的 bundle，报告 release、插件是否在启动清单、bundle 里是否含关键逻辑，
+并与本地构建比对：
 
+```
+release    0.2.2-rc.5
+plugin     in the boot manifest
+build      20261129131619
+contains   turn-tail seat   yes
+local      20261129131619
+MATCH      the app is serving the build in this checkout
+```
+
+`client-hmr` 每 500ms 轮询 bundle 并通过 `/plugins/events` 推送重建，所以改完通常**不用重启**。
+`MATCH` 只证明代码到位；**它不证明卡片画出来了** —— 后者需要一次真实的编辑，脚本的最后一行
+`sessions` 会告诉你最近有没有人用过。
+
+> 历史教训（保留，勿重犯）：DSH 在启动时把客户端插件打进页面，这一条本身没错；错的是据此用
+> 进程启动时间推断代码版本。11/27 那次真实原因是插件自身 `EditCard` 没读 `meta`，不是进程旧。
 **自查**：让 agent 改一行代码，应看到**恰好一张**卡片出现在正文里，带 `+1 -1`、并排双栏、
 语法高亮，排在「已编辑 N 个文件」之上。
 
