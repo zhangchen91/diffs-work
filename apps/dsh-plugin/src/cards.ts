@@ -411,6 +411,37 @@ export async function stash(candidates: string[], textBudget = 40, preferred: Re
 }
 
 /**
+ * Whether a newly created file is a byte-identical copy of something that existed before the command.
+ *
+ * This is what tells a backup from a file the agent actually wrote: `cp a.ts a.ts.bak` leaves a file
+ * whose contents equal the pre-image of `a.ts`. A genuinely new file (a scratch script, a document
+ * the agent generated) matches nothing.
+ * @param absolute - the new file.
+ * @param held - pre-images of every file that existed before the command.
+ * @returns true when the new file duplicates a pre-image.
+ */
+async function isCopyOfPreImage(absolute: string, held: Map<string, Uint8Array>): Promise<boolean> {
+  const { stat } = await import("node:fs/promises");
+  try {
+    const info = await stat(absolute);
+    if (info.size === 0) return false;
+    const bytes = await readFile(absolute);
+    for (const pre of held.values()) {
+      if (pre.length !== bytes.length) continue;
+      // Cheap size gate first; a full compare only for equal sizes.
+      let same = true;
+      for (let i = 0; i < bytes.length; i += 1) {
+        if (bytes[i] !== pre[i]) { same = false; break; }
+      }
+      if (same) return true;
+    }
+    return false;
+  } catch {
+    return false;
+  }
+}
+
+/**
  * Build the card payload for one finished shell command.
  * @param {string} root - the workspace root the index was taken from.
  * @param {Map<string, string>} before - the pre-command index.
@@ -443,6 +474,14 @@ export async function shellPayload(
     // carried one). The pre-image of a new file is empty, and `compare` already knows how to say
     // "created".
     const created = !before.has(absolute);
+    // A backup the agent made to protect the original: `cp contract.docx contract.before.docx`.
+    // The copy is byte-identical to a pre-image of a file the command also changed, and its own
+    // pre-image is empty because it did not exist. Name matching is not an option — this repository
+    // ships test-cases/all-ops/ts.before.ts, a real fixture, and a rule on ".before" would drop it.
+    if (created && await isCopyOfPreImage(absolute, held)) {
+      note(`diffs: skipping ${absolute} — a copy of a file the command rewrote`);
+      continue;
+    }
     const pre = created ? new Uint8Array() : held.get(absolute);
     if (pre === undefined) continue;
     const display = absolute.startsWith(`${root}/`) ? absolute.slice(root.length + 1) : absolute;
