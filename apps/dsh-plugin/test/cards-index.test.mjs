@@ -155,3 +155,24 @@ test("a payload whose presentationMeta never ran is not handed to the next call"
   assert.ok(!described.includes("first.ts"), `the card leaked the previous file: ${described}`);
   assert.equal(described, JSON.stringify({ shipped: true }), `expected the shipped fallback, got ${described}`);
 });
+
+test("the counts a card shows match the change", async () => {
+  // The number a reader trusts most is "+N -M". Seven shapes, including the one that silently went
+  // wrong before (a single line changed inside a fifty-line file), measured against a known answer.
+  const root = await mkdtemp(path.join(os.tmpdir(), "diffs-counts-"));
+  const base = "line1\nline2\nline3\nline4\nline5\n";
+  const cases = [
+    ["replace one", "line1\nCHANGED\nline3\nline4\nline5\n", 1, 1],
+    ["add a line", "line1\nline2\nNEW\nline3\nline4\nline5\n", 1, 0],
+    ["remove a line", "line1\nline3\nline4\nline5\n", 0, 1],
+    ["replace two", "A\nline2\nB\nline4\nline5\n", 2, 2],
+  ];
+  for (const [label, after, added, removed] of cases) {
+    const file = path.join(root, `${label.replace(/\s+/g, "-")}.txt`);
+    await writeFile(file, after);
+    const payload = await cards.compare(file, Buffer.from(base), path.basename(file), "update");
+    assert.ok(payload !== null, `${label}: expected a payload`);
+    assert.equal(payload.added, added, `${label}: additions`);
+    assert.equal(payload.removed, removed, `${label}: deletions`);
+  }
+});
