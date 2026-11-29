@@ -1281,8 +1281,36 @@ declare const __DIFFS_SITE_CSS__: string;
         // Bound to the window, like the site's view: a card body is not focusable by default, so a
         // scroller-scoped listener never fires unless the reader happens to click exactly on it.
         // The field guard below keeps `n` out of the composer.
-        window.addEventListener("keydown", onKey);
-        return function () { window.removeEventListener("keydown", onKey); };
+        //
+        // Scoped to the card the pointer is over. Every card on a page mounts this effect, so a bare
+        // window listener made one `n` scroll ALL of them — measured: two cards both moved to 18.5
+        // from a single keypress, and a reader who moved the mouse to another card would have moved
+        // both.
+        var active = false;
+        var enter = function () { active = true; };
+        var leave = function () { active = false; };
+        var host = hostRef.current;
+        if (host) {
+          host.addEventListener("mouseenter", enter);
+          host.addEventListener("mouseleave", leave);
+        }
+        var guarded = function (event: KeyboardEvent): void {
+          // One card on the page: answer without asking the reader to hover first. Several: only the
+          // one under the pointer, or a single `n` would move all of them.
+          if (!active) {
+            var cards = document.querySelectorAll('[data-testid="diffs-card"]').length;
+            if (cards > 1) return;
+          }
+          onKey(event);
+        };
+        window.addEventListener("keydown", guarded);
+        return function () {
+          window.removeEventListener("keydown", guarded);
+          if (host) {
+            host.removeEventListener("mouseenter", enter);
+            host.removeEventListener("mouseleave", leave);
+          }
+        };
       }, [lines.length]);
       var rulerMarks: Array<{ at: number; kind: string }> = [];
       if (lines.length >= 8 && typeof rulerMarksFrom === "function") {
