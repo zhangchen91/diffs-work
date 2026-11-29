@@ -107,6 +107,26 @@ node scripts/inspect-session-cards.mjs <session 目录>
 **没有做的**：在本应用的真实窄窗口里目视确认 —— 本机的浏览器自动化改不了视口
 （`Emulation.setDeviceMetricsOverride` 被拒，`newPage` 不接受尺寸参数）。
 
+### 一条可重复的检查
+
+上面这些是手工验的。固化成脚本：
+
+```bash
+node scripts/check-card-css.mjs "http://127.0.0.1:<port>/?token=<token>"
+```
+
+它在页面里把插件的样式表注入不同宽度的 iframe，断言三件事：宽卡片并排、窄卡片塌成单列、
+深色主题换掉语法颜色。当前输出：
+
+```
+OK    wide card is side by side — 441px 441px
+OK    narrow card stacks — 4px 578px
+OK    dark theme recolours syntax — rgb(10, 95, 168) → rgb(142, 205, 245)
+```
+
+**为什么不放进 `pnpm test`**：它需要一个正在运行的 `dsh web` 和 token，没有 URL 就无法执行；
+挂进套件只会让 CI 失败。
+
 ## 改完插件之后需要重启吗：不需要，先查它到底在跑什么
 
 **不要靠进程启动时间判断代码新旧。** 本机曾因此把「桌面端一直空」误判成"跑着旧进程"，浪费了
