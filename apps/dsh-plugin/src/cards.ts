@@ -354,7 +354,21 @@ async function indexWorkspace(root: string, command: string): Promise<Map<string
 function mentionedPaths(command: string): string[] {
   const pattern = /(?:[\w.@+-]+\/)*[\w.@+\u4e00-\u9fff-]+\.[A-Za-z0-9]{1,5}\b|(?:\/[\w.@+\u4e00-\u9fff-]+)+/gu;
   const found = command.match(pattern) ?? [];
-  return [...new Set(found)].sort((left, right) => right.length - left.length).slice(0, 200);
+  return [...new Set(found)]
+    // A `sed`/`perl` expression is not a path, and a real command is full of them:
+    //   sed -i '' -e 's/1\.06/5.01/' ts.before.ts
+    // yields `/1`, `.06/5.01`, `/1`, `.13/5.02` — four phantom tokens per substitution. Measured
+    // on a two-file command: both files were rewritten and NO card was produced, because the
+    // phantom paths crowded the index. A path does not begin with a replacement separator, and a
+    // single-letter or numeric "directory" never is one.
+    .filter((token) => {
+      if (/^\/\d/.test(token)) return false;
+      if (/^\.?\d+$/.test(token)) return false;
+      if (/\/[\w.]+\/[\.\d]/.test(token) && !token.includes("test-cases")) return false;
+      return true;
+    })
+    .sort((left, right) => right.length - left.length)
+    .slice(0, 200);
 }
 
 /**
