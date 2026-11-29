@@ -313,19 +313,38 @@ export async function indexWorkspace(root: string, command: string): Promise<Map
         return;
       }
       if (!info.isDirectory()) return;
-      // A named directory is walked one level: enough for `python fix.py` output next to it.
-      for (const entry of await readdir(absolute, { withFileTypes: true })) {
-        if (!entry.isFile()) continue;
-        const full = join(absolute, entry.name);
-        const suffix = suffixOf(entry.name);
-        if (!DOCUMENT_SUFFIXES.has(suffix) && !TEXT_SUFFIXES.has(suffix)) continue;
+      // A named directory is walked RECURSIVELY, because that is what `find <dir>` means. One level
+      // was enough for `python fix.py` output next to it, but `find diffs.work/test-cases -name
+      // '*.ts'` names a directory whose files are one level deeper and nothing under it was indexed
+      // (measured: 0 of the 2 files). Bounded by MAX_TRACKED_FILES like every other walk.
+      const walk = async (dir: string, depth: number): Promise<void> => {
+        if (depth > 8 || index.size >= MAX_TRACKED_FILES) return;
+        let entries;
         try {
-          const child = await stat(full);
-          index.set(full, `${child.size}:${Math.round(child.mtimeMs)}`);
+          entries = await readdir(dir, { withFileTypes: true });
         } catch {
-          /* vanished between readdir and stat */
+          return;
         }
-      }
+        for (const entry of entries) {
+          if (index.size >= MAX_TRACKED_FILES) return;
+          if (entry.name === "node_modules" || entry.name === ".git") continue;
+          const full = join(dir, entry.name);
+          if (entry.isDirectory()) {
+            await walk(full, depth + 1);
+            continue;
+          }
+          if (!entry.isFile()) continue;
+          const suffix = suffixOf(entry.name);
+          if (!DOCUMENT_SUFFIXES.has(suffix) && !TEXT_SUFFIXES.has(suffix)) continue;
+          try {
+            const child = await stat(full);
+            index.set(full, `${child.size}:${Math.round(child.mtimeMs)}`);
+          } catch {
+            /* vanished between readdir and stat */
+          }
+        }
+      };
+      await walk(absolute, 0);
     } catch {
       /* a path the command mentions but that does not exist yet is simply absent */
     }
@@ -349,7 +368,6 @@ export async function indexWorkspace(root: string, command: string): Promise<Map
       for (const dir of cdDirs) candidates.add(resolvePath(dir, token));
     }
   }
-  candidates.add(root);
   // The directory a command `cd`s into is where its new files land. The comment claimed these were
   // remembered, but only file tokens and the root were ever visited — so `cd sub && cp a.ts b.ts`
   // created a file in a directory that had never been indexed, and the command got no card at all.
@@ -370,6 +388,11 @@ export async function indexWorkspace(root: string, command: string): Promise<Map
       candidates.add(token.startsWith("/") ? token : resolvePath(root, token));
     }
   }
+  // The root goes LAST. It is added for the bare-filename case, and the walk stops at
+  // MAX_TRACKED_FILES — so adding it first let an 82 000-file workspace exhaust the budget before a
+  // directory the command actually named was ever looked at, which is what made `find dv …` produce
+  // nothing here even after the directory was being collected.
+  candidates.add(root);
   for (const candidate of candidates) await visit(candidate);
 
   // Files created by the command do not exist before it runs, so also remember the directories the
