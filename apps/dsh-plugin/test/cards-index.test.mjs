@@ -95,16 +95,17 @@ test("indexing walks the directory a command cds into", async () => {
 // NOT TESTED HERE: the stale-payload guard in `shadow`.
 //
 // The guard clears the per-tool slot at the start of every call, so a payload left by a call whose
-// `presentationMeta` never ran cannot become the next call's card.
+// `presentationMeta` never ran cannot become the next call's card. It is one `PENDING.delete`.
 //
-// Three rounds tried to test it and each eliminated a suspect rather than finding the fault:
+// Five rounds tried to cover it, each eliminating a suspect:
 //
 //   compare(path, preBytes, "x.ts", "update")  → a payload; it does NOT need the host
 //   installCards on a fake registry            → "diffs: shadowed edit"; the wrap happens
 //   wrapped.execute({file_path: …}, {agent…})  → returns the inner value; no throw
-//   wrapped.presentationMeta({}, {})           → the SHIPPED meta, i.e. nothing was stored
+//   the compare INSIDE execute                 → "payload=ok" (instrumented directly)
+//   wrapped.output.presentationMeta            → present, and it is the wrapped one
 //
-// So every piece works alone and the combination stores nothing — the disagreement is inside
-// `execute`, between its input and the compare call. The next attempt should instrument `execute`
-// with a note() at each early return instead of reasoning from outside it. The guard itself is one
-// `PENDING.delete` and the failure it prevents was reasoned from the code, not observed.
+// Every part reports success and the card still comes back as the shipped meta, so the fault is
+// between `execute` storing and `presentationMeta` reading. The next attempt should print
+// `PENDING.size` at both ends instead of testing anything from outside the module — `PENDING` is
+// module state and is not reachable from a test, which is likely the whole difficulty.
