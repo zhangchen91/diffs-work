@@ -623,6 +623,23 @@ diffToolName: "diff_compare"
 导出齐全、`apply` 与 `createDiffTool` 都在。再强制从磁盘旁路加载同一份并实际跑一次比对，返回
 `portable@1`（1442 字节）—— **host 半在桌面端能产出载荷**。
 
+### `agent/pre-step` 在 0.2.2 上确实派发
+
+覆盖 agent 的时机是 `agent/pre-step`（`agent/created` 太早，工具包还没注册）。如果 0.2.2 不发这个事件，
+**新 agent 就永远不会被覆盖，`meta` 永远写不出来** —— 这会完美解释空白卡片。
+
+直接读 `@deepseek-ai/dsh-agent-loop@0.2.2-rc.5` 的 `lib/index.js`：
+
+```js
+const decision = await this.dispatch.waterfall("agent/pre-step", { … })
+```
+
+**它派发。** 这个候选也排除了。
+
+桌面端启动日志里也留有插件自己的记录：
+`diffs: card coverage installed (0 running agent(s), new agents covered on creation)`
+—— 启动时 0 个 agent 是正常的（那时还没有会话），新 agent 靠上面这个事件覆盖。
+
 **仍然没有证明的**：卡片出现在窗口里。工具执行成功是一回事，一轮对话把它的结果交给 turnTail
 渲染是另一回事，而后者需要一次真实的编辑对话。
 
