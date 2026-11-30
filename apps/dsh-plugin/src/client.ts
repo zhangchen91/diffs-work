@@ -219,9 +219,18 @@ declare const __DIFFS_SITE_CSS__: string;
     // real diff rendered as "两版内容一致": the payload was there, this function could not see it.
     var direct = block && (block.result || block.value || block.structuredContent);
     if (direct && typeof direct === "object") {
-      if (typeof direct.summary === "string" || Array.isArray(direct.hunks)) return direct as DiffPayload;
+      // `portable@1` names the file `path`; the card reads `name`. Only the `meta.hunks` branch was
+      // mapping it, so a `diff_compare` call — whose result reaches here already parsed — drew a
+      // card titled with the literal "diff". Measured on the tool this plugin ships itself.
+      var named = (function (v: any): DiffPayload {
+        if (v && typeof v === "object" && v.name === undefined && typeof v.path === "string") {
+          return { ...v, name: v.path } as DiffPayload;
+        }
+        return v as DiffPayload;
+      });
+      if (typeof direct.summary === "string" || Array.isArray(direct.hunks)) return named(direct);
       if (direct.result && typeof direct.result === "object" && Array.isArray(direct.result.hunks)) {
-        return direct.result as DiffPayload;
+        return named(direct.result);
       }
     }
     var text = "";
