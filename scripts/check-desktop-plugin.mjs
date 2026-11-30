@@ -128,11 +128,17 @@ async function main() {
     const base = path.join(sessions, dir);
     for (const entry of readdirSync(base)) {
       if (!entry.startsWith("session-")) continue;
-      const file = path.join(base, entry, "session.v3.jsonl.zstd");
-      try {
-        found.push({ file, mtime: statSync(file).mtimeMs });
-      } catch {
-        /* not a session directory */
+      // The log format version is not fixed: this machine holds 381 `v3` files and 51 `v4` ones
+      // side by side. Reading only `v3` reported a "newest" that was not the newest, and the card
+      // check below would then answer a question about the wrong session.
+      for (const version of ["v4", "v3"]) {
+        const candidate = path.join(base, entry, `session.${version}.jsonl.zstd`);
+        try {
+          found.push({ file: candidate, mtime: statSync(candidate).mtimeMs });
+          break;
+        } catch {
+          /* try the older name */
+        }
       }
     }
   }
