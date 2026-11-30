@@ -142,6 +142,17 @@ export function opcDiff(oldBytes: Uint8Array, newBytes: Uint8Array, kind: "docx"
     added: r.added ?? 0,
     removed: r.removed ?? 0,
     summary: r.summary ?? "",
-    revisions: r.revisions.map((x) => ({ part: x.part, kind: x.kind, old: x.old ?? "", new: x.new ?? "" })),
+    // The kernel already answered whether two sides were paired and how the words inside them
+    // differ; this map used to drop both, which is why the card could never tint a changed word even
+    // after the payload learned to carry it. `paired` decided a matched edit; `segments` is the
+    // word-level split the side-by-side view needs.
+    revisions: r.revisions.map((x) => ({
+      part: x.part,
+      kind: x.kind,
+      old: x.old ?? "",
+      new: x.new ?? "",
+      ...(typeof (x as { paired?: boolean }).paired === "boolean" ? { paired: (x as { paired?: boolean }).paired } : {}),
+      ...(Array.isArray((x as { segments?: unknown }).segments) ? { segments: (x as { segments?: unknown }).segments } : {}),
+    })),
   };
 }

@@ -1172,6 +1172,36 @@ declare const __DIFFS_SITE_CSS__: string;
         return op !== "same" && op !== "equal";
       }
 
+      /**
+       * The text for one column of a document row, with the words that changed tinted.
+       *
+       * The kernel reports word-level `segments` for a paired paragraph edit, and the single-column
+       * view has drawn them for a while — but `side()` did not, so in the DEFAULT side-by-side
+       * layout a document change read as one flat "old → new" string. Measured: a .docx with
+       * `30 日 → 45 日` showed zero `dsw-seg-*` spans.
+       * @param line - the row.
+       * @param text - already split to this column's half.
+       * @param which - "old" keeps deletions, "new" keeps insertions.
+       * @param file - for syntax colouring.
+       * @param keyPrefix - React key prefix.
+       * @returns the column's text, tinted where the words differ.
+       */
+      function sideText(line: DiffLine, text: string, which: "old" | "new", file: string, keyPrefix: string): unknown {
+        var segs = (line as any).inline || (line as any).segments;
+        if (!Array.isArray(segs) || !segs.length) return colourLine(h, text, file, "hl");
+        var side = segs.filter(function (seg: any) {
+          var op = String(seg.op || "");
+          if (which === "old") return op === "del" || op === "delete" || op === "same";
+          return op === "ins" || op === "insert" || op === "add" || op === "same";
+        });
+        if (!side.length) return colourLine(h, text, file, "hl");
+        return h("span", null, side.map(function (seg: any, i: number) {
+          var op = String(seg.op || "");
+          var changed = which === "old" ? op === "del" || op === "delete" : op === "ins" || op === "insert" || op === "add";
+          return h("span", { key: keyPrefix + i, className: changed ? (which === "old" ? "dsw-seg-del" : "dsw-seg-ins") : undefined }, String(seg.text == null ? "" : seg.text));
+        }));
+      }
+
       function side(line: DiffLine | undefined, which: "old" | "new"): unknown {
         if (!line) return h("div", { className: "dsw-2p-side dsw-2p-blank" });
         var op: string = (line as any).op || (line as any).kind || "same";
@@ -1192,7 +1222,7 @@ declare const __DIFFS_SITE_CSS__: string;
           "div",
           { className: "dsw-2p-side " + cls + (cls === "add" ? " dsw-2p-pad" : cls === "del" ? " dsw-2p-rem" : "") },
           h("span", { className: "dsw-diffs-ln" }, no == null ? "" : String(no)),
-          h("span", { className: "dsw-2p-txt" }, props.binary ? text : colourLine(h, text, props.file || "", "p" + which + no)),
+          h("span", { className: "dsw-2p-txt" }, props.binary ? text : sideText(line, text, which, props.file || "", "p" + which + no)),
         );
       }
       // Unchanged runs fold away, in BOTH columns at once: each column is drawn from the same
@@ -1551,7 +1581,16 @@ declare const __DIFFS_SITE_CSS__: string;
                       "span",
                       null,
                       segs.map(function (seg: any, si: number) {
-                        var sc = seg.op === "insert" ? "dsw-seg-ins" : seg.op === "delete" ? "dsw-seg-del" : "";
+                        // The kernel spells these `ins` / `del` / `same`; the line-level rows use
+                        // `add` / `del`. Comparing against `insert` / `delete` matched neither, so
+                        // every segment rendered unstyled and the word tint never appeared — which
+                        // is why a document change read as one flat "old → new" string.
+                        var op = String(seg.op || "");
+                        var sc = op === "ins" || op === "insert" || op === "add"
+                          ? "dsw-seg-ins"
+                          : op === "del" || op === "delete"
+                            ? "dsw-seg-del"
+                            : "";
                         if (seg.mark === "strong") sc += " dsw-seg-strong";
                         return h("span", { key: si, className: sc }, String(seg.text == null ? "" : seg.text));
                       }),
