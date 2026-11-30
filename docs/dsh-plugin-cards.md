@@ -457,6 +457,30 @@ dispatcher 就无法共享**。可行的方向只剩两个——改 DSH 加载�
 `highlight.ts`（语法高亮）、`token-colours.ts`（配色）、`diff-metrics.ts`（行度量）、
 `ruler-marks.ts`（标尺位置计算）。
 
+### 给 DSH 上游：要做到「一套渲染」，缺的是什么
+
+结论不是「不可能」，而是**三件事互斥**，宿主没给插件同时满足它们的出口：
+
+| 插件想做的 | 后果 |
+|---|---|
+| `external: ["react"]` | IIFE 格式下 esbuild 生成对 `globalThis.React` 的引用，**宿主不设这个全局** |
+| 把 React 打进 bundle | 得到**第二份** React，官网组件的 hook 绑在它上面，`useContext` 永远是 null |
+| 用 factory 的 `require("react")` | 它只在**运行时**存在，而 IIFE 的 import 在**模块求值期**就绑定了 |
+
+宿主这边的机制是齐的 —— `packages/client/web/src/seed.ts` 明确把
+`'react'`、`'react/jsx-runtime'`、`'react-dom'`、`'react-dom/client'` 放进 `staticModules`，
+由 `moduleLoader.create({ staticModules })` 交给插件的 `factory(require)`。
+
+**缺的是「让 IIFE 在求值期拿到 factory 的 require」。** 可行的两个改法：
+
+1. **宿主方**：在调用 `factory` 之前，把 `staticModules` 里那四个 React 词条也挂到
+   `globalThis`（如 `__DSH_MODULES__`），并让 esbuild 的 external 指向它 ——
+   插件侧只需 `external: ["react"]` + 一个小 banner 把 `globalThis.React` 赋值一次。
+2. **插件方**：放弃 IIFE，改用 `format: "esm"` 并在 factory 里 `await import()`；
+   这需要宿主的加载器接受 ESM bundle。
+
+两条都要动一遍加载器，**不是这个插件能单方面解决的**。
+
 ## 桌面端和 Web 端跑的不是同一个 DSH 版本（重要）
 
 有人反馈「桌面端还是空的」。查桌面端实际加载的页面，`__DSH_BOOT__` 里写得很清楚：
