@@ -73,6 +73,7 @@ node scripts/inspect-session-cards.mjs <session 目录>
 | `dsh-dock-quiet.png` | 输入框上方不再有常驻横条 |
 | `dsh-card-write-created.png` | `write` 新建文件：旧版为空、新版三行、`+3 -0` |
 | `dsh-card-rename.png` | 重命名：`new.ts +1 -0` 与 `old.ts +0 -1` 两张卡 |
+| `dsh-card-titled-document.png` | 文档卡片标题是 `合同.docx`，且 `30 → 45` 有词级高亮 |
 
 **并发调用不会互相抢卡**（2026-11-30 实测）：载荷按**工具名**交接，所以三个并行的 `edit`
 写的是同一个槽位 —— 看起来是竞态。实测三个并行 `edit` 各出一张卡（`par1/par2/par3` 全对），
@@ -804,6 +805,20 @@ lines: opc.revisions.map((r) => ({ kind: "update", text: `${r.old} → ${r.new}`
 **它读得懂，但它不是官网那种修订视图。**
 
 要真的对齐，得让载荷携带 `revisions` 并在卡片里渲染，而不是把它压成 `lines` —— 那是协议和渲染两处都要动的工作。
+
+## 卡片标题：三条路径都验过
+
+`diff_compare` / `edit` / `bash` 三条路径的标题来源并不相同，逐条在真实页面里读过：
+
+| 路径 | 标题从哪来 | 实测 |
+|---|---|---|
+| `diff_compare` | 载荷的 `newLabel`（**它没有 `path`，也没有 `name`**） | `合同.docx` ✅ |
+| `edit` | 宿主给的 `block.args` | `check.ts` ✅ |
+| `bash` | host 半写进 `meta` 的 `files[0].path` | `check.ts` ✅ |
+
+**`diff_compare` 那条查了五轮**，原因很简单也很蠢：我一直在找一个不存在的字段。载荷里只有
+`oldLabel` / `newLabel`，而每一版回退都在读 `path` 或 `name`。最后是靠**走 React fiber 读组件 props、
+把载荷原样打出来**才看到的 —— 四轮改代码不如一次读数据。
 
 ## 已知边界（不打算含糊）
 
