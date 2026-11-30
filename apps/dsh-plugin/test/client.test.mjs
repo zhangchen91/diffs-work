@@ -414,3 +414,49 @@ test("the tail draws with exactly the props DSH 0.2.2's contract declares", () =
   assert.match(html, /diffs-turn-tail/, "the seat renders");
   assert.match(html, /"callId":"d022"/, "with the card inside");
 });
+
+test("a document row tints the words that changed, in the default side-by-side view", () => {
+  // The kernel reports word-level `segments` for a paired paragraph edit. Two rounds went into the
+  // payload carrying them; this asserts they reach the DOM, which is the part that kept failing.
+  // Rendering the tree headlessly is the reproducible form of that check — driving a real agent to
+  // edit a .docx produced different code paths from run to run.
+  const { mod } = load();
+  const payload = {
+    name: "contract.docx",
+    kind: "binary",
+    binary: false,
+    hunks: [{
+      header: "## 正文",
+      lines: [{
+        kind: "update",
+        oldLine: null,
+        newLine: null,
+        text: "交付：30 日内交付。 → 交付：45 日内交付。",
+        paired: true,
+        segments: [
+          { op: "same", text: "交付：" },
+          { op: "del", text: "30" },
+          { op: "ins", text: "45" },
+          { op: "same", text: " 日内交付。" },
+        ],
+      }],
+    }],
+  };
+  const diff = mod.__internals.toDiff({ callId: "doc", content: JSON.stringify(payload) });
+  const tree = mod.__internals.render(diff);
+  const classes = [];
+  (function walk(n) {
+    if (!n) return;
+    if (Array.isArray(n)) { n.forEach(walk); return; }
+    if (typeof n === "string") return;
+    classes.push((n.props && n.props.className) || "");
+    let kids = n.kids || [];
+    if (typeof n.type === "function") {
+      try { const inner = n.type(n.props); kids = inner ? [inner] : []; } catch { return; }
+    }
+    kids.forEach(walk);
+  })(tree);
+  const flat = classes.join(" ");
+  assert.match(flat, /dsw-seg-ins/, "the inserted word must be tinted");
+  assert.match(flat, /dsw-seg-del/, "the deleted word must be struck");
+});

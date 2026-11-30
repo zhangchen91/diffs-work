@@ -1222,7 +1222,11 @@ declare const __DIFFS_SITE_CSS__: string;
           "div",
           { className: "dsw-2p-side " + cls + (cls === "add" ? " dsw-2p-pad" : cls === "del" ? " dsw-2p-rem" : "") },
           h("span", { className: "dsw-diffs-ln" }, no == null ? "" : String(no)),
-          h("span", { className: "dsw-2p-txt" }, props.binary ? text : sideText(line, text, which, props.file || "", "p" + which + no)),
+          // A document IS a binary file, but its rows are prose the card can tint: `props.binary`
+          // sent every Word/Excel/PDF row down the plain-text path and skipped `sideText` entirely,
+          // which is why word-level tinting never appeared on the default view for exactly the
+          // families the kernel reports segments for. Skip syntax colouring for them, not tinting.
+          h("span", { className: "dsw-2p-txt" }, sideText(line, text, which, props.binary ? "" : (props.file || ""), "p" + which + no)),
         );
       }
       // Unchanged runs fold away, in BOTH columns at once: each column is drawn from the same
