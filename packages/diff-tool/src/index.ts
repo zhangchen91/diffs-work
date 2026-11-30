@@ -322,17 +322,21 @@ export async function compareFiles(input: CompareInput = {}): Promise<CompareRes
                 lines: opc.revisions
                   .filter((r) => r.part === part)
                   .slice(0, 200)
-                  .map((r) => ({
-                    // A pure insert has no old side and a pure delete no new side; saying "update"
-                    // for both made a deleted paragraph look like an edit. The card can now tell
-                    // them apart, and `paired` says whether the two sides were matched as one edit.
-                    kind: r.old === undefined ? "insert" : r.new === undefined ? "delete" : "update",
-                    oldLine: null,
-                    newLine: null,
-                    text: r.old !== undefined && r.new !== undefined ? `${r.old} → ${r.new}` : (r.new ?? r.old ?? ""),
-                    paired: r.paired === true,
-                    segments: r.segments ?? null,
-                  })),
+                  .map((r) => {
+                    // `opc.revisions` is a union: the kernel's rows are `{part, old, new, paired,
+                    // segments}` and the TypeScript reader's are `{part, kind, old, new}`. Reading
+                    // `.paired` off the union is a compile error — which is how this landed as a
+                    // red build after the fields were added. Read them through a widened view.
+                    const rev = r as { paired?: boolean; segments?: Array<{ op: "same" | "ins" | "del"; text: string }> | null };
+                    return {
+                      kind: r.old === undefined ? "insert" : r.new === undefined ? "delete" : "update",
+                      oldLine: null,
+                      newLine: null,
+                      text: r.old !== undefined && r.new !== undefined ? `${r.old} → ${r.new}` : (r.new ?? r.old ?? ""),
+                      paired: rev.paired === true,
+                      segments: rev.segments ?? null,
+                    };
+                  }),
               })),
               truncated: false,
               // No `unified` key at all: assigning `undefined` leaves an own property whose
