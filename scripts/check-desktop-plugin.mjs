@@ -16,6 +16,7 @@
  *
  *   node scripts/check-desktop-plugin.mjs
  */
+import { execFileSync } from "node:child_process";
 import { createHash, createHmac } from "node:crypto";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { homedir } from "node:os";
@@ -138,6 +139,20 @@ async function main() {
   found.sort((left, right) => right.mtime - left.mtime);
   const newest = found[0];
   console.log(`sessions   ${found.length} total, newest ${new Date(newest?.mtime ?? 0).toISOString()}`);
+
+  // The question a reader actually has is "did a card appear?", and the answer is in the session
+  // log: a `tool/result` that carries `diffs.work/portable@1` is a card the host half produced. One
+  // decompress of the newest session is enough to answer it, and it is the only check here that
+  // measures output rather than packaging.
+  if (newest !== undefined) {
+    try {
+      const text = execFileSync("zstd", ["-dc", newest.file], { maxBuffer: 256 * 1024 * 1024 }).toString("utf8");
+      const carried = text.includes("diffs.work/portable@1");
+      console.log(`newest     ${carried ? "carries a diffs.work card" : "NO card in its tool results"}`);
+    } catch {
+      console.log("newest     could not be read (zstd missing?)");
+    }
+  }
 }
 
 await main();
