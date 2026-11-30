@@ -235,12 +235,38 @@ declare const __DIFFS_SITE_CSS__: string;
     }
     var text = "";
     var content = block && block.content;
+    // A tool that RETURNS an object — `diff_compare` does — has it placed in `content` as an object,
+    // not as JSON text. This branch only understood strings and `{text}` parts, so the payload was
+    // dropped and the card fell back to "diff" with no rows. Measured: content as an object produced
+    // `name: "diff"`, the same payload as JSON produced the file name.
+    if (content && typeof content === "object" && !Array.isArray(content)
+      && typeof (content as Record<string, unknown>).text !== "string"
+      && ((content as Record<string, unknown>).schema === "diffs.work/portable@1"
+        || Array.isArray((content as Record<string, unknown>).hunks))) {
+      var obj = { ...(content as Record<string, unknown>) };
+      if (obj.name === undefined && typeof obj.path === "string") obj.name = obj.path;
+      return obj as unknown as DiffPayload;
+    }
     if (typeof content === "string") text = content;
     else if (content && typeof content === "object" && typeof content.text === "string") text = content.text;
     else if (Array.isArray(content)) {
       for (var i = 0; i < content.length; i++) {
         var part = content[i];
-        if (part && typeof part.text === "string") text += part.text;
+        if (!part || typeof part !== "object") continue;
+        // A tool that RETURNS an object puts it in `text` as an object, not as JSON — `diff_compare`
+        // does exactly that. Requiring a string here dropped the payload, so the card fell back to
+        // "diff" with the rows still drawn from `meta` or nothing. Measured: `[{type:"text",
+        // text:{…}}]` gave `name: "diff"`, the same object stringified gave the file name.
+        var payloadish = (part as Record<string, unknown>);
+        var candidate = payloadish.text;
+        if (candidate && typeof candidate === "object"
+          && (((candidate as Record<string, unknown>).schema === "diffs.work/portable@1")
+            || Array.isArray((candidate as Record<string, unknown>).hunks))) {
+          var obj = { ...(candidate as Record<string, unknown>) };
+          if (obj.name === undefined && typeof obj.path === "string") obj.name = obj.path;
+          return obj as unknown as DiffPayload;
+        }
+        if (typeof payloadish.text === "string") text += payloadish.text;
       }
     }
     if (!text) return null;
