@@ -381,7 +381,15 @@ declare const __DIFFS_SITE_CSS__: string;
     // The path comes from the payload when there is one. A shell command has no `new` argument — the
     // file it changed is known only from the meta the host half wrote — so reading the arguments
     // alone left every bash-driven card titled with the literal "diff".
-    var payloadPath = data && typeof (data as any).name === "string" ? String((data as any).name) : "";
+    // The payload may name the file `name` or `path` — `parseResult` maps one to the other on some
+    // branches but not all, and a `diff_compare` result reaches here without `meta` because that tool
+    // is the plugin's own and never goes through `shadow`. Reading both is what keeps this card from
+    // being titled "diff" while its rows are perfectly fine.
+    var payloadPath = data && typeof (data as any).name === "string" && (data as any).name !== ""
+      ? String((data as any).name)
+      : data && typeof (data as any).path === "string"
+        ? String((data as any).path)
+        : "";
     var name = baseName(newPath || oldPath || payloadPath) || "diff";
     if (!data) {
       return {
