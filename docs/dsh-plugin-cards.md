@@ -285,6 +285,19 @@ row's **client** bundle"），`lib/index.js` 这一半**不在它的监视范围
 
 要动上面三样，只能改 DSH 本身。
 
+**2026-11-30 逐行核对过源码**，不只是按截图推断：
+
+| 界面上的文字 | 宿主源码 |
+|---|---|
+| `探索未至之境` | `ui-conversation/src/client/locales.ts:70` — `'hero.headline'` |
+| `上下文注入` | `ui-chat/src/client/locale.ts:39` — `'message.contextInjection'` |
+| `已编辑 {count} 个文件` | `ui-deliverables/src/client/locales.ts:41` — `'changes.title'` |
+
+也顺便确认了**为什么插件动不了它们**：`EmptyHero.tsx` 里 headline 是直接渲染的
+（`<span>{t('hero.headline')}</span>`），**没有走 slot**。而同一区域里确实有三个 `single` 型槽位
+（`conversation.hero.brand.mark` / `.workspace` / `.agentPreset`）——`single` 意味着可替换，
+但它们控制的是品牌标记与工作区行，不是那句标题。
+
 **核实过一遍**：页面上「上下文注入」那一行的类是 `_title_luwio_79` / `_row_luwio_16`（CSS Modules 哈希），
 而本插件的类名一律是 `dsw-diffs-*`。所以那一行确实不是插件的。
 
