@@ -690,6 +690,7 @@ declare const __DIFFS_SITE_CSS__: string;
     ".dsw-diffs-line.move{background:color-mix(in srgb,var(--dsw-color-info,#8b5cf6) 12%,transparent)}",
     ".dsw-diffs-foot{display:flex;gap:10px;align-items:center;padding:5px 10px;border-top:1px solid var(--dsw-alias-border-l2,rgba(127,127,127,.24));color:var(--dsw-alias-label-secondary,#888)}",
     ".dsw-diffs-link{margin-left:auto;color:var(--dsw-alias-brand-primary,#3b82f6);cursor:pointer;text-decoration:none}",
+    ".dsw-diffs-link--off{color:var(--dsw-alias-label-tertiary,#8b949e);cursor:default}",
     ".dsw-diffs-list{position:fixed;right:16px;bottom:64px;width:420px;max-height:min(70vh,620px);display:flex;flex-direction:column;background:var(--dsw-alias-bg-layer-1,#fff);border:1px solid var(--dsw-alias-border-l2,rgba(127,127,127,.28));border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.18);z-index:60;overflow:hidden}",
     ".dsw-diffs-listhead{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--dsw-alias-border-l2,rgba(127,127,127,.24));font-weight:600}",
     ".dsw-diffs-close{margin-left:auto;cursor:pointer;color:var(--dsw-alias-label-secondary,#888)}",
@@ -1800,6 +1801,21 @@ declare const __DIFFS_SITE_CSS__: string;
       if (empty) return null;
       var base = localBase(ctx);
       var link = base + "/#/compare";
+      // Whether the viewer is up, so the footer can say so instead of offering a dead link. The
+      // DockStrip already probed `/api/health`; the card's own footer did not, so it read
+      // "在本地视图中打开 ↗" over a link that goes nowhere — measured on a machine where 5279 had
+      // nothing listening and the anchor carried no hint of it.
+      var online = React.useState<boolean | null>(null);
+      var alive = online[0];
+      var setAlive = online[1];
+      React.useEffect(function () {
+        var stopped = false;
+        fetch(base + "/api/health", { mode: "cors" })
+          .then(function (r) { return r.ok; })
+          .catch(function () { return false; })
+          .then(function (ok) { if (!stopped) setAlive(!!ok); });
+        return function () { stopped = true; };
+      }, [base]);
       return h(
         "div",
         { className: "dsw-diffs-card", "data-testid": "diffs-card" },
@@ -1853,7 +1869,11 @@ declare const __DIFFS_SITE_CSS__: string;
           "div",
           { className: "dsw-diffs-foot" },
           h("span", null, diff.summary || (diff.pending ? "对比中…" : "")),
-          h("a", { className: "dsw-diffs-link", href: link, target: "_blank", rel: "noreferrer" }, "在本地视图中打开 ↗"),
+          alive === false
+            // A link that cannot work should not read as an invitation. Say what is wrong and how to
+            // fix it, in the same space the link occupied.
+            ? h("span", { className: "dsw-diffs-link dsw-diffs-link--off", title: "本地视图没有运行" }, "本地视图未运行 · 需先启动")
+            : h("a", { className: "dsw-diffs-link", href: link, target: "_blank", rel: "noreferrer" }, "在本地视图中打开 ↗"),
         ),
       );
     }
