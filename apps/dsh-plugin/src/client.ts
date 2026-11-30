@@ -411,11 +411,18 @@ declare const __DIFFS_SITE_CSS__: string;
     // branches but not all, and a `diff_compare` result reaches here without `meta` because that tool
     // is the plugin's own and never goes through `shadow`. Reading both is what keeps this card from
     // being titled "diff" while its rows are perfectly fine.
-    var payloadPath = data && typeof (data as any).name === "string" && (data as any).name !== ""
-      ? String((data as any).name)
-      : data && typeof (data as any).path === "string"
-        ? String((data as any).path)
-        : "";
+    // `diff_compare` names its two sides `oldLabel` / `newLabel` and carries NO `path` — read from
+    // the live page: `{"schema":…,"oldLabel":"/…/word.before.docx","newLabel":"/…/合同.docx"}` with
+    // no `path` or `name` key at all. Every attempt to find a path there was looking for a field the
+    // payload has never had, which is why the card kept saying "diff" with perfect rows.
+    var payloadPath = "";
+    if (data) {
+      var dd = data as Record<string, any>;
+      if (typeof dd.name === "string" && dd.name !== "") payloadPath = String(dd.name);
+      else if (typeof dd.path === "string") payloadPath = String(dd.path);
+      else if (typeof dd.newLabel === "string" && dd.newLabel !== "") payloadPath = String(dd.newLabel);
+      else if (typeof dd.oldLabel === "string") payloadPath = String(dd.oldLabel);
+    }
     var name = baseName(newPath || oldPath || payloadPath) || "diff";
     if (!data) {
       return {
