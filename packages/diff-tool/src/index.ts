@@ -55,7 +55,26 @@ export interface CompareResult {
   family: FileFamily;
   added: number;
   removed: number;
-  hunks: Array<{ header: string; lines: Array<{ kind: string; oldLine: number | null; newLine: number | null; text: string }> }>;
+  hunks: Array<{
+    header: string;
+    lines: Array<{
+      kind: string;
+      oldLine: number | null;
+      newLine: number | null;
+      text: string;
+      /**
+       * Word and PowerPoint only: the revision behind this row.
+       *
+       * `paired` is true when the kernel matched the two sides as one edit rather than an insert
+       * plus a delete, and `segments` carries the word-level diff inside the paragraph. The card
+       * used to receive neither — every revision arrived as `${old} → ${new}` and the two sides
+       * were indistinguishable from an unrelated delete followed by an insert, which is exactly
+       * the structure the site's paragraph view draws from.
+       */
+      paired?: boolean;
+      segments?: Array<{ op: "same" | "ins" | "del"; text: string }> | null;
+    }>;
+  }>;
   truncated: boolean;
   symbols?: { added: string[]; removed: string[] };
   unified?: string;
@@ -304,10 +323,15 @@ export async function compareFiles(input: CompareInput = {}): Promise<CompareRes
                   .filter((r) => r.part === part)
                   .slice(0, 200)
                   .map((r) => ({
-                    kind: "update",
+                    // A pure insert has no old side and a pure delete no new side; saying "update"
+                    // for both made a deleted paragraph look like an edit. The card can now tell
+                    // them apart, and `paired` says whether the two sides were matched as one edit.
+                    kind: r.old === undefined ? "insert" : r.new === undefined ? "delete" : "update",
                     oldLine: null,
                     newLine: null,
-                    text: `${r.old} → ${r.new}`,
+                    text: r.old !== undefined && r.new !== undefined ? `${r.old} → ${r.new}` : (r.new ?? r.old ?? ""),
+                    paired: r.paired === true,
+                    segments: r.segments ?? null,
                   })),
               })),
               truncated: false,
@@ -602,7 +626,18 @@ function tsOoxml(
   oldBytes: Uint8Array,
   newBytes: Uint8Array,
   family: string,
-): { summary: string; added: number; removed: number; revisions: Array<{ part: string; old?: string; new?: string }> } | null {
+): {
+  summary: string;
+  added: number;
+  removed: number;
+  revisions: Array<{
+    part: string;
+    old?: string;
+    new?: string;
+    paired?: boolean;
+    segments?: Array<{ op: "same" | "ins" | "del"; text: string }> | null;
+  }>;
+} | null {
   if (family !== "docx" && family !== "pptx") return null;
   try {
     const r = family === "docx" ? diffDocx(oldBytes, newBytes) : diffPptx(oldBytes, newBytes);
@@ -611,7 +646,15 @@ function tsOoxml(
       summary: r.summary,
       added: r.added,
       removed: r.removed,
-      revisions: r.revisions.map((v) => ({ part: v.part, old: v.old, new: v.new })),
+      // `paired` and `segments` used to be dropped here, so the card could never tell a matched
+      // edit from an unrelated delete-plus-insert even though the kernel had said which it was.
+      revisions: r.revisions.map((v) => ({
+        part: v.part,
+        old: v.old,
+        new: v.new,
+        paired: v.paired,
+        segments: v.segments,
+      })),
     };
   } catch (e) {
     if (process.env.DIFFS_DEBUG_OOXML) console.error("[tsOoxml] failed:", e);
