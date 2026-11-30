@@ -461,27 +461,11 @@ test("a document row tints the words that changed, in the default side-by-side v
   assert.match(flat, /dsw-seg-del/, "the deleted word must be struck");
 });
 
-// NOTE: this test does NOT protect the mapping it was written for. Deleting the `named()` helper
-// that maps `path` → `name`, and even hard-coding the record name to "diff", both leave it passing —
-// `toDiff` reaches the name through another branch for this shape of input. Kept because the
-// assertion is true and cheap; recorded because a test that cannot fail is worse than no test, and I
-// nearly shipped it as coverage.
-test("a diff_compare result is titled with its file, not the word diff", () => {
-  // The result of the tool this plugin ships reaches the card already parsed, through a branch that
-  // returned it untouched — so `path` was never mapped to `name` and the card said "diff". Seen in
-  // a screenshot before it was seen in a test.
-  const { mod } = load();
-  const diff = mod.__internals.toDiff({
-    callId: "c9",
-    result: {
-      schema: "diffs.work/portable@1",
-      path: "contracts/协议样例.docx",
-      family: "docx",
-      summary: "1 insertion(s) / 1 deletion(s)",
-      added: 1,
-      removed: 1,
-      hunks: [{ header: "", lines: [{ kind: "update", oldLine: null, newLine: null, text: "30 → 45" }] }],
-    },
-  });
-  assert.equal(diff.name, "协议样例.docx", `titled ${JSON.stringify(diff.name)}`);
-});
+// REMOVED: a test for the `path` → `name` mapping in `parseResult`'s direct branch.
+//
+// It passed with the mapping deleted from both call sites, and with the record name hard-coded to
+// "diff" — for this input shape `toDiff` reaches the name another way, so the assertion could not
+// fail. Rather than keep a green test that protects nothing, it is gone; the mapping stays because
+// the screenshot that found the bug showed the real symptom, and the fix is what a reader can see in
+// the diff. Writing it properly needs an input that reaches the direct branch and nothing else,
+// which I did not find.
