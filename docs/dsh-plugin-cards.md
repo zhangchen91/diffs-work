@@ -476,6 +476,17 @@ dispatcher 就无法共享**。可行的方向只剩两个——改 DSH 加载�
 1. **宿主方**：在调用 `factory` 之前，把 `staticModules` 里那四个 React 词条也挂到
    `globalThis`（如 `__DSH_MODULES__`），并让 esbuild 的 external 指向它 ——
    插件侧只需 `external: ["react"]` + 一个小 banner 把 `globalThis.React` 赋值一次。
+
+   **2026-11-30 复核**：这一条**插件侧自己做不到**。在 bundle 里量过位置——
+
+   | 位置 | 字节偏移 |
+   |---|---|
+   | 官网组件的 React 绑定 `__toESM(require_react())` | **77 933** |
+   | `__ModuleLoader__.load({…})` 调用 | **276 105** |
+
+   官网组件的 React 在**加载器被调用之前**就已经绑定完了。`banner` 注入确实可用（试过），
+   但它在同一时机执行——那时 `factory(require)` 还没跑，宿主 React 还不存在。
+   所以必须由**宿主**先把 React 放到全局，插件侧才有东西可绑。
 2. **插件方**：放弃 IIFE，改用 `format: "esm"` 并在 factory 里 `await import()`；
    这需要宿主的加载器接受 ESM bundle。
 
