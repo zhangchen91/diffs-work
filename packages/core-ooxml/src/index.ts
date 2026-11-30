@@ -21,6 +21,15 @@ export interface Revision {
   /** true when the two sides were paired as one edit rather than an insert plus a delete */
   paired?: boolean;
   segments?: Array<{ op: "same" | "ins" | "del"; text: string }> | null;
+  /**
+   * Where this revision sits in each side's paragraph list.
+   *
+   * The site's paragraph view builds its page from the NEW side's paragraphs and marks each one a
+   * revision points at; without indices it had to reconstruct order from the revisions alone, which
+   * duplicated and misplaced paragraphs. Carrying them here is what lets any renderer do the same.
+   */
+  oldIndex?: number;
+  newIndex?: number;
 }
 
 export interface OoxmlDiff {
@@ -147,13 +156,21 @@ export function diffParagraphs(
       const cand = ins.findIndex((x, k) => !used.has(k) && similarity(d, x) >= 0.5);
       if (cand >= 0) {
         used.add(cand);
-        out.push({ part, old: d, new: ins[cand], paired: true, segments: segmentsOf(d, ins[cand]) });
+        out.push({
+          part,
+          old: d,
+          new: ins[cand],
+          paired: true,
+          segments: segmentsOf(d, ins[cand]),
+          oldIndex: oi + dels.indexOf(d),
+          newIndex: ni + cand,
+        });
       } else {
-        out.push({ part, old: d });
+        out.push({ part, old: d, oldIndex: oi + dels.indexOf(d) });
       }
     }
     ins.forEach((x, k) => {
-      if (!used.has(k)) out.push({ part, new: x });
+      if (!used.has(k)) out.push({ part, new: x, newIndex: ni + k });
     });
     oi = pi + 1;
     ni = pj + 1;
