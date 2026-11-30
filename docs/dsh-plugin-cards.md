@@ -787,6 +787,24 @@ const decision = await this.dispatch.waterfall("agent/pre-step", { … })
 
 第一条是真的发现过问题：`apply(undefined)` 抛了 `TypeError`，因为可选链只守住了 `ctx.logger`、没守住 `ctx`。
 
+## Word 卡片和官网的真实差距：段落级 vs 行级
+
+官网的 `docx-flow.tsx` 按**内核的修订列表**（`opc_diff` 的 `revisions`）逐段渲染，能区分
+insert / delete / modify / move。插件拿到的是**行**，不是段落。
+
+链路是这样的：内核确实返回 `revisions`，但 `packages/diff-tool/src/index.ts` 在构造 `hunks` 时把它压平了 ——
+
+```ts
+lines: opc.revisions.map((r) => ({ kind: "update", text: `${r.old} → ${r.new}` }))
+```
+
+**修订语义保住了**（每行是「旧 → 新」），但段落结构、move 的方向、同段内的分段都丢了。
+
+实测一张改了一句话的 Word 卡片：`isDocStyle: true`、6 行对照、内容正确（`30 日 → 45 日`）。
+**它读得懂，但它不是官网那种修订视图。**
+
+要真的对齐，得让载荷携带 `revisions` 并在卡片里渲染，而不是把它压成 `lines` —— 那是协议和渲染两处都要动的工作。
+
 ## 已知边界（不打算含糊）
 
 - **PDF 只比文本层**：扫描件（没有文字层）报「某页没有文本层」，不会假装比过。
