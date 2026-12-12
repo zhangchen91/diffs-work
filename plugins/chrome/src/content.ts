@@ -13,7 +13,7 @@
  *    postMessage and this script answers with the pair it stored.
  */
 import { showPanel } from "./inline-panel";
-import { GITHUB_STYLES, annotateGithubDiff, isGithubDiffPage } from "./github-diff";
+import { GITHUB_STYLES, isGithubDiffPage } from "./github-diff";
 import { renderHubPanel } from "./github-data";
 
 
@@ -60,14 +60,9 @@ import { renderHubPanel } from "./github-data";
     (document.head ?? document.documentElement)?.appendChild(style);
 
     const run = (): void => {
-      try {
-        annotateGithubDiff(document);
-      } catch (e) {
-        // One unrecognised row must not stop the other rows from being marked.
-        console.warn("diffs.work: annotation pass skipped", e);
-      }
-      // Independent: a page whose markup the inline annotator does not recognise must still get
-      // the single-column panel built from GitHub's upstream data.
+      // GitHub virtualises diff rows. Removing or hiding them leaves large blank regions, so we
+      // leave its DOM untouched: the single-column panel is the replacement view, and its button
+      // restores the original page exactly.
       try { void renderHubPanel(document).catch((e) => console.warn("diffs.work: hub panel failed", e)); } catch (e) {
         console.warn("diffs.work: hub panel skipped", e);
       }
