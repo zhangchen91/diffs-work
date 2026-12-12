@@ -1,0 +1,1 @@
+{"name": "loop-boilerplate", "kind": "code", "before": "loop-boilerplate.before.ts", "after": "loop-boilerplate.after.ts", "expect": {"ops": ["extractedFunction"], "notOps": []}}

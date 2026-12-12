@@ -1,0 +1,1 @@
+{"name": "sym-swift-extension", "kind": "code", "before": "sym-swift-extension.before.swift", "after": "sym-swift-extension.after.swift", "expect": {"ops": ["moved"], "notOps": []}}

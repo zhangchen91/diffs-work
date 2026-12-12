@@ -1,0 +1,1 @@
+{"name": "sym-php-construct", "kind": "code", "before": "sym-php-construct.before.php", "after": "sym-php-construct.after.php", "expect": {"ops": ["edited"], "notOps": []}}

@@ -1,0 +1,1 @@
+{"name": "cs-brace-filescoped", "kind": "code", "before": "cs-brace-filescoped.before.cs", "after": "cs-brace-filescoped.after.cs", "expect": {"ops": ["moved"], "notOps": []}}

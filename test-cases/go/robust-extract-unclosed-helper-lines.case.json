@@ -1,0 +1,1 @@
+{"name": "robust-extract-unclosed-helper-lines", "kind": "code", "before": "robust-extract-unclosed-helper-lines.before.go", "after": "robust-extract-unclosed-helper-lines.after.go", "expect": {"ops": ["extractedFunction"], "notOps": []}}

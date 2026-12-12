@@ -1,0 +1,1 @@
+{"name": "cs-brace-to-top", "kind": "code", "before": "cs-brace-to-top.before.cs", "after": "cs-brace-to-top.after.cs", "expect": {"ops": ["moved"], "notOps": []}}

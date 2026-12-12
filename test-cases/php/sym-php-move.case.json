@@ -1,0 +1,1 @@
+{"name": "sym-php-move", "kind": "code", "before": "sym-php-move.before.php", "after": "sym-php-move.after.php", "expect": {"ops": ["moved"], "notOps": []}}

@@ -1,0 +1,21 @@
+{
+  "name": "@diffswork/chrome-extension",
+  "version": "0.1.0",
+  "private": false,
+  "description": "diffs.work browser extension (MV3): right-click two links or two text selections to compare them locally.",
+  "type": "module",
+  "scripts": {
+    "build": "node ./build.mjs",
+    "pack": "node ./build.mjs --zip",
+    "prepack": "node ./build.mjs"
+  },
+  "license": "MIT",
+  "main": "./dist/content.js",
+  "files": [
+    "dist",
+    "manifest.json",
+    "popup",
+    "icons",
+    "README.md"
+  ]
+}

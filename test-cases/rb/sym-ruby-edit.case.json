@@ -1,0 +1,1 @@
+{"name": "sym-ruby-edit", "kind": "code", "before": "sym-ruby-edit.before.rb", "after": "sym-ruby-edit.after.rb", "expect": {"ops": ["edited"], "notOps": []}}

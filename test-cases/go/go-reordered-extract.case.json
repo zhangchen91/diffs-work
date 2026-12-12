@@ -1,0 +1,1 @@
+{"name": "go-reordered-extract", "kind": "code", "before": "go-reordered-extract.before.go", "after": "go-reordered-extract.after.go", "expect": {"ops": ["extractedFunction"], "notOps": []}}

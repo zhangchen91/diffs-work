@@ -1,0 +1,15 @@
+{
+  "name": "extract and inline fixture (kernel ops)",
+  "kind": "ts",
+  "before": "03-extract-inline.before.ts",
+  "after": "03-extract-inline.after.ts",
+  "expect": {
+    "ops": [
+      "add",
+      "del",
+      "mod",
+      "move"
+    ],
+    "notOps": []
+  }
+}

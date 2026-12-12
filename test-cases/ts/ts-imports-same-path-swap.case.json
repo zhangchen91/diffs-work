@@ -1,0 +1,1 @@
+{"name": "ts-imports-same-path-swap", "kind": "code", "before": "ts-imports-same-path-swap.before.ts", "after": "ts-imports-same-path-swap.after.ts", "expect": {"ops": ["moved", "moved"], "notOps": []}}

@@ -1,0 +1,1 @@
+{"name": "rb-const-rename-hides-edit", "kind": "code", "before": "rb-const-rename-hides-edit.before.rb", "after": "rb-const-rename-hides-edit.after.rb", "expect": {"ops": ["renamed"], "notOps": []}}

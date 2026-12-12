@@ -1,0 +1,1 @@
+{"name": "js-jsx-rename", "kind": "code", "before": "js-jsx-rename.before.tsx", "after": "js-jsx-rename.after.tsx", "expect": {"ops": ["renamed"], "notOps": []}}

@@ -1,0 +1,1 @@
+{"name": "ts-reordered-inline", "kind": "code", "before": "ts-reordered-inline.before.ts", "after": "ts-reordered-inline.after.ts", "expect": {"ops": ["inlinedFunction"], "notOps": []}}

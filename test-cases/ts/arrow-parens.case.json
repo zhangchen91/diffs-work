@@ -1,0 +1,1 @@
+{"name": "arrow-parens", "kind": "code", "before": "arrow-parens.before.ts", "after": "arrow-parens.after.ts", "expect": {"ops": ["reformatted"], "notOps": []}}

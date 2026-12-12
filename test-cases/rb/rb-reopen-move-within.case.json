@@ -1,0 +1,1 @@
+{"name": "rb-reopen-move-within", "kind": "code", "before": "rb-reopen-move-within.before.rb", "after": "rb-reopen-move-within.after.rb", "expect": {"ops": ["moved"], "notOps": []}}

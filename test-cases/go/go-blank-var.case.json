@@ -1,0 +1,1 @@
+{"name": "go-blank-var", "kind": "code", "before": "go-blank-var.before.go", "after": "go-blank-var.after.go", "expect": {"ops": ["moved"], "notOps": []}}

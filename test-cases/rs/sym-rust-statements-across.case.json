@@ -1,0 +1,1 @@
+{"name": "sym-rust-statements-across", "kind": "code", "before": "sym-rust-statements-across.before.rs", "after": "sym-rust-statements-across.after.rs", "expect": {"ops": ["moved", "movedWithEdit"], "notOps": []}}

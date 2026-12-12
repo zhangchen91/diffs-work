@@ -1,0 +1,1 @@
+{"name": "java-helper-to-end-two-blanks", "kind": "code", "before": "java-helper-to-end-two-blanks.before.java", "after": "java-helper-to-end-two-blanks.after.java", "expect": {"ops": ["moved"], "notOps": []}}

@@ -1,0 +1,1 @@
+{"name": "rb-extract-bare-call", "kind": "code", "before": "rb-extract-bare-call.before.rb", "after": "rb-extract-bare-call.after.rb", "expect": {"ops": ["extractedFunction"], "notOps": []}}

@@ -1,0 +1,1 @@
+{"name": "sym-go-statements-across", "kind": "code", "before": "sym-go-statements-across.before.go", "after": "sym-go-statements-across.after.go", "expect": {"ops": ["moved", "movedWithEdit"], "notOps": []}}

@@ -1,0 +1,1 @@
+{"name": "sym-kotlin-edit", "kind": "code", "before": "sym-kotlin-edit.before.kt", "after": "sym-kotlin-edit.after.kt", "expect": {"ops": ["edited"], "notOps": []}}

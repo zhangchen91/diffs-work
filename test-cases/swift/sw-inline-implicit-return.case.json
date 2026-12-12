@@ -1,0 +1,1 @@
+{"name": "sw-inline-implicit-return", "kind": "code", "before": "sw-inline-implicit-return.before.swift", "after": "sw-inline-implicit-return.after.swift", "expect": {"ops": ["inlinedFunction"], "notOps": []}}

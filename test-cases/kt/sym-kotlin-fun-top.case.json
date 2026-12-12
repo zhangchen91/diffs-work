@@ -1,0 +1,1 @@
+{"name": "sym-kotlin-fun-top", "kind": "code", "before": "sym-kotlin-fun-top.before.kt", "after": "sym-kotlin-fun-top.after.kt", "expect": {"ops": ["moved"], "notOps": []}}

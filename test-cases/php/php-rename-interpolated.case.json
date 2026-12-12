@@ -1,0 +1,1 @@
+{"name": "php-rename-interpolated", "kind": "code", "before": "php-rename-interpolated.before.php", "after": "php-rename-interpolated.after.php", "expect": {"ops": ["renamed"], "notOps": []}}

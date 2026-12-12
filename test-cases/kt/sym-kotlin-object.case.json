@@ -1,0 +1,1 @@
+{"name": "sym-kotlin-object", "kind": "code", "before": "sym-kotlin-object.before.kt", "after": "sym-kotlin-object.after.kt", "expect": {"ops": ["reformatted"], "notOps": []}}

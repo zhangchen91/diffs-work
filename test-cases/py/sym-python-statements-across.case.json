@@ -1,0 +1,1 @@
+{"name": "sym-python-statements-across", "kind": "code", "before": "sym-python-statements-across.before.py", "after": "sym-python-statements-across.after.py", "expect": {"ops": ["moved", "movedWithEdit"], "notOps": []}}

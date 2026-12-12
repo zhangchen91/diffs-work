@@ -1,0 +1,1 @@
+{"name": "kt-overload-pairing", "kind": "code", "before": "kt-overload-pairing.before.kt", "after": "kt-overload-pairing.after.kt", "expect": {"ops": ["moved"], "notOps": []}}

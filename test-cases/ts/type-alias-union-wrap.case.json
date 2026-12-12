@@ -1,0 +1,1 @@
+{"name": "type-alias-union-wrap", "kind": "code", "before": "type-alias-union-wrap.before.ts", "after": "type-alias-union-wrap.after.ts", "expect": {"ops": ["reformatted"], "notOps": []}}

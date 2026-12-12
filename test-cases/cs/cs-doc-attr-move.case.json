@@ -1,0 +1,1 @@
+{"name": "cs-doc-attr-move", "kind": "code", "before": "cs-doc-attr-move.before.cs", "after": "cs-doc-attr-move.after.cs", "expect": {"ops": ["moved"], "notOps": []}}

@@ -1,0 +1,1 @@
+{"name": "trycatch-inline-fp", "kind": "code", "before": "trycatch-inline-fp.before.ts", "after": "trycatch-inline-fp.after.ts", "expect": {"ops": ["inlinedFunction"], "notOps": []}}

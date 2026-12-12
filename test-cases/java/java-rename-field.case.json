@@ -1,0 +1,1 @@
+{"name": "java-rename-field", "kind": "code", "before": "java-rename-field.before.java", "after": "java-rename-field.after.java", "expect": {"ops": ["renamed"], "notOps": []}}

@@ -1,0 +1,1 @@
+{"name": "cs-name-rename-member-access", "kind": "code", "before": "cs-name-rename-member-access.before.cs", "after": "cs-name-rename-member-access.after.cs", "expect": {"ops": ["renamed"], "notOps": []}}

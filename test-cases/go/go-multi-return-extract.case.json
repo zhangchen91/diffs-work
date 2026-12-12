@@ -1,0 +1,1 @@
+{"name": "go-multi-return-extract", "kind": "code", "before": "go-multi-return-extract.before.go", "after": "go-multi-return-extract.after.go", "expect": {"ops": ["extractedFunction"], "notOps": []}}

@@ -1,0 +1,1 @@
+{"name": "sym-csharp-edit", "kind": "code", "before": "sym-csharp-edit.before.cs", "after": "sym-csharp-edit.after.cs", "expect": {"ops": ["edited"], "notOps": []}}

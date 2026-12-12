@@ -1,0 +1,1 @@
+{"name": "ts-move-total-rewrite", "kind": "code", "before": "ts-move-total-rewrite.before.ts", "after": "ts-move-total-rewrite.after.ts", "expect": {"ops": ["movedWithEdit"], "notOps": []}}

@@ -1,0 +1,1 @@
+{"name": "go-single-to-group", "kind": "code", "before": "go-single-to-group.before.go", "after": "go-single-to-group.after.go", "expect": {"ops": ["moved"], "notOps": []}}

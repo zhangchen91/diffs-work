@@ -1,0 +1,1 @@
+{"name": "php-use-lines-reorder", "kind": "code", "before": "php-use-lines-reorder.before.php", "after": "php-use-lines-reorder.after.php", "expect": {"ops": ["moved"], "notOps": []}}

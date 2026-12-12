@@ -1,0 +1,1 @@
+{"name": "sym-kotlin-added-two", "kind": "code", "before": "sym-kotlin-added-two.before.kt", "after": "sym-kotlin-added-two.after.kt", "expect": {"ops": ["added"], "notOps": []}}

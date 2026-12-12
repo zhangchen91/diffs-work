@@ -1,0 +1,1 @@
+{"name": "java-move-to-end-no-brace", "kind": "code", "before": "java-move-to-end-no-brace.before.java", "after": "java-move-to-end-no-brace.after.java", "expect": {"ops": ["moved"], "notOps": []}}

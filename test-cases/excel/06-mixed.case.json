@@ -1,0 +1,1 @@
+{"name": "06-mixed", "kind": "excel", "before": "06-mixed.before.xlsx", "after": "06-mixed.after.xlsx", "expect": {"ops": ["add", "mod"], "notOps": []}, "note": "\u5f15\u64ce\u628a\u79fb\u52a8\u90e8\u5206\u8bb0\u4e3a\u589e\u6539\uff0c\u4e0d\u5355\u72ec\u62a5\u5220\u9664"}

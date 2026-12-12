@@ -1,0 +1,1 @@
+{"name": "cs-partial-move", "kind": "code", "before": "cs-partial-move.before.cs", "after": "cs-partial-move.after.cs", "expect": {"ops": ["moved"], "notOps": []}}

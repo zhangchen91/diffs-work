@@ -1,0 +1,1 @@
+{"name": "sym-kotlin-statements-across", "kind": "code", "before": "sym-kotlin-statements-across.before.kt", "after": "sym-kotlin-statements-across.after.kt", "expect": {"ops": ["moved", "movedWithEdit"], "notOps": []}}

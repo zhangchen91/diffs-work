@@ -1,0 +1,1 @@
+{"name": "sym-ruby-top-def", "kind": "code", "before": "sym-ruby-top-def.before.rb", "after": "sym-ruby-top-def.after.rb", "expect": {"ops": ["added"], "notOps": []}}

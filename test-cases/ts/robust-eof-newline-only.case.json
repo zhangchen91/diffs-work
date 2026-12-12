@@ -1,0 +1,1 @@
+{"name": "robust-eof-newline-only", "kind": "code", "before": "robust-eof-newline-only.before.ts", "after": "robust-eof-newline-only.after.ts", "expect": {"ops": ["reformatted"], "notOps": []}}

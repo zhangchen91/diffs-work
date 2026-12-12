@@ -1,0 +1,1 @@
+{"name": "private-field-rename", "kind": "code", "before": "private-field-rename.before.ts", "after": "private-field-rename.after.ts", "expect": {"ops": ["renamed"], "notOps": []}}

@@ -1,0 +1,1 @@
+{"name": "local-and-property-renamed-together", "kind": "code", "before": "local-and-property-renamed-together.before.ts", "after": "local-and-property-renamed-together.after.ts", "expect": {"ops": ["renamed"], "notOps": []}}

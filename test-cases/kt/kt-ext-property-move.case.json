@@ -1,0 +1,1 @@
+{"name": "kt-ext-property-move", "kind": "code", "before": "kt-ext-property-move.before.kt", "after": "kt-ext-property-move.after.kt", "expect": {"ops": ["moved"], "notOps": []}}

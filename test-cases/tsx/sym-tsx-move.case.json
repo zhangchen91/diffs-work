@@ -1,0 +1,1 @@
+{"name": "sym-tsx-move", "kind": "code", "before": "sym-tsx-move.before.tsx", "after": "sym-tsx-move.after.tsx", "expect": {"ops": ["moved"], "notOps": []}}

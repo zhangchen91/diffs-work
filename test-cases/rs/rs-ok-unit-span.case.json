@@ -1,0 +1,1 @@
+{"name": "rs-ok-unit-span", "kind": "code", "before": "rs-ok-unit-span.before.rs", "after": "rs-ok-unit-span.after.rs", "expect": {"ops": ["extractedFunction"], "notOps": []}}

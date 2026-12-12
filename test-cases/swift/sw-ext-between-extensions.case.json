@@ -1,0 +1,1 @@
+{"name": "sw-ext-between-extensions", "kind": "code", "before": "sw-ext-between-extensions.before.swift", "after": "sw-ext-between-extensions.after.swift", "expect": {"ops": ["moved"], "notOps": []}}

@@ -1,0 +1,1 @@
+{"name": "useeffect-boilerplate", "kind": "code", "before": "useeffect-boilerplate.before.tsx", "after": "useeffect-boilerplate.after.tsx", "expect": {"ops": ["extractedFunction"], "notOps": []}}

@@ -1,0 +1,1 @@
+{"name": "php-template-code-reindent", "kind": "code", "before": "php-template-code-reindent.before.php", "after": "php-template-code-reindent.after.php", "expect": {"ops": ["reformatted"], "notOps": []}}

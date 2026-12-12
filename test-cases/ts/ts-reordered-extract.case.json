@@ -1,0 +1,1 @@
+{"name": "ts-reordered-extract", "kind": "code", "before": "ts-reordered-extract.before.ts", "after": "ts-reordered-extract.after.ts", "expect": {"ops": ["extractedFunction"], "notOps": []}}

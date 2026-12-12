@@ -1,0 +1,1 @@
+{"name": "rs-same-use-two-cfg", "kind": "code", "before": "rs-same-use-two-cfg.before.rs", "after": "rs-same-use-two-cfg.after.rs", "expect": {"ops": ["moved", "moved"], "notOps": []}}

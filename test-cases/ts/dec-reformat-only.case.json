@@ -1,0 +1,1 @@
+{"name": "dec-reformat-only", "kind": "code", "before": "dec-reformat-only.before.ts", "after": "dec-reformat-only.after.ts", "expect": {"ops": ["reformatted"], "notOps": []}}

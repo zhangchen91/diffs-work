@@ -1,0 +1,1 @@
+{"name": "php-nowdoc-method-reindent", "kind": "code", "before": "php-nowdoc-method-reindent.before.php", "after": "php-nowdoc-method-reindent.after.php", "expect": {"ops": ["reformatted", "reformatted", "reformatted"], "notOps": []}}
