@@ -28,3 +28,5 @@ export { cn } from "./lib/cn";
 export { laneFor, kernelCalls, type CompareLane, type CompareTarget } from "./lib/lanes";
 export { runComparison, type ComparisonResult, type ComparisonSlots, type Kernel } from "./lib/run-comparison";
 export { rustSheetToWorkbook, type RustSheetDiff } from "./lib/rust-sheet";
+export { toUnifiedRows, type UnifiedRow } from "./views/unified-code";
+export { alignSplitRows, charMarks, wordDiffMarks, type SplitRow, type CharMark, type Connector } from "./lib/pierre-model";
