@@ -74,10 +74,9 @@ function addRow(body: HTMLElement, row: UnifiedRow): void {
 
 /** Replace GitHub's diff with our single-column view. Call again to revert. */
 export async function renderHubPanel(doc: Document): Promise<number> {
-  if (doc.getElementById(PANEL_ID)) {
-    doc.getElementById(PANEL_ID)?.remove();
-    return 0;
-  }
+  // Idempotent: GitHub re-renders rows as you scroll, which re-runs this pass. Removing the
+  // panel here would toggle it out and back in forever (and fight the revert button).
+  if (doc.getElementById(PANEL_ID)) return 0;
   const data = await embeddedJson(doc) as {
     payload?: { commitRoute?: { commit?: { oid: string; parents: string[] }; diffEntryData?: Array<{ path: string }> } };
   } | null;
@@ -105,6 +104,34 @@ export async function renderHubPanel(doc: Document): Promise<number> {
   const files = (reply?.files ?? []) as Array<{ path: string; rows: UnifiedRow[] }>;
   if (!files.length) return 0;
 
+  if (!doc.getElementById(STYLE_ID)) {
+    const style = doc.createElement("style");
+    style.id = STYLE_ID; style.textContent = STYLE;
+    doc.head.appendChild(style);
+  }
+  const panel = doc.createElement("div");
+  panel.id = PANEL_ID;
+  const header = doc.createElement("header");
+  const title = doc.createElement("b");
+  title.textContent = `diffs.work · ${owner}/${repo} ${kind} ${ref.slice(0, 10)}`;
+  const back = doc.createElement("button");
+  back.textContent = "Revert GitHub diff";
+  back.onclick = () => panel.remove();
+  header.append(title, back);
+  panel.appendChild(header);
+  let rendered = 0;
+  for (const { path: file, rows } of files) {
+    if (!rows.length) continue;
+    const section = doc.createElement("section");
+    const h2 = doc.createElement("h2");
+    h2.textContent = file;
+    section.appendChild(h2);
+    const body = doc.createElement("div");
+    for (const row of rows) addRow(body, row);
+    section.appendChild(body);
+    panel.appendChild(section);
+    rendered += rows.length;
+  }
   (doc.querySelector("react-app") ?? doc.body).insertBefore(panel, (doc.querySelector("react-app") ?? doc.body).firstChild);
   return rendered;
 }

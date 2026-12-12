@@ -62,10 +62,14 @@ import { renderHubPanel } from "./github-data";
     const run = (): void => {
       try {
         annotateGithubDiff(document);
-        void renderHubPanel(document);
       } catch (e) {
         // One unrecognised row must not stop the other rows from being marked.
         console.warn("diffs.work: annotation pass skipped", e);
+      }
+      // Independent: a page whose markup the inline annotator does not recognise must still get
+      // the single-column panel built from GitHub's upstream data.
+      try { void renderHubPanel(document).catch((e) => console.warn("diffs.work: hub panel failed", e)); } catch (e) {
+        console.warn("diffs.work: hub panel skipped", e);
       }
     };
     run();
