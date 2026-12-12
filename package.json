@@ -2,7 +2,7 @@
   "name": "diffs.work",
   "private": true,
   "version": "0.1.0",
-  "description": "diffs.work — diff everything in your browser. Local-first, WASM-first, zero upload.",
+  "description": "diffs.work \u2014 diff everything in your browser. Local-first, WASM-first, zero upload.",
   "packageManager": "pnpm@10.15.1",
   "engines": {
     "node": ">=22"
@@ -59,7 +59,8 @@
     "test:doccmds": "node scripts/check-docs-commands.mjs",
     "check:clone": "node scripts/check-clean-clone.mjs",
     "check:release": "pnpm test && pnpm check:clone",
-    "test:docstruth": "node scripts/check-docs-truth.mjs"
+    "test:docstruth": "node scripts/check-docs-truth.mjs",
+    "build:verify-fixture": "node scripts/build-verify-fixture.mjs"
   },
   "devDependencies": {
     "esbuild": "^0.28.2",

@@ -26,7 +26,7 @@ await page.cdp("Network.setBlockedURLs", { urls: ["*github.com/*"] });
 await page.cdp("Page.addScriptToEvaluateOnNewDocument", {
   source: 'window.__dwsRun=function(){' + 'window.chrome={runtime:{id:"debug",onMessage:{addListener(){}},sendMessage(){}},storage:{local:{get:(_k,cb)=>cb({}),set(){}}}};' + source + '};if(document.readyState!=="loading")window.__dwsRun();else window.addEventListener("DOMContentLoaded",window.__dwsRun);',
 });
-await page.goto("http://127.0.0.1:8799/github-commit.html", { timeout: 30000 });
+await page.goto("http://127.0.0.1:8800/github-commit.html", { timeout: 30000 });
 const before = await page.evaluate(() => ({
   url: location.href,
   rows: document.querySelectorAll("tr.diff-line-row").length,
