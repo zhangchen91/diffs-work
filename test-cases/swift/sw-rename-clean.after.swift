@@ -1,11 +1,11 @@
 struct Limits {
     let limit = 10
 
-    func isWithin(_ n: Int) -> Bool {
+    func fits(_ n: Int) -> Bool {
         n < limit
     }
 
     func check(_ values: [Int]) -> Bool {
-        values.allSatisfy { isWithin($0) }
+        values.allSatisfy { fits($0) }
     }
 }

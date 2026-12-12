@@ -1,7 +1,7 @@
 export class Counter {
-  #value = 0;
+  #count = 0;
   inc() {
-    this.#value++;
-    return this.#value;
+    this.#count++;
+    return this.#count;
   }
 }

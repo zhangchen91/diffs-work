@@ -10,7 +10,7 @@ class Calc
     int two(int a)
     {
         var b2 = a * 2;
-        var c2 = b2 + 20;
+        var c2 = b2 + 2;
         return c2 - 1;
     }
 

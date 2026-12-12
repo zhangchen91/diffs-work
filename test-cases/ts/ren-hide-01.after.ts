@@ -1,4 +1,4 @@
-const LIMIT = 10;
+const MAX = 10;
 export function ok(n: number) {
-  return n < LIMIT;
+  return n <= MAX;
 }

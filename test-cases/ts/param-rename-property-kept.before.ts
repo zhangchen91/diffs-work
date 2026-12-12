@@ -1,4 +1,4 @@
-export function setTitle(el: HTMLElement, text: string) {
-  el.title = text;
-  return text.length;
+export function setTitle(el: HTMLElement, title: string) {
+  el.title = title;
+  return title.length;
 }

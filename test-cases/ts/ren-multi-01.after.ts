@@ -1,5 +1,5 @@
-function process(a: number, b: number, c: number) {
-  const d = a + b;
-  const e = d * c;
-  return e - a;
+function process(x: number, y: number, z: number) {
+  const s = x + y;
+  const t = s * z;
+  return t - x;
 }

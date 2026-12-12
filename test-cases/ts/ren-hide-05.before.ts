@@ -1,10 +1,10 @@
 class A {
-  run(task: Job) {
-    return task.id;
+  run(job: Job) {
+    return job.id;
   }
 }
 class B {
-  run(task: Job) {
-    return task.title;
+  run(job: Job) {
+    return job.name;
   }
 }
