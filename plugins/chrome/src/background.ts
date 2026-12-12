@@ -1,3 +1,5 @@
+import { engineFromWasm } from "@diffs/engine-bundle";
+import { hubRows } from "@diffs/diff-ui";
 /**
  * diffs.work — MV3 service worker.
  *
@@ -247,6 +249,40 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
         } catch {
           sendResponse({ ok: false, items: [] });
         }
+        break;
+      }
+      case "hub:rows": {
+        try {
+          const { owner, repo, parent, head, paths } = message as {
+            owner: string; repo: string; parent: string; head: string; paths: string[];
+          };
+          const bytes = new Uint8Array(await fetch(chrome.runtime.getURL("engine.wasm")).then((r) => r.arrayBuffer()));
+          const engine = await engineFromWasm(bytes.buffer);
+          if (!engine) { sendResponse({ ok: false, files: [], error: "engine-null:" + bytes.length }); break; }
+          const raw = async (sha: string, file: string) => {
+            const r = await fetch(`https://raw.githubusercontent.com/${owner}/${repo}/${sha}/${file}`);
+            return r.ok ? r.text() : null;
+          };
+          const files: Array<{ path: string; rows: unknown }> = [];
+          for (const file of paths.slice(0, 60)) {
+            const [beforeText, afterText] = await Promise.all([raw(parent, file), raw(head, file)]);
+            if (beforeText == null || afterText == null) continue;
+            const rows = hubRows(engine, beforeText, afterText, file);
+            if (rows.length) files.push({ path: file, rows });
+          }
+          sendResponse({ ok: true, files });
+        } catch (e) { sendResponse({ ok: false, files: [], error: String(e) }); }
+        break;
+      }
+      case "engine:wasm": {
+        try {
+          const res = await fetch(chrome.runtime.getURL("engine.wasm"));
+          if (!res.ok) { sendResponse({ ok: false, base64: null }); break; }
+          const bytes = new Uint8Array(await res.arrayBuffer());
+          let binary = "";
+          for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+          sendResponse({ ok: true, base64: btoa(binary) });
+        } catch { sendResponse({ ok: false, bytes: null }); }
         break;
       }
       default:

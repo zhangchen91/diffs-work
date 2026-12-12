@@ -14,7 +14,7 @@
  */
 import { showPanel } from "./inline-panel";
 import { GITHUB_STYLES, annotateGithubDiff, isGithubDiffPage } from "./github-diff";
-import { renderDataPanel } from "./github-data";
+import { renderHubPanel } from "./github-data";
 
 
 (() => {
@@ -62,7 +62,7 @@ import { renderDataPanel } from "./github-data";
     const run = (): void => {
       try {
         annotateGithubDiff(document);
-        void renderDataPanel(document);
+        void renderHubPanel(document);
       } catch (e) {
         // One unrecognised row must not stop the other rows from being marked.
         console.warn("diffs.work: annotation pass skipped", e);

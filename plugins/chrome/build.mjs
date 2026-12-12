@@ -26,6 +26,8 @@ const { build } = await import("esbuild");
 const ALIAS = {
   "@diffs/core-code": path.join(ROOT, "../../packages/core-code/src/index.ts"),
   "@diffs/diff-core": path.join(ROOT, "../../packages/diff-core/src/index.ts"),
+  "@diffs/engine-bundle": path.join(ROOT, "../../packages/engine-bundle/src/index.ts"),
+  "@diffs/diff-ui": path.join(ROOT, "../../packages/diff-ui/src/index.ts"),
 };
 await build({
   entryPoints: [path.join(ROOT, "src/background.ts")],
@@ -69,6 +71,7 @@ await mkdir(path.join(DIST, "icons"), { recursive: true });
 for (const s of [16, 32, 48, 128]) {
   await cp(path.join(ROOT, `icons/icon${s}.png`), path.join(DIST, `icons/icon${s}.png`));
 }
+await cp(path.join(ROOT, "../../apps/website/public/engine/rules-core/diffs-engine.wasm"), path.join(DIST, "engine.wasm"));
 await writeFile(path.join(DIST, "manifest.json"), JSON.stringify(manifest, null, 2) + "\n");
 
 console.log(`[extension] dist/ ready — version ${manifest.version}, mv3`);

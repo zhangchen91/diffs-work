@@ -1,226 +1,110 @@
 /**
- * GitHub commit pages ship the diff as JSON inside `react-app.embeddedData`. The DOM is
- * virtualised, so reading rows alone can miss most files. This renderer reads that payload and
- * rebuilds the same single-column view the terminal shows, with inline word marks.
+ * Reuse the /hub pipeline on GitHub itself. GitHub's JSON supplies only file names and the two
+ * revision SHAs; the diff comes from raw upstream files through our kernel and the shared row
+ * model. The panel replaces the virtualised diff for review and can be reverted with one button.
  */
-interface DiffLine {
-  type: "HUNK" | "CONTEXT" | "DELETION" | "ADDITION";
-  text: string;
-  html?: string;
-  left?: number | null;
-  right?: number | null;
-}
-interface DiffEntry {
-  path: string;
-  diffLines: DiffLine[];
-}
+import type { CharMark, UnifiedRow } from "@diffs/diff-ui";
 
-/** Read the embedded payload, if GitHub shipped one. */
-export function readDiffEntries(doc: Document, captured?: string | null): DiffEntry[] {
-  const script = doc.querySelector('script[data-target="react-app.embeddedData"]');
-  const raw = captured ?? script?.textContent;
-  if (!raw) return [];
-  try {
-    const data = JSON.parse(raw);
-    const list = data?.payload?.commitRoute?.diffEntryData ?? [];
-    return list.filter((e: DiffEntry) => Array.isArray(e.diffLines) && e.diffLines.length);
-  } catch {
-    return [];
-  }
-}
-
-/** Character-level LCS, identical to the row painter's rules. */
-function inlineChars(before: string, after: string): Array<{ text: string; op: "same" | "del" | "ins" }> {
-  const a = Array.from(before), b = Array.from(after);
-  const n = a.length, m = b.length;
-  const dp: Uint16Array[] = Array.from({ length: n + 1 }, () => new Uint16Array(m + 1));
-  for (let i = n - 1; i >= 0; i -= 1)
-    for (let j = m - 1; j >= 0; j -= 1)
-      dp[i][j] = a[i] === b[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
-  const out: Array<{ text: string; op: "same" | "del" | "ins" }> = [];
-  const push = (op: "same" | "del" | "ins", ch: string) => {
-    const last = out[out.length - 1];
-    if (last && last.op === op) last.text += ch;
-    else out.push({ text: ch, op });
-  };
-  let i = 0, j = 0;
-  while (i < n && j < m) {
-    if (a[i] === b[j]) { push("same", a[i++]); j += 1; continue; }
-    if (/[0-9]/.test(a[i]) && /[0-9]/.test(b[j])) {
-      let oa = "", ob = "";
-      while (i < n && /[0-9]/.test(a[i])) oa += a[i++];
-      while (j < m && /[0-9]/.test(b[j])) ob += b[j++];
-      push("del", oa); push("ins", ob);
-      continue;
-    }
-    if (dp[i + 1][j] >= dp[i][j + 1]) push("del", a[i++]);
-    else push("ins", b[j++]);
-  }
-  while (i < n) push("del", a[i++]);
-  while (j < m) push("ins", b[j++]);
-  return out;
-}
+const PANEL_ID = "diffs-work-hub-panel";
+const STYLE_ID = "diffs-work-hub-style";
 
 const STYLE = `
-.diffs-work-data{position:sticky;top:64px;z-index:999;max-height:70vh;overflow:auto;box-shadow:0 8px 24px rgba(0,0,0,.6);max-width:100%;margin:12px 0;border:1px solid #30363d;border-radius:6px;overflow:hidden;background:#0d1117;color:#e6edf3;font:12px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
-.diffs-work-data header{padding:8px 12px;background:#161b22;border-bottom:1px solid #30363d;font-weight:600}
-.diffs-work-data table{border-collapse:collapse;width:100%}
-.diffs-work-data td{padding:0 10px;white-space:pre-wrap;vertical-align:top}
-.diffs-work-data .no{width:46px;color:#6e7681;text-align:right;border-right:1px solid #21262d;user-select:none}
-.diffs-work-data .del{background:rgba(255,46,63,.25);text-decoration:line-through;text-decoration-color:rgba(255,46,63,.7);border-radius:2px}
-.diffs-work-data .ins{background:rgba(7,196,128,.28);border-radius:2px}
-.diffs-work-data .note{color:#8b949e;font:11px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;white-space:nowrap;margin-left:10px}
-.diffs-work-data .del-row{background:rgba(255,46,63,.06)}
-.diffs-work-data .ins-row{background:rgba(7,196,128,.06)}`;
+#${PANEL_ID}{position:sticky;top:64px;z-index:9999;max-height:78vh;overflow:auto;background:#0d1117;color:#e6edf3;border:1px solid #30363d;border-radius:8px;margin:12px 0;box-shadow:0 12px 32px rgba(0,0,0,.65);font:12px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+#${PANEL_ID} header{position:sticky;top:0;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 14px;background:#161b22;border-bottom:1px solid #30363d}
+#${PANEL_ID} header b{font:600 13px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+#${PANEL_ID} button{cursor:pointer;border:1px solid #30363d;background:#21262d;color:#c9d1d9;border-radius:6px;padding:4px 10px;font:12px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+#${PANEL_ID} button:hover{border-color:#8b949e}
+#${PANEL_ID} h2{margin:0;padding:8px 14px;background:#010409;border-bottom:1px solid #21262d;font:600 12px/1.5 ui-monospace,monospace;color:#8b949e}
+#${PANEL_ID} .row{display:flex;white-space:pre-wrap;border-bottom:1px solid #161b22}
+#${PANEL_ID} .row:hover{background:rgba(255,255,255,.03)}
+#${PANEL_ID} .no{flex:0 0 48px;text-align:right;padding-right:8px;color:#6e7681;border-right:1px solid #21262d;user-select:none}
+#${PANEL_ID} .txt{flex:1;min-width:0;padding:0 10px}
+#${PANEL_ID} .note{flex:0 0 auto;padding:0 10px;color:#8b949e;font:11px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+#${PANEL_ID} del{background:rgba(255,46,63,.25);text-decoration-color:rgba(255,46,63,.8);border-radius:2px}
+#${PANEL_ID} ins{background:rgba(7,196,128,.28);border-radius:2px;text-decoration:none}`;
 
-/** Substitute the syntax-coloured HTML into our own cell, then apply word marks in place. */
-function fillHtml(cell: HTMLElement, html: string | undefined, plain: string, parts: Array<{ text: string; op: "same" | "del" | "ins" }>): void {
-  if (html) {
-    try { cell.innerHTML = html.replace(/^[+\-]/, ""); } catch { cell.textContent = plain; }
-  } else cell.textContent = plain;
-  // Strip the marker span GitHub includes in its html, if present.
-  cell.querySelector(".diff-text-marker")?.remove();
-  const text = cell.textContent ?? "";
-  const ins = new Set<number>();
-  const dels = new Map<number, string>();
-  let pos = 0;
-  for (const p of parts) {
-    if (p.op === "same") pos += p.text.length;
-    else if (p.op === "ins") for (let k = 0; k < p.text.length; k += 1) ins.add(pos++);
-    else dels.set(pos, (dels.get(pos) ?? "") + p.text);
-  }
-  const walker = doc.createTreeWalker(cell, NodeFilter.SHOW_TEXT);
-  const nodes: Text[] = [];
-  while (walker.nextNode()) nodes.push(walker.currentNode as Text);
-  const total = nodes.reduce((s, n) => s + n.data.length, 0);
-  let offset = 0, tail = false;
-  for (const node of nodes) {
-    const len = node.data.length;
-    const frag = doc.createDocumentFragment();
-    let run = "", op: "same" | "ins" = "same";
-    const flush = () => {
-      if (!run) return;
-      if (op === "ins") {
-        const s = doc.createElement("span"); s.className = "ins"; s.textContent = run; frag.appendChild(s);
-      } else frag.appendChild(doc.createTextNode(run));
-      run = "";
-    };
-    for (let k = 0; k < len; k += 1) {
-      const at = offset + k;
-      const deleted = dels.get(at);
-      if (deleted) {
-        flush();
-        const s = doc.createElement("span"); s.className = "del"; s.textContent = deleted; frag.appendChild(s);
-      }
-      const next = ins.has(at) ? "ins" : "same";
-      if (next !== op) { flush(); op = next; }
-      run += node.data[k];
-    }
-    flush();
-    const endDel = dels.get(offset + len);
-    if (endDel && !tail && offset + len === total) {
-      tail = true;
-      const s = doc.createElement("span"); s.className = "del"; s.textContent = endDel; frag.appendChild(s);
-    }
-    node.parentNode?.replaceChild(frag, node);
-    offset += len;
-  }
-  if (!text) cell.textContent = plain;
+/** Where GitHub keeps the data: the embedded JSON script, fetched if React already removed it. */
+async function embeddedJson(doc: Document): Promise<unknown> {
+  const raw = doc.querySelector('script[data-target="react-app.embeddedData"]')?.textContent;
+  if (raw) { try { return JSON.parse(raw); } catch { /* fall through */ } }
+  const html = await fetch(location.href).then((r) => r.text()).catch(() => "");
+  const match = html.match(/data-target="react-app\.embeddedData">([\s\S]*?)<\/script>/);
+  if (!match) return null;
+  try { return JSON.parse(match[1]); } catch { return null; }
 }
 
-let doc: Document;
+/** Piece a line into plain / struck / tinted spans from character marks. */
+function marked(cell: HTMLElement, text: string, marks: CharMark[] | undefined, kind: "ins" | "del"): void {
+  if (!marks?.length) { cell.textContent = text; return; }
+  const cuts = [...new Set([0, text.length, ...marks.flatMap((m) => [m.start, m.start + m.length])])]
+    .filter((n) => n >= 0 && n <= text.length).sort((a, b) => a - b);
+  for (let i = 0; i < cuts.length - 1; i += 1) {
+    const start = cuts[i], end = cuts[i + 1];
+    const chunk = text.slice(start, end);
+    const hit = marks.find((m) => m.start === start && m.start + m.length === end);
+    if (!hit) { cell.appendChild(document.createTextNode(chunk)); continue; }
+    const span = document.createElement(kind === "del" ? "del" : "ins");
+    span.textContent = chunk;
+    cell.appendChild(span);
+  }
+}
 
-/** Render every entry we have data for into one panel before GitHub's first diff table. */
-export async function renderDataPanel(documentRef: Document, captured?: string | null): Promise<number> {
-  doc = documentRef;
-  let raw = captured ?? doc.querySelector('script[data-target="react-app.embeddedData"]')?.textContent ?? null;
-  if (!raw) {
-    try {
-      const html = await fetch(location.href).then((r) => r.text());
-      raw = html.match(/data-target="react-app\.embeddedData">([\s\S]*?)<\/script>/)?.[1] ?? null;
-    } catch { /* offline or blocked: fall back to DOM rows only */ }
+function addRow(body: HTMLElement, row: UnifiedRow): void {
+  const line = document.createElement("div");
+  line.className = "row";
+  const no = document.createElement("span");
+  no.className = "no";
+  no.textContent = row.line == null ? "" : String(row.line);
+  const txt = document.createElement("span");
+  txt.className = "txt";
+  if (row.oldMarks?.length) {
+    marked(txt, row.oldText ?? row.text, row.oldMarks, "del");
+    marked(txt, row.text, row.marks, "ins");
+  } else marked(txt, row.text, row.marks, "ins");
+  line.append(no, txt);
+  const label = row.annotation || row.movedFrom;
+  if (label) {
+    const note = document.createElement("span");
+    note.className = "note";
+    note.textContent = label;
+    line.appendChild(note);
   }
-  const entries = readDiffEntries(doc, raw);
-  if (!entries.length) return 0;
-  let style = doc.querySelector("style[data-diffs-work-data-style]");
-  if (!style) {
-    style = doc.createElement("style");
-    style.setAttribute("data-diffs-work-data-style", "1");
-    style.textContent = STYLE;
-    doc.head.appendChild(style);
+  body.appendChild(line);
+}
+
+/** Replace GitHub's diff with our single-column view. Call again to revert. */
+export async function renderHubPanel(doc: Document): Promise<number> {
+  if (doc.getElementById(PANEL_ID)) {
+    doc.getElementById(PANEL_ID)?.remove();
+    return 0;
   }
-  // Idempotent: a MutationObserver re-runs the annotation pass after our own DOM changes.
-  // Recreating the panel would loop forever and hang the renderer.
-  if (doc.querySelector(".diffs-work-data")) return entries.length;
-  const panel = doc.createElement("div");
-  panel.className = "diffs-work-data";
-  for (const entry of entries) {
-    const head = doc.createElement("header");
-    head.textContent = entry.path;
-    panel.appendChild(head);
-    const table = doc.createElement("table");
-    const pending: DiffLine[] = [];
-    const flush = () => {
-      const dels = pending.filter((l) => l.type === "DELETION");
-      const adds = pending.filter((l) => l.type === "ADDITION");
-      const width = Math.min(dels.length, adds.length);
-      for (let i = 0; i < width; i += 1) {
-        const before = dels[i].text.replace(/^-/, ""), after = adds[i].text.replace(/^\+/, "");
-        const parts = inlineChars(before, after);
-        const tr = doc.createElement("tr");
-        const no = doc.createElement("td");
-        no.className = "no";
-        no.textContent = String(adds[i].right ?? dels[i].right ?? "");
-        const cell = doc.createElement("td");
-        fillHtml(cell, adds[i].html, after, parts);
-        const note = doc.createElement("span");
-        note.className = "note";
-        const ta = before.trim().split(/\s+/), tb = after.trim().split(/\s+/);
-        let label = "";
-        if (before.trim() === after.trim()) label = "moved";
-        else if (ta.length === tb.length) {
-          const diff = ta.map((t, i) => (t === tb[i] ? null : [t, tb[i]] as const)).filter(Boolean);
-          if (diff.length === 1) {
-            const [x, y] = diff[0]!;
-            if (/^[A-Za-z_$][\w$]*$/.test(x) && /^[A-Za-z_$][\w$]*$/.test(y)) label = "renamed";
-          }
-        }
-        note.textContent = label;
-        cell.appendChild(note);
-        tr.append(no, cell);
-        table.appendChild(tr);
-      }
-      for (const l of dels.slice(width)) {
-        const tr = doc.createElement("tr"); tr.className = "del-row";
-        const no = doc.createElement("td"); no.className = "no"; no.textContent = String(l.left ?? "");
-        const cell = doc.createElement("td"); cell.textContent = l.text.replace(/^-/, "");
-        tr.append(no, cell); table.appendChild(tr);
-      }
-      for (const l of adds.slice(width)) {
-        const tr = doc.createElement("tr"); tr.className = "ins-row";
-        const no = doc.createElement("td"); no.className = "no"; no.textContent = String(l.right ?? "");
-        const cell = doc.createElement("td"); cell.textContent = l.text.replace(/^\+/, "");
-        tr.append(no, cell); table.appendChild(tr);
-      }
-      pending.length = 0;
-    };
-    for (const line of entry.diffLines) {
-      if (line.type === "HUNK") { flush(); continue; }
-      if (line.type === "DELETION" || line.type === "ADDITION") pending.push(line);
-      else {
-        flush();
-        const tr = doc.createElement("tr");
-        const no = doc.createElement("td"); no.className = "no"; no.textContent = String(line.right ?? "");
-        const cell = doc.createElement("td"); cell.textContent = line.text.replace(/^ /, "");
-        tr.append(no, cell); table.appendChild(tr);
-      }
-    }
-    flush();
-    panel.appendChild(table);
+  const data = await embeddedJson(doc) as {
+    payload?: { commitRoute?: { commit?: { oid: string; parents: string[] }; diffEntryData?: Array<{ path: string }> } };
+  } | null;
+  const parts = location.pathname.split("/").filter(Boolean);
+  const owner = parts[0], repo = parts[1], kind = parts[2], ref = parts[3];
+  if (!owner || !repo || !kind || !ref || !data) return 0;
+  let parent: string | undefined, head: string | undefined;
+  let paths: string[] = [];
+  if (kind === "commit") {
+    const route = data.payload?.commitRoute;
+    parent = route?.commit?.parents?.[0];
+    head = route?.commit?.oid ?? ref;
+    paths = (route?.diffEntryData ?? []).map((e) => e.path);
+  } else if (kind === "pull") {
+    const meta = await fetch(`https://api.github.com/repos/${owner}/${repo}/pulls/${ref}`).then((r) => r.json()).catch(() => null);
+    parent = meta?.base?.sha; head = meta?.head?.sha;
+    const files = await fetch(`https://api.github.com/repos/${owner}/${repo}/pulls/${ref}/files?per_page=100`).then((r) => r.json()).catch(() => []);
+    paths = (Array.isArray(files) ? files : []).map((f: { filename: string }) => f.filename);
   }
-  // Put the single-column view at the top of the commit, not after GitHub's virtualised
-  // file list (which starts hundreds of thousands of pixels down the page).
-  const anchor = doc.querySelector("react-app") ?? doc.querySelector("main") ?? doc.body;
-  anchor.insertBefore(panel, anchor.firstChild);
-  return entries.length;
+  if (!parent || !head || !paths.length) return 0;
+
+  // GitHub's CSP blocks WebAssembly in the page; the background worker computes the rows with
+  // the same engine and shared model as /hub, then hands back plain serialisable rows.
+  const reply = await chrome.runtime.sendMessage({ type: "hub:rows", owner, repo, parent, head, paths }).catch(() => null);
+  const files = (reply?.files ?? []) as Array<{ path: string; rows: UnifiedRow[] }>;
+  if (!files.length) return 0;
+
+  (doc.querySelector("react-app") ?? doc.body).insertBefore(panel, (doc.querySelector("react-app") ?? doc.body).firstChild);
+  return rendered;
 }

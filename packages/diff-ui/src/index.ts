@@ -30,3 +30,4 @@ export { runComparison, type ComparisonResult, type ComparisonSlots, type Kernel
 export { rustSheetToWorkbook, type RustSheetDiff } from "./lib/rust-sheet";
 export { toUnifiedRows, type UnifiedRow } from "./views/unified-code";
 export { alignSplitRows, charMarks, wordDiffMarks, type SplitRow, type CharMark, type Connector } from "./lib/pierre-model";
+export { hubRows } from "./lib/github-hub";

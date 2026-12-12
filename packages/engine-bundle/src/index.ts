@@ -5,6 +5,7 @@ export { loadDocxodus, docxodusBase, buildDocxDiffPlaceholder, type DocxodusView
 export { loadPdfjs, pdfjsBase, type PdfEngineHandles } from "./pdf";
 export {
   loadRustEngine,
+  engineFromWasm,
   toBase64,
   type RustEngine,
   type RustCommand,

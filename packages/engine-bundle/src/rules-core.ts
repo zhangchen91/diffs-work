@@ -80,62 +80,55 @@ interface Exports {
   diffs_free(ptr: number, total: number): void;
 }
 
-let pending: Promise<RustEngine | null> | null = null;
+const pendingEngines = new Map<string, Promise<RustEngine | null>>();
 
 /**
  * Load the kernel. Resolves to `null` when the runtime cannot instantiate it
  * (no wasm, blocked fetch) so callers fall back to the TypeScript engines
  * instead of showing an error nobody can act on.
  */
-export function loadRustEngine(): Promise<RustEngine | null> {
-  if (pending) return pending;
-  pending = (async () => {
+export async function engineFromWasm(bytes: ArrayBuffer): Promise<RustEngine | null> {
+  try {
+    if (new Uint8Array(bytes)[0] !== 0x00 || new Uint8Array(bytes)[1] !== 0x61) return null;
+    const module = await WebAssembly.instantiate(bytes, {});
+    const ex = (module.instance.exports ?? module.instance) as unknown as Exports;
+    if (typeof ex.diffs_handle !== "function") return null;
+    const enc = new TextEncoder();
+    const dec = new TextDecoder();
+    const call = <T,>(req: Record<string, unknown>): T => {
+      const input = enc.encode(JSON.stringify(req));
+      const inPtr = ex.diffs_alloc(input.length || 1);
+      new Uint8Array(ex.memory.buffer, inPtr, input.length).set(input);
+      const out = ex.diffs_handle(inPtr, input.length);
+      if (!out) throw new Error("rules-core: kernel returned no result");
+      const len = ex.diffs_box_len(out);
+      const text = dec.decode(new Uint8Array(ex.memory.buffer, out + 4, len));
+      ex.diffs_free(out, len + 4);
+      ex.diffs_free(inPtr, input.length || 1);
+      return JSON.parse(text) as T;
+    };
+    const version = (call<{ version?: string }>({ cmd: "version" }) ?? {}).version ?? "unknown";
+    return { call, version };
+  } catch { return null; }
+}
+
+/**
+ * Load the kernel, once per URL. Resolves to `null` when the runtime cannot instantiate it.
+ */
+export function loadRustEngine(url: string = ENGINE_URL): Promise<RustEngine | null> {
+  const cached = pendingEngines.get(url);
+  if (cached) return cached;
+  const pending = (async () => {
     try {
       if (typeof WebAssembly === "undefined") return null;
-      // `force-cache` served a stale kernel even after the file changed: the page kept
-      // reporting the old numbers while the file on disk already had the new ones. The
-      // engine is versioned by content, and _headers already sets caching for production,
-      // so revalidate instead of trusting whatever is in the cache.
-      const res = await fetch(ENGINE_URL, { cache: "no-cache" });
+      const res = await fetch(url, { cache: "no-cache" });
       if (!res.ok) return null;
-      // A dev server answers a missing file with the SPA fallback (HTML, status 200).
-      // Instantiating that would report a bogus "engine ready", so the bytes have to be
-      // a real wasm module before anything else is attempted.
       const type = res.headers.get("content-type") ?? "";
       if (type.includes("text/html")) return null;
-      const bytes = await res.arrayBuffer();
-      if (new Uint8Array(bytes)[0] !== 0x00 || new Uint8Array(bytes)[1] !== 0x61) return null;
-      const module = await WebAssembly.instantiate(bytes, {});
-      const ex = (module.instance.exports ?? module.instance) as unknown as Exports;
-      if (typeof ex.diffs_handle !== "function") return null;
-      const enc = new TextEncoder();
-      const dec = new TextDecoder();
-
-      const call = <T,>(req: Record<string, unknown>): T => {
-        const input = enc.encode(JSON.stringify(req));
-        const inPtr = ex.diffs_alloc(input.length || 1);
-        new Uint8Array(ex.memory.buffer, inPtr, input.length).set(input);
-        const out = ex.diffs_handle(inPtr, input.length);
-        if (!out) throw new Error("rules-core: kernel returned no result");
-        const len = ex.diffs_box_len(out);
-        // The box is a 4-byte little-endian length header followed by the payload, and
-        // `diffs_box_len` reports the payload length only. Reading from `out` (without the
-        // header) decoded the length's bytes as JSON text: a 3-byte payload arrived as
-        // "rnings":[..., so every Word, slide and Excel call failed to parse and the page
-        // said "rules-core.wasm could not load". The CLI and the plugin's in-process engine
-        // already skipped those 4 bytes; this binding was the only one that did not.
-        const text = dec.decode(new Uint8Array(ex.memory.buffer, out + 4, len));
-        ex.diffs_free(out, len + 4);
-        ex.diffs_free(inPtr, input.length || 1);
-        return JSON.parse(text) as T;
-      };
-
-      const version = (call<{ version?: string }>({ cmd: "version" }) ?? {}).version ?? "unknown";
-      return { call, version };
-    } catch {
-      return null;
-    }
+      return await engineFromWasm(await res.arrayBuffer());
+    } catch { return null; }
   })();
+  pendingEngines.set(url, pending);
   return pending;
 }
 
