@@ -285,10 +285,10 @@ test("a relocated block is annotated as a move, not as a delete plus an add", as
   // The page-level annotation marks the rows and names where the text came from.
   annotateGithubDiff(doc);
   const tagged = doc.querySelectorAll("tr").filter((tr) => tr.hasAttribute("data-diffs-work-move"));
-  assert.equal(tagged.length, 4, "every row of the move is tagged");
+  assert.equal(tagged.length, 2, "only the new rows remain, one per move");
   // Each new-side row names the old line it came from: `fn load() {` was at 10, `go();` at 11.
   const labels = doc.querySelectorAll("span.diffs-work-move").map((n) => n.textContent);
-  assert.deepEqual(labels, ["移自 10", "移自 11"]);
+  assert.deepEqual(labels, ["moved ← 10", "moved ← 11"]);
 });
 
 test("a prefix-shared word inserts the suffix in place, not at the end of the line", async () => {

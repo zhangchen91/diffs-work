@@ -136,6 +136,19 @@ function paint(cell: HTMLElement, segments: Array<{ text: string; changed: boole
   cell.setAttribute(MARK, "1");
 }
 
+/** Unified GitHub rows carry old+new line numbers; the single column shows one. */
+function collapseLineNumbers(cell: HTMLElement): void {
+  const row = cell.closest?.("tr");
+  const numbers = [...(row?.querySelectorAll("td.diff-line-number") ?? [])];
+  const keep = numbers[numbers.length - 1];
+  for (const n of numbers.slice(0, -1)) {
+    // Keep the origin label: move it into the one number cell that remains visible.
+    const tag = n.querySelector(".diffs-work-move");
+    if (tag && keep) keep.appendChild(tag);
+    (n as HTMLElement).style.display = "none";
+  }
+}
+
 /** Marker for a cell rewritten as one inline old→new edit. */
 const INLINE_MARK = "data-diffs-work-inline";
 
@@ -204,7 +217,9 @@ function paintInline(cell: HTMLElement, before: string, after: string, note: str
   const walker = document.createTreeWalker(inner, NodeFilter.SHOW_TEXT);
   const nodes: Text[] = [];
   while (walker.nextNode()) nodes.push(walker.currentNode as Text);
+  const totalLen = nodes.reduce((sum, n) => sum + n.data.length, 0);
   let offset = 0;
+  let tailAppended = false;
   for (const node of nodes) {
     const len = node.data.length;
     const frag = document.createDocumentFragment();
@@ -238,7 +253,8 @@ function paintInline(cell: HTMLElement, before: string, after: string, note: str
     // A deletion at the very end of the line has no character to attach to inside this text
     // node; append it after the last one. Without this, trailing deletions silently vanish.
     const tail = dels.get(offset + len);
-    if (tail) {
+    if (tail && !tailAppended && offset + len === totalLen) {
+      tailAppended = true;
       const mark = document.createElement("span");
       mark.className = "diffs-work-del";
       mark.textContent = tail;
@@ -253,19 +269,26 @@ function paintInline(cell: HTMLElement, before: string, after: string, note: str
     tag.textContent = note;
     inner.appendChild(tag);
   }
+  collapseLineNumbers(cell);
   cell.setAttribute(INLINE_MARK, "1");
 }
 
-/** Site's annotation rule: name only operations we can actually identify. */
+/** Site's annotation rule: name only an operation the two lines actually support. */
 function noteFor(before: string, after: string): string {
   if (before.trim() === after.trim()) return "moved";
-  const simple = (t: string) => /^[A-Za-z_$][\w$]*$/.test(t);
+  const decl = (t: string) => t.match(/(?:function|def|fn|func)\s+([A-Za-z_$][\w$]*)/)?.[1] ?? null;
+  const oldName = decl(before), newName = decl(after);
+  if (oldName && newName && oldName !== newName) return "renamed";
+  if (!oldName && newName) return "extracted";
+  if (oldName && !newName) return "inlined";
+  const norm = (t: string) => t.replace(/[\s;,'"`(){}|<>=]/g, "");
+  if (norm(before) === norm(after)) return "reformatted";
   const ta = before.match(/\S+/g) ?? [], tb = after.match(/\S+/g) ?? [];
   if (ta.length === tb.length) {
     const diff = ta.map((t, i) => (t === tb[i] ? null : [t, tb[i]] as const)).filter(Boolean);
     if (diff.length === 1) {
       const [a, b] = diff[0]!;
-      if (simple(a) && simple(b)) return "renamed";
+      if (/^[A-Za-z_$][\w$]*$/.test(a) && /^[A-Za-z_$][\w$]*$/.test(b)) return "renamed";
     }
   }
   return "";
@@ -290,20 +313,27 @@ export function annotateGithubDiff(doc: Document): number {
     const n = row ? lineNumber(row) : null;
     if (n !== null) originOf.set(text, n);
   }
-  // The old half of a moved pair is annotated with no origin: it is where the text LEFT, and
-  // naming a source for it would point at itself.
-  for (const el of movedOld.keys()) {
-    const row = rows.find((r) => r.element === el);
-    if (row) paintMove(row, null);
-  }
+  // A move is one operation, so keep only its new row — the same single-column shape the
+  // terminal and the website show. The old row is the source, named in the note, not a second row.
+  const consumedOld = new Set<HTMLElement>();
   for (const [el, text] of movedNew) {
+    for (const [oldEl, oldText] of movedOld) {
+      if (oldText === text && !consumedOld.has(oldEl)) {
+        consumedOld.add(oldEl);
+        oldEl.remove?.();
+        break;
+      }
+    }
     const row = rows.find((r) => r.element === el);
     if (row) paintMove(row, originOf.get(text) ?? null);
   }
   const movedElements = new Set<HTMLElement>([...movedOld.keys(), ...movedNew.keys()]);
   let annotated = 0;
   for (const pair of pairRuns(rows)) {
-    if (movedElements.has(pair.removed[0]?.element) || movedElements.has(pair.added[0]?.element)) continue;
+    // A pure relocation is one row; but when the paired text actually changed, the inline edit
+    // is the primary operation and a move flag on neighbouring identical lines must not hide it.
+    const sameText = pair.removed[0]?.text.trim() === pair.added[0]?.text.trim();
+    if (sameText && (movedElements.has(pair.removed[0]?.element) || movedElements.has(pair.added[0]?.element))) continue;
     const before = pair.removed[0]?.element.querySelector<HTMLElement>(TEXT_CELL);
     const after = pair.added[0]?.element.querySelector<HTMLElement>(TEXT_CELL);
     if (!before || !after) continue;
@@ -380,10 +410,11 @@ function paintMove(row: GithubRow, fromLine: number | null): void {
   if (tr.hasAttribute("data-diffs-work-move")) return;
   tr.setAttribute("data-diffs-work-move", "1");
   const cell = tr.querySelector<HTMLElement>("td.diff-line-number");
+  if (cell) collapseLineNumbers(cell);
   if (cell && fromLine !== null) {
     const tag = document.createElement("span");
     tag.className = "diffs-work-move";
-    tag.textContent = `移自 ${fromLine}`;
+    tag.textContent = `moved ← ${fromLine}`;
     cell.appendChild(tag);
   }
 }
@@ -397,8 +428,7 @@ export const GITHUB_STYLES = `
 .diffs-work-ins{background:rgba(7,196,128,.25);border-radius:2px;font:inherit;white-space:inherit}
 .diffs-work-note{margin-left:10px;color:#6a737d;font:11px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;white-space:nowrap;vertical-align:baseline}
 tr[data-diffs-work-move]{background:rgba(167,139,250,.10)!important}
-tr[data-diffs-work-move] .diffs-work-move{display:inline-block;margin-left:4px;padding:0 3px;border-radius:3px;
-  background:rgba(167,139,250,.28);color:#c4b5fd;font-size:10px;line-height:1.4;white-space:nowrap}
+tr[data-diffs-work-move] .diffs-work-move{margin-left:8px;color:#8b949e;font:11px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;white-space:nowrap}
 `;
 
 /**
