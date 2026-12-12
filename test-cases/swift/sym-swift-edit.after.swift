@@ -7,7 +7,7 @@ struct Calc {
 
     func two(a: Int) -> Int {
         let b2 = a * 2
-        let c2 = b2 + 2
+        let c2 = b2 + 20
         return c2 - 1
     }
 

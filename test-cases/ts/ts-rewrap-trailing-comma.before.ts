@@ -1,6 +1,3 @@
-function f(
-  a: number,
-  b: number,
-) {
+function f(a: number, b: number) {
   return a + b;
 }

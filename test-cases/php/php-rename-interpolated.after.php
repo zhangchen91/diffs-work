@@ -1,6 +1,6 @@
 <?php
-function greet(string $name): string
+function greet(string $person): string
 {
-    $upper = strtoupper($name);
-    return "Hello {$name}, or $upper";
+    $upper = strtoupper($person);
+    return "Hello {$person}, or $upper";
 }

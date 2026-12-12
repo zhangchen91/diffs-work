@@ -1,11 +1,11 @@
 module Limits
-  LIMIT = 10
+  MAX = 10
 
   def self.ok?(n)
-    n < LIMIT
+    n <= MAX
   end
 
   def self.cap(n)
-    [n, LIMIT].min
+    [n, MAX].min
   end
 end

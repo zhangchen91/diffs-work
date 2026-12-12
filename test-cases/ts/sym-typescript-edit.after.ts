@@ -7,7 +7,7 @@ export class Calc {
 
   two(a: number): number {
     const b2 = a * 2;
-    const c2 = b2 + 2;
+    const c2 = b2 + 20;
     return c2 - 1;
   }
 

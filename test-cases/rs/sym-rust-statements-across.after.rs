@@ -2,10 +2,6 @@ struct Calc;
 
 impl Calc {
     fn one(&self, a: i32) -> i32 {
-        let alphaValue = a * 7 + 10;
-        let betaValueTwo = a * 7 + 12;
-        let gammaValueThree = a * 7 + 15;
-        let deltaValueFour = a * 7 + 14;
         let b1 = a * 1;
         let c1 = b1 + 1;
         c1 - 1
@@ -18,6 +14,10 @@ impl Calc {
     }
 
     fn three(&self, a: i32) -> i32 {
+        let alphaValue = a * 7 + 10;
+        let betaValueTwo = a * 7 + 12;
+        let gammaValueThree = a * 7 + 15;
+        let deltaValueFour = a * 7 + 14;
         let b3 = a * 3;
         let c3 = b3 + 3;
         c3 - 1

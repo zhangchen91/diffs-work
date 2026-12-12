@@ -6,7 +6,7 @@ public class Session {
     this.clock = clock;
   }
 
-  private boolean expired(long ttl) {
+  private boolean isExpired(long ttl) {
     return clock.millis() - lastSeen > ttl;
   }
 
@@ -15,7 +15,7 @@ public class Session {
   }
 
   public boolean check(long ttl) {
-    if (expired(ttl)) {
+    if (isExpired(ttl)) {
       return false;
     }
     touch();

@@ -1,4 +1,4 @@
 function f() {
-  const timeout = 5;
-  return { timeout };
+  const delay = 5;
+  return { delay };
 }

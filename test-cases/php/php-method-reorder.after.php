@@ -1,12 +1,6 @@
 <?php
 class Cart
 {
-    public function add(Item $item): void
-    {
-        $this->items[] = $item;
-        $this->dirty = true;
-    }
-
     public function total(): int
     {
         $sum = 0;
@@ -14,6 +8,12 @@ class Cart
             $sum += $item->price;
         }
         return $sum;
+    }
+
+    public function add(Item $item): void
+    {
+        $this->items[] = $item;
+        $this->dirty = true;
     }
 
     public function clear(): void

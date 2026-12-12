@@ -1,9 +1,9 @@
 impl A {
-    fn two(&self) {}
+    fn one(&self) {}
 }
 
 fn mid() {}
 
 impl A {
-    fn one(&self) {}
+    fn two(&self) {}
 }

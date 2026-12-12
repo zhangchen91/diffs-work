@@ -1,7 +1,7 @@
 struct Limits {
-    let maxCount = 10
+    let limit = 10
 
     func ok(_ n: Int) -> Bool {
-        n <= maxCount
+        n < limit
     }
 }

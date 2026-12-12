@@ -2,14 +2,14 @@ public class Invoice {
   private final List<Line> lines = new ArrayList<>();
 
   public String summary() {
-    return "Total: " + computeTotal();
+    return "Total: " + calculateTotal();
   }
 
   public boolean isLarge() {
-    return computeTotal() > 10_000;
+    return calculateTotal() > 10_000;
   }
 
-  public long computeTotal() {
+  public long calculateTotal() {
     long sum = 0;
     for (Line l : lines) {
       sum += l.amount();

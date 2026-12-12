@@ -1,9 +1,9 @@
 package p
 
-func a(n int) int {
-	return n * 2
+func a(k int) int {
+	return k * 2
 }
 
-func b(n int) int {
-	return n + 10
+func b(k int) int {
+	return k - 10
 }

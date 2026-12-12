@@ -1,1 +1,4 @@
-export interface P { a: string; b: number }
+export interface P {
+  a: string;
+  b: number;
+}

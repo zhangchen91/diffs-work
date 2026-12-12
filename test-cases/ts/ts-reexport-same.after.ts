@@ -1,3 +1,3 @@
-export * from './a';
-export { y } from './b';
 export { x } from './a';
+export { y } from './b';
+export * from './a';

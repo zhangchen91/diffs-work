@@ -1,8 +1,8 @@
 interface Props {
-  heading: string;
+  title: string;
 }
 
 function render(p: Props, doc: Document) {
-  document.heading = doc.heading;
-  return p.heading;
+  document.title = doc.title;
+  return p.title;
 }

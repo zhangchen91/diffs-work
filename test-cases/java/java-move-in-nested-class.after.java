@@ -13,15 +13,15 @@ public class Registry {
       this.label = label;
     }
 
-    public void hit() {
-      hits++;
-    }
-
     public String render() {
       String head = label.toUpperCase();
       String tail = Integer.toString(hits);
       String joined = head + ":" + tail;
       return joined.trim();
+    }
+
+    public void hit() {
+      hits++;
     }
   }
 }

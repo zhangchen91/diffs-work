@@ -1,7 +1,7 @@
 interface Window {
   a: string;
-  b: number;
 }
 interface Window {
+  b: number;
   c: boolean;
 }
