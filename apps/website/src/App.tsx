@@ -10,6 +10,7 @@ import { DownloadPage } from "@/pages/download";
 import { HowPage } from "@/pages/how";
 import { AboutPage } from "@/pages/about";
 import { FormatsPage } from "@/pages/formats";
+import HubPage from "@/pages/hub";
 import { useHashRoute, type Route } from "@/lib/router";
 import { useI18n } from "@diffs/i18n";
 
@@ -49,6 +50,7 @@ const TITLE_KEYS: Record<Route, string> = {
   verify: "title.verify",
   config: "title.config",
   case1: "Case 1: 01-code.ts",
+  hub: "title.compare",
 };
 
 export default function App(): React.ReactElement {
@@ -86,6 +88,7 @@ export default function App(): React.ReactElement {
             </div>
           </div>
         ) : null}
+        {route === "hub" ? <HubPage /> : null}
         {route === "formats" ? <FormatsPage /> : null}
         {route === "how" ? <HowPage /> : null}
         {route === "download" ? <DownloadPage /> : null}

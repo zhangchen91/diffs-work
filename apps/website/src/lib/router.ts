@@ -1,6 +1,6 @@
 import * as React from "react";
 
-export type Route = "home" | "compare" | "formats" | "how" | "download" | "about" | "verify" | "config" | "case1";
+export type Route = "home" | "compare" | "formats" | "how" | "download" | "about" | "verify" | "config" | "case1" | "hub";
 
 /** `?pair=<id>` — the browser extension leaves a pair of texts/files in its own store. */
 export function pairIdFromHash(hash: string): string | null {
@@ -13,6 +13,7 @@ export function pairIdFromHash(hash: string): string | null {
 export function parseRoute(hash: string): Route {
   const r = hash.replace(/^#\/?/, "").split("?")[0] || "home";
   const known: Route[] = ["home", "compare", "formats", "how", "download", "about", "verify", "config", "case1"];
+  if (r === "hub" || r.startsWith("hub/")) return "hub";
   return (known.includes(r as Route) ? r : "home") as Route;
 }
 
