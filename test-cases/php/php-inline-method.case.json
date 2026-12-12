@@ -1,0 +1,1 @@
+{"name": "php-inline-method", "kind": "code", "before": "php-inline-method.before.php", "after": "php-inline-method.after.php", "expect": {"ops": ["inlinedFunction"], "notOps": []}}

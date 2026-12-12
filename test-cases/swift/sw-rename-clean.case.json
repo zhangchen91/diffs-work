@@ -1,0 +1,1 @@
+{"name": "sw-rename-clean", "kind": "code", "before": "sw-rename-clean.before.swift", "after": "sw-rename-clean.after.swift", "expect": {"ops": ["renamed"], "notOps": []}}

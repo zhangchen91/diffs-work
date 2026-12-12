@@ -1,0 +1,1 @@
+{"name": "jsx-subcomponent", "kind": "code", "before": "jsx-subcomponent.before.tsx", "after": "jsx-subcomponent.after.tsx", "expect": {"ops": ["extractedFunction"], "notOps": []}}

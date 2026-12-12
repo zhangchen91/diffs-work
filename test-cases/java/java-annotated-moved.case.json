@@ -1,0 +1,1 @@
+{"name": "java-annotated-moved", "kind": "code", "before": "java-annotated-moved.before.java", "after": "java-annotated-moved.after.java", "expect": {"ops": ["moved"], "notOps": []}}

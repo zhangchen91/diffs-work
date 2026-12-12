@@ -1,0 +1,1 @@
+{"name": "go-init-insert-first", "kind": "code", "before": "go-init-insert-first.before.go", "after": "go-init-insert-first.after.go", "expect": {"ops": ["moved"], "notOps": []}}

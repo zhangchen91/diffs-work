@@ -1,0 +1,1 @@
+{"name": "php-extract-from-closure", "kind": "code", "before": "php-extract-from-closure.before.php", "after": "php-extract-from-closure.after.php", "expect": {"ops": ["extractedFunction"], "notOps": []}}

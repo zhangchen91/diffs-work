@@ -1,0 +1,1 @@
+{"name": "sym-php-statements-across", "kind": "code", "before": "sym-php-statements-across.before.php", "after": "sym-php-statements-across.after.php", "expect": {"ops": ["moved", "movedWithEdit"], "notOps": []}}

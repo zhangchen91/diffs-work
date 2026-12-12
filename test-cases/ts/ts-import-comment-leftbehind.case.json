@@ -1,0 +1,1 @@
+{"name": "ts-import-comment-leftbehind", "kind": "code", "before": "ts-import-comment-leftbehind.before.ts", "after": "ts-import-comment-leftbehind.after.ts", "expect": {"ops": ["movedWithEdit"], "notOps": []}}

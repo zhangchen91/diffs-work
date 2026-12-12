@@ -1,0 +1,1 @@
+{"name": "sym-ruby-added-two", "kind": "code", "before": "sym-ruby-added-two.before.rb", "after": "sym-ruby-added-two.after.rb", "expect": {"ops": ["added"], "notOps": []}}

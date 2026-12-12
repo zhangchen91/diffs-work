@@ -1,0 +1,1 @@
+{"name": "java-static-helper-between-classes", "kind": "code", "before": "java-static-helper-between-classes.before.java", "after": "java-static-helper-between-classes.after.java", "expect": {"ops": ["moved"], "notOps": []}}

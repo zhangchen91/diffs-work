@@ -1,0 +1,1 @@
+{"name": "sw-doc-comment-move", "kind": "code", "before": "sw-doc-comment-move.before.swift", "after": "sw-doc-comment-move.after.swift", "expect": {"ops": ["moved"], "notOps": []}}

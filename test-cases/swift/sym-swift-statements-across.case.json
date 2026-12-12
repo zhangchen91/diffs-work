@@ -1,0 +1,1 @@
+{"name": "sym-swift-statements-across", "kind": "code", "before": "sym-swift-statements-across.before.swift", "after": "sym-swift-statements-across.after.swift", "expect": {"ops": ["moved", "movedWithEdit"], "notOps": []}}

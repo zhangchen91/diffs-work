@@ -1,0 +1,1 @@
+{"name": "rs-lifetime-split", "kind": "code", "before": "rs-lifetime-split.before.rs", "after": "rs-lifetime-split.after.rs", "expect": {"ops": ["reformatted"], "notOps": []}}

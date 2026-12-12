@@ -1,0 +1,1 @@
+{"name": "sym-go-added-two", "kind": "code", "before": "sym-go-added-two.before.go", "after": "sym-go-added-two.after.go", "expect": {"ops": ["added"], "notOps": []}}

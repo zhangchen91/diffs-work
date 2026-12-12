@@ -1,0 +1,1 @@
+{"name": "java-move-hides-edit", "kind": "code", "before": "java-move-hides-edit.before.java", "after": "java-move-hides-edit.after.java", "expect": {"ops": ["moved"], "notOps": []}}

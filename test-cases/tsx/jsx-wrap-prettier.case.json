@@ -1,0 +1,1 @@
+{"name": "jsx-wrap-prettier", "kind": "code", "before": "jsx-wrap-prettier.before.tsx", "after": "jsx-wrap-prettier.after.tsx", "expect": {"ops": ["reformatted"], "notOps": []}}

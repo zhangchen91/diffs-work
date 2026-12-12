@@ -1,0 +1,1 @@
+{"name": "sym-swift-edit", "kind": "code", "before": "sym-swift-edit.before.swift", "after": "sym-swift-edit.after.swift", "expect": {"ops": ["edited"], "notOps": []}}
