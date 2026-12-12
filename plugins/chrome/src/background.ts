@@ -1,5 +1,5 @@
 import { engineFromWasm } from "@diffs/engine-bundle";
-import { hubRows } from "@diffs/diff-ui";
+import { hubRows } from "@diffs/diff-ui-hub";
 /**
  * diffs.work — MV3 service worker.
  *

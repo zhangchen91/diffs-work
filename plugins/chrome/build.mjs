@@ -28,6 +28,7 @@ const ALIAS = {
   "@diffs/diff-core": path.join(ROOT, "../../packages/diff-core/src/index.ts"),
   "@diffs/engine-bundle": path.join(ROOT, "../../packages/engine-bundle/src/index.ts"),
   "@diffs/diff-ui": path.join(ROOT, "../../packages/diff-ui/src/index.ts"),
+  "@diffs/diff-ui-hub": path.join(ROOT, "../../packages/diff-ui/src/lib/github-hub.ts"),
 };
 await build({
   entryPoints: [path.join(ROOT, "src/background.ts")],
