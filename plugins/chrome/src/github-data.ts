@@ -62,7 +62,7 @@ function inlineChars(before: string, after: string): Array<{ text: string; op: "
 }
 
 const STYLE = `
-.diffs-work-data{max-width:100%;margin:12px 0;border:1px solid #30363d;border-radius:6px;overflow:hidden;background:#0d1117;color:#e6edf3;font:12px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.diffs-work-data{position:sticky;top:64px;z-index:999;max-height:70vh;overflow:auto;box-shadow:0 8px 24px rgba(0,0,0,.6);max-width:100%;margin:12px 0;border:1px solid #30363d;border-radius:6px;overflow:hidden;background:#0d1117;color:#e6edf3;font:12px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 .diffs-work-data header{padding:8px 12px;background:#161b22;border-bottom:1px solid #30363d;font-weight:600}
 .diffs-work-data table{border-collapse:collapse;width:100%}
 .diffs-work-data td{padding:0 10px;white-space:pre-wrap;vertical-align:top}
@@ -175,7 +175,17 @@ export async function renderDataPanel(documentRef: Document, captured?: string |
         fillHtml(cell, adds[i].html, after, parts);
         const note = doc.createElement("span");
         note.className = "note";
-        note.textContent = before.trim() === after.trim() ? "moved" : /^[A-Za-z_$][\w$]*$/.test(before.trim()) ? "renamed" : "";
+        const ta = before.trim().split(/\s+/), tb = after.trim().split(/\s+/);
+        let label = "";
+        if (before.trim() === after.trim()) label = "moved";
+        else if (ta.length === tb.length) {
+          const diff = ta.map((t, i) => (t === tb[i] ? null : [t, tb[i]] as const)).filter(Boolean);
+          if (diff.length === 1) {
+            const [x, y] = diff[0]!;
+            if (/^[A-Za-z_$][\w$]*$/.test(x) && /^[A-Za-z_$][\w$]*$/.test(y)) label = "renamed";
+          }
+        }
+        note.textContent = label;
         cell.appendChild(note);
         tr.append(no, cell);
         table.appendChild(tr);
@@ -208,7 +218,9 @@ export async function renderDataPanel(documentRef: Document, captured?: string |
     flush();
     panel.appendChild(table);
   }
-  const anchor = doc.querySelector("table.diff-table");
-  (anchor?.parentNode ?? doc.body).insertBefore(panel, anchor ?? null);
+  // Put the single-column view at the top of the commit, not after GitHub's virtualised
+  // file list (which starts hundreds of thousands of pixels down the page).
+  const anchor = doc.querySelector("react-app") ?? doc.querySelector("main") ?? doc.body;
+  anchor.insertBefore(panel, anchor.firstChild);
   return entries.length;
 }
