@@ -60,8 +60,9 @@ import { GITHUB_STYLES, annotateGithubDiff, isGithubDiffPage } from "./github-di
     const run = (): void => {
       try {
         annotateGithubDiff(document);
-      } catch {
-        // A page whose markup this version does not recognise must not break the page.
+      } catch (e) {
+        // One unrecognised row must not stop the other rows from being marked.
+        console.warn("diffs.work: annotation pass skipped", e);
       }
     };
     run();

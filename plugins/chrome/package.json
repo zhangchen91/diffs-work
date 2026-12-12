@@ -1,6 +1,6 @@
 {
   "name": "@diffswork/chrome-extension",
-  "version": "0.1.0",
+  "version": "0.1.2",
   "private": false,
   "description": "diffs.work browser extension (MV3): right-click two links or two text selections to compare them locally.",
   "type": "module",

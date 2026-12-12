@@ -235,6 +235,15 @@ function paintInline(cell: HTMLElement, before: string, after: string, note: str
       run += node.data[k];
     }
     flush();
+    // A deletion at the very end of the line has no character to attach to inside this text
+    // node; append it after the last one. Without this, trailing deletions silently vanish.
+    const tail = dels.get(offset + len);
+    if (tail) {
+      const mark = document.createElement("span");
+      mark.className = "diffs-work-del";
+      mark.textContent = tail;
+      frag.appendChild(mark);
+    }
     node.parentNode?.replaceChild(frag, node);
     offset += len;
   }
@@ -303,7 +312,12 @@ export function annotateGithubDiff(doc: Document): number {
     // characters tinted. GitHub's separate −/+ rows stay in the DOM but the removed one is hidden
     // so the reader sees the same inline edit as the site instead of two unrelated lines.
 
-    paintInline(after, pair.removed[0].text, pair.added[0].text, noteFor(pair.removed[0].text, pair.added[0].text));
+    try {
+      paintInline(after, pair.removed[0].text, pair.added[0].text, noteFor(pair.removed[0].text, pair.added[0].text));
+    } catch (e) {
+      // A row GitHub renders in an unexpected shape must not hide every other row.
+      console.warn("diffs.work: skipped one inline row", e);
+    }
     // Remove the old half outright: GitHub's own `display: table-row` beats an inline style on
     // some pages, which left both rows painted and defeated the single-row edit.
     pair.removed[0].element.remove?.();

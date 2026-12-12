@@ -340,3 +340,24 @@ test("inline painting keeps code font and appends a gray operation note", async 
   assert.match(GITHUB_STYLES, /\.diffs-work-ins\{[^}]*font:inherit/);
   assert.match(GITHUB_STYLES, /\.diffs-work-note\{[^}]*color:#6a737d/);
 });
+
+test("a deletion at the end of the line is still painted", async () => {
+  const { document: doc } = makeDom();
+  globalThis.document = doc;
+  const { annotateGithubDiff } = await load("github-diff.ts");
+  const row = (side, text) => {
+    const tr = doc.createElement("tr");
+    tr.className = "diff-line-row";
+    tr.append(githubCell(doc, side, text));
+    return tr;
+  };
+  const table = doc.createElement("table");
+  table.append(row("old", "-const abc;"), row("new", "+const ab;"));
+  doc.body.appendChild(table);
+  assert.equal(annotateGithubDiff(doc), 1);
+  assert.deepEqual(
+    doc.querySelectorAll("span.diffs-work-del").map((n) => n.textContent),
+    ["c"],
+    "the trailing character is struck rather than silently dropped",
+  );
+});
