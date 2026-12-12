@@ -1,0 +1,1 @@
+{"name": "sym-tsx-edit", "kind": "code", "before": "sym-tsx-edit.before.tsx", "after": "sym-tsx-edit.after.tsx", "expect": {"ops": ["edited"], "notOps": []}}

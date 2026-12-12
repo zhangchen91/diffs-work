@@ -1,0 +1,1 @@
+{"name": "rb-public-move-within", "kind": "code", "before": "rb-public-move-within.before.rb", "after": "rb-public-move-within.after.rb", "expect": {"ops": ["moved"], "notOps": []}}

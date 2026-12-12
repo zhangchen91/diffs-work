@@ -1,0 +1,1 @@
+{"name": "java-rename-hides-edit", "kind": "code", "before": "java-rename-hides-edit.before.java", "after": "java-rename-hides-edit.after.java", "expect": {"ops": ["renamed"], "notOps": []}}

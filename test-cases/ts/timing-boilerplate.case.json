@@ -1,0 +1,1 @@
+{"name": "timing-boilerplate", "kind": "code", "before": "timing-boilerplate.before.ts", "after": "timing-boilerplate.after.ts", "expect": {"ops": ["extractedFunction"], "notOps": []}}

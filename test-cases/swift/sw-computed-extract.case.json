@@ -1,0 +1,1 @@
+{"name": "sw-computed-extract", "kind": "code", "before": "sw-computed-extract.before.swift", "after": "sw-computed-extract.after.swift", "expect": {"ops": ["extractedFunction"], "notOps": []}}

@@ -1,0 +1,1 @@
+{"name": "sym-tsx-statements-across", "kind": "code", "before": "sym-tsx-statements-across.before.tsx", "after": "sym-tsx-statements-across.after.tsx", "expect": {"ops": ["moved", "movedWithEdit"], "notOps": []}}

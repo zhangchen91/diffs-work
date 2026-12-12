@@ -1,0 +1,1 @@
+{"name": "ts-crlf-file", "kind": "code", "before": "ts-crlf-file.before.ts", "after": "ts-crlf-file.after.ts", "expect": {"ops": ["reformatted", "reformatted", "reformatted"], "notOps": []}}

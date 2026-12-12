@@ -1,0 +1,1 @@
+{"name": "rename-input-name", "kind": "code", "before": "rename-input-name.before.ts", "after": "rename-input-name.after.ts", "expect": {"ops": ["renamed"], "notOps": []}}

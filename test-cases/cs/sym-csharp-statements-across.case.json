@@ -1,0 +1,1 @@
+{"name": "sym-csharp-statements-across", "kind": "code", "before": "sym-csharp-statements-across.before.cs", "after": "sym-csharp-statements-across.after.cs", "expect": {"ops": ["moved", "movedWithEdit"], "notOps": []}}

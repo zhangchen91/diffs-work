@@ -1,0 +1,1 @@
+{"name": "rb-brace-to-do", "kind": "code", "before": "rb-brace-to-do.before.rb", "after": "rb-brace-to-do.after.rb", "expect": {"ops": ["reformatted"], "notOps": []}}

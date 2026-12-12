@@ -1,0 +1,1 @@
+{"name": "dec-swap-methods", "kind": "code", "before": "dec-swap-methods.before.ts", "after": "dec-swap-methods.after.ts", "expect": {"ops": ["movedWithEdit"], "notOps": []}}

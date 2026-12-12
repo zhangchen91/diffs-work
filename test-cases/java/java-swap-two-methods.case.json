@@ -1,0 +1,1 @@
+{"name": "java-swap-two-methods", "kind": "code", "before": "java-swap-two-methods.before.java", "after": "java-swap-two-methods.after.java", "expect": {"ops": ["moved"], "notOps": []}}

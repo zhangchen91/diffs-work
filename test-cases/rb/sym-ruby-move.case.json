@@ -1,0 +1,1 @@
+{"name": "sym-ruby-move", "kind": "code", "before": "sym-ruby-move.before.rb", "after": "sym-ruby-move.after.rb", "expect": {"ops": ["moved"], "notOps": []}}

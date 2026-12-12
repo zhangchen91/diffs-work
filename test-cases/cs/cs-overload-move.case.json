@@ -1,0 +1,1 @@
+{"name": "cs-overload-move", "kind": "code", "before": "cs-overload-move.before.cs", "after": "cs-overload-move.after.cs", "expect": {"ops": ["moved"], "notOps": []}}

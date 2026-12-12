@@ -1,0 +1,1 @@
+{"name": "sym-typescript-move", "kind": "code", "before": "sym-typescript-move.before.ts", "after": "sym-typescript-move.after.ts", "expect": {"ops": ["moved"], "notOps": []}}

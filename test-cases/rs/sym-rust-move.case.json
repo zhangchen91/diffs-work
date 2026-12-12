@@ -1,0 +1,1 @@
+{"name": "sym-rust-move", "kind": "code", "before": "sym-rust-move.before.rs", "after": "sym-rust-move.after.rs", "expect": {"ops": ["moved"], "notOps": []}}

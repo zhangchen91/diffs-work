@@ -1,0 +1,1 @@
+{"name": "sw-rename-hides-edit", "kind": "code", "before": "sw-rename-hides-edit.before.swift", "after": "sw-rename-hides-edit.after.swift", "expect": {"ops": ["renamed"], "notOps": []}}

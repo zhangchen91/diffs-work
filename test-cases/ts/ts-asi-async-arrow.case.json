@@ -1,0 +1,1 @@
+{"name": "ts-asi-async-arrow", "kind": "code", "before": "ts-asi-async-arrow.before.ts", "after": "ts-asi-async-arrow.after.ts", "expect": {"ops": ["reformatted"], "notOps": []}}

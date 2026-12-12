@@ -1,0 +1,617 @@
+{
+  "hunks": [
+    {
+      "operation": "move",
+      "beforeStart": 32,
+      "beforeEnd": 34,
+      "afterStart": 4,
+      "afterEnd": 6,
+      "lines": [
+        {
+          "kind": "move",
+          "oldNo": 32,
+          "newNo": 4,
+          "text": "export function roundCents(value: number): number {",
+          "segments": null,
+          "moveFrom": {
+            "start": 32,
+            "end": 34
+          },
+          "moveTo": {
+            "start": 4,
+            "end": 6
+          }
+        },
+        {
+          "kind": "move",
+          "oldNo": 33,
+          "newNo": 5,
+          "text": "    return Math.round(value * 100) / 100;",
+          "segments": null,
+          "moveFrom": {
+            "start": 32,
+            "end": 34
+          },
+          "moveTo": {
+            "start": 4,
+            "end": 6
+          }
+        },
+        {
+          "kind": "move",
+          "oldNo": 34,
+          "newNo": 6,
+          "text": "}",
+          "segments": null,
+          "moveFrom": {
+            "start": 32,
+            "end": 34
+          },
+          "moveTo": {
+            "start": 4,
+            "end": 6
+          }
+        }
+      ]
+    },
+    {
+      "operation": "move",
+      "beforeStart": 4,
+      "beforeEnd": 4,
+      "afterStart": 8,
+      "afterEnd": 8,
+      "lines": [
+        {
+          "kind": "move",
+          "oldNo": 4,
+          "newNo": 8,
+          "text": "export function invoiceTotal(invoice: Invoice): number {",
+          "segments": null,
+          "moveFrom": {
+            "start": 4,
+            "end": 4
+          },
+          "moveTo": {
+            "start": 8,
+            "end": 8
+          }
+        }
+      ]
+    },
+    {
+      "operation": "move",
+      "beforeStart": 23,
+      "beforeEnd": 30,
+      "afterStart": 27,
+      "afterEnd": 34,
+      "lines": [
+        {
+          "kind": "move",
+          "oldNo": 23,
+          "newNo": 27,
+          "text": "}",
+          "segments": null,
+          "moveFrom": {
+            "start": 23,
+            "end": 30
+          },
+          "moveTo": {
+            "start": 27,
+            "end": 34
+          }
+        },
+        {
+          "kind": "move",
+          "oldNo": 24,
+          "newNo": 28,
+          "text": "",
+          "segments": null,
+          "moveFrom": {
+            "start": 23,
+            "end": 30
+          },
+          "moveTo": {
+            "start": 27,
+            "end": 34
+          }
+        },
+        {
+          "kind": "move",
+          "oldNo": 25,
+          "newNo": 29,
+          "text": "export function formatLine(item: LineItem): string {",
+          "segments": null,
+          "moveFrom": {
+            "start": 23,
+            "end": 30
+          },
+          "moveTo": {
+            "start": 27,
+            "end": 34
+          }
+        },
+        {
+          "kind": "move",
+          "oldNo": 26,
+          "newNo": 30,
+          "text": "  const lineTotal= item.unitPrice * item.quantity;",
+          "segments": null,
+          "moveFrom": {
+            "start": 23,
+            "end": 30
+          },
+          "moveTo": {
+            "start": 27,
+            "end": 34
+          }
+        },
+        {
+          "kind": "move",
+          "oldNo": 27,
+          "newNo": 31,
+          "text": "  label = item.sku.padEnd(10);",
+          "segments": null,
+          "moveFrom": {
+            "start": 23,
+            "end": 30
+          },
+          "moveTo": {
+            "start": 27,
+            "end": 34
+          }
+        },
+        {
+          "kind": "move",
+          "oldNo": 28,
+          "newNo": 32,
+          "text": "  ",
+          "segments": null,
+          "moveFrom": {
+            "start": 23,
+            "end": 30
+          },
+          "moveTo": {
+            "start": 27,
+            "end": 34
+          }
+        },
+        {
+          "kind": "move",
+          "oldNo": 29,
+          "newNo": 33,
+          "text": "  return `${label} ${item.quantity} x ${lineTotal.toFixed(2)}`;",
+          "segments": null,
+          "moveFrom": {
+            "start": 23,
+            "end": 30
+          },
+          "moveTo": {
+            "start": 27,
+            "end": 34
+          }
+        },
+        {
+          "kind": "move",
+          "oldNo": 30,
+          "newNo": 34,
+          "text": "}",
+          "segments": null,
+          "moveFrom": {
+            "start": 23,
+            "end": 30
+          },
+          "moveTo": {
+            "start": 27,
+            "end": 34
+          }
+        }
+      ]
+    },
+    {
+      "operation": "update",
+      "beforeStart": 2,
+      "beforeEnd": 29,
+      "afterStart": 2,
+      "afterEnd": 33,
+      "lines": [
+        {
+          "kind": "ctx",
+          "oldNo": 1,
+          "newNo": 1,
+          "text": "import type { Customer, Invoice, LineItem } from './types';",
+          "segments": null
+        },
+        {
+          "kind": "upd-del",
+          "oldNo": 2,
+          "newNo": null,
+          "text": "const TAX_RATE = 0.08;",
+          "segments": [
+            {
+              "op": "same",
+              "text": "const TAX_RATE = 0.08"
+            },
+            {
+              "op": "same",
+              "text": ";"
+            }
+          ]
+        },
+        {
+          "kind": "upd-ins",
+          "oldNo": null,
+          "newNo": 2,
+          "text": "const TAX_RATE = 0.0825;",
+          "segments": [
+            {
+              "op": "same",
+              "text": "const TAX_RATE = 0.08"
+            },
+            {
+              "op": "ins",
+              "text": "25"
+            },
+            {
+              "op": "same",
+              "text": ";"
+            }
+          ]
+        },
+        {
+          "kind": "ctx",
+          "oldNo": 3,
+          "newNo": 7,
+          "text": "",
+          "segments": null
+        },
+        {
+          "kind": "ctx",
+          "oldNo": 4,
+          "newNo": 8,
+          "text": "export function invoiceTotal(invoice: Invoice): number {",
+          "segments": null
+        },
+        {
+          "kind": "del",
+          "oldNo": 5,
+          "newNo": null,
+          "text": "  let subtotal = 0;",
+          "segments": null
+        },
+        {
+          "kind": "ins",
+          "oldNo": null,
+          "newNo": 9,
+          "text": "  let subtotal = sumItems(invoice.items);",
+          "segments": null
+        },
+        {
+          "kind": "del",
+          "oldNo": 6,
+          "newNo": null,
+          "text": "  for (const item of invoice.items) {",
+          "segments": null
+        },
+        {
+          "kind": "del",
+          "oldNo": 7,
+          "newNo": null,
+          "text": "    subtotal += item.unitPrice * item.quantity;",
+          "segments": null
+        },
+        {
+          "kind": "del",
+          "oldNo": 8,
+          "newNo": null,
+          "text": "  }",
+          "segments": null
+        },
+        {
+          "kind": "ctx",
+          "oldNo": 9,
+          "newNo": 10,
+          "text": "  const discount = discountFor(invoice.customer, subtotal);",
+          "segments": null
+        },
+        {
+          "kind": "del",
+          "oldNo": 10,
+          "newNo": null,
+          "text": "  auditSubtotal(invoice, subtotal);",
+          "segments": null
+        },
+        {
+          "kind": "ins",
+          "oldNo": null,
+          "newNo": 11,
+          "text": "  const stamp = new Date().toISOString();",
+          "segments": null
+        },
+        {
+          "kind": "del",
+          "oldNo": 11,
+          "newNo": null,
+          "text": "",
+          "segments": null
+        },
+        {
+          "kind": "ins",
+          "oldNo": null,
+          "newNo": 12,
+          "text": "  console.info(`[${stamp}] ${invoice.id} subtotal ${subtotal.toFixed(2)}`);",
+          "segments": null
+        },
+        {
+          "kind": "ctx",
+          "oldNo": 12,
+          "newNo": 13,
+          "text": "  return roundCents((subtotal - discount) * (1 + TAX_RATE));",
+          "segments": null
+        },
+        {
+          "kind": "ctx",
+          "oldNo": 13,
+          "newNo": 14,
+          "text": "}",
+          "segments": null
+        },
+        {
+          "kind": "ctx",
+          "oldNo": 14,
+          "newNo": 15,
+          "text": "",
+          "segments": null
+        },
+        {
+          "kind": "ctx",
+          "oldNo": 15,
+          "newNo": 16,
+          "text": "function discountFor(customer: Customer, subtotal: number): number {",
+          "segments": null
+        },
+        {
+          "kind": "ctx",
+          "oldNo": 16,
+          "newNo": 17,
+          "text": "  if (customer.tier !== 'gold') return 0;",
+          "segments": null
+        },
+        {
+          "kind": "upd-del",
+          "oldNo": 17,
+          "newNo": null,
+          "text": "    return subtotal * 0.1;",
+          "segments": [
+            {
+              "op": "same",
+              "text": "    return subtotal * 0.1"
+            },
+            {
+              "op": "same",
+              "text": ";"
+            }
+          ]
+        },
+        {
+          "kind": "upd-ins",
+          "oldNo": null,
+          "newNo": 18,
+          "text": "    return subtotal * 0.12;",
+          "segments": [
+            {
+              "op": "same",
+              "text": "    return subtotal * 0.1"
+            },
+            {
+              "op": "ins",
+              "text": "2"
+            },
+            {
+              "op": "same",
+              "text": ";"
+            }
+          ]
+        },
+        {
+          "kind": "ctx",
+          "oldNo": 18,
+          "newNo": 19,
+          "text": "}",
+          "segments": null
+        },
+        {
+          "kind": "ctx",
+          "oldNo": 19,
+          "newNo": 20,
+          "text": "",
+          "segments": null
+        },
+        {
+          "kind": "del",
+          "oldNo": 20,
+          "newNo": null,
+          "text": "function auditSubtotal(invoice: Invoice, subtotal: number): void {",
+          "segments": null
+        },
+        {
+          "kind": "ins",
+          "oldNo": null,
+          "newNo": 21,
+          "text": "function sumItems(items: LineItem):number {",
+          "segments": null
+        },
+        {
+          "kind": "del",
+          "oldNo": 21,
+          "newNo": null,
+          "text": "  const stamp = new Date().toISOString();",
+          "segments": null
+        },
+        {
+          "kind": "ins",
+          "oldNo": null,
+          "newNo": 22,
+          "text": "  let subtotal = 0;",
+          "segments": null
+        },
+        {
+          "kind": "del",
+          "oldNo": 22,
+          "newNo": null,
+          "text": "  console.info(`[${stamp}] ${invoice.id} subtotal ${subtotal.toFixed(2)}`);",
+          "segments": null
+        },
+        {
+          "kind": "ins",
+          "oldNo": null,
+          "newNo": 23,
+          "text": "  for (const item of items) {",
+          "segments": null
+        },
+        {
+          "kind": "ins",
+          "oldNo": null,
+          "newNo": 24,
+          "text": "    subtotal += item.unitPrice * item.quantity;",
+          "segments": null
+        },
+        {
+          "kind": "ins",
+          "oldNo": null,
+          "newNo": 25,
+          "text": "  }",
+          "segments": null
+        },
+        {
+          "kind": "ins",
+          "oldNo": null,
+          "newNo": 26,
+          "text": "  return subtotal",
+          "segments": null
+        },
+        {
+          "kind": "ctx",
+          "oldNo": 23,
+          "newNo": 27,
+          "text": "}",
+          "segments": null
+        },
+        {
+          "kind": "ctx",
+          "oldNo": 24,
+          "newNo": 28,
+          "text": "",
+          "segments": null
+        },
+        {
+          "kind": "ctx",
+          "oldNo": 25,
+          "newNo": 29,
+          "text": "export function formatLine(item: LineItem): string {",
+          "segments": null
+        },
+        {
+          "kind": "upd-del",
+          "oldNo": 26,
+          "newNo": null,
+          "text": "  const amt= item.unitPrice * item.quantity;",
+          "segments": [
+            {
+              "op": "same",
+              "text": "  const "
+            },
+            {
+              "op": "del",
+              "text": "amt"
+            },
+            {
+              "op": "same",
+              "text": "= item.unitPrice * item.quantity;"
+            }
+          ]
+        },
+        {
+          "kind": "upd-ins",
+          "oldNo": null,
+          "newNo": 30,
+          "text": "  const lineTotal= item.unitPrice * item.quantity;",
+          "segments": [
+            {
+              "op": "same",
+              "text": "  const "
+            },
+            {
+              "op": "ins",
+              "text": "lineTotal"
+            },
+            {
+              "op": "same",
+              "text": "= item.unitPrice * item.quantity;"
+            }
+          ]
+        },
+        {
+          "kind": "ctx",
+          "oldNo": 27,
+          "newNo": 31,
+          "text": "  label = item.sku.padEnd(10);",
+          "segments": null
+        },
+        {
+          "kind": "ctx",
+          "oldNo": 28,
+          "newNo": 32,
+          "text": "  ",
+          "segments": null
+        },
+        {
+          "kind": "upd-del",
+          "oldNo": 29,
+          "newNo": null,
+          "text": "  return `${label} ${item.quantity} x ${amt.toFixed(2)}`;",
+          "segments": [
+            {
+              "op": "same",
+              "text": "  return `${label} ${item.quantity} x ${"
+            },
+            {
+              "op": "del",
+              "text": "amt"
+            },
+            {
+              "op": "same",
+              "text": ".toFixed(2)}`;"
+            }
+          ]
+        },
+        {
+          "kind": "upd-ins",
+          "oldNo": null,
+          "newNo": 33,
+          "text": "  return `${label} ${item.quantity} x ${lineTotal.toFixed(2)}`;",
+          "segments": [
+            {
+              "op": "same",
+              "text": "  return `${label} ${item.quantity} x ${"
+            },
+            {
+              "op": "ins",
+              "text": "lineTotal"
+            },
+            {
+              "op": "same",
+              "text": ".toFixed(2)}`;"
+            }
+          ]
+        },
+        {
+          "kind": "ctx",
+          "oldNo": 30,
+          "newNo": 34,
+          "text": "}",
+          "segments": null
+        }
+      ]
+    }
+  ]
+}
