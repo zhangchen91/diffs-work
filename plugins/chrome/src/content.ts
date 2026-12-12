@@ -14,12 +14,14 @@
  */
 import { showPanel } from "./inline-panel";
 import { GITHUB_STYLES, annotateGithubDiff, isGithubDiffPage } from "./github-diff";
+import { renderDataPanel } from "./github-data";
+
 
 (() => {
   const state: { selections: string[] } = { selections: [] };
   // A marker in the page the script is running on, so a test can tell "the script never loaded"
   // from "the script loaded and the panel failed". The message API gives neither answer.
-  document.documentElement.setAttribute("data-diffs-work", "1");
+  document.documentElement?.setAttribute("data-diffs-work", "1");
 
   document.addEventListener("mouseup", () => {
     const text = String(window.getSelection?.() ?? "").trim();
@@ -55,11 +57,12 @@ import { GITHUB_STYLES, annotateGithubDiff, isGithubDiffPage } from "./github-di
   if (isGithubDiffPage(location.href)) {
     const style = document.createElement("style");
     style.textContent = GITHUB_STYLES;
-    (document.head ?? document.documentElement).appendChild(style);
+    (document.head ?? document.documentElement)?.appendChild(style);
 
     const run = (): void => {
       try {
         annotateGithubDiff(document);
+        void renderDataPanel(document);
       } catch (e) {
         // One unrecognised row must not stop the other rows from being marked.
         console.warn("diffs.work: annotation pass skipped", e);
