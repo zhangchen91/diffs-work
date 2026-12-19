@@ -1,6 +1,4 @@
 class Rect
-  def area = width * height
-
   def width
     @w
   end
@@ -8,4 +6,6 @@ class Rect
   def height
     @h
   end
+
+  def area = width * height
 end

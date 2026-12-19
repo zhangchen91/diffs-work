@@ -1,14 +1,9 @@
-async function notifyReviewers(form: FormValues) {
+export async function onSubmit(form: FormValues) {
   try {
-    await mailer.send(form.reviewers, 'review-requested');
+    await api.saveDraft(form);
   } catch (err) {
     logger.error(err);
-    toast.error('Could not notify reviewers');
+    toast.error('Could not save draft');
   }
-}
-
-export async function onSubmit(form: FormValues) {
-  await api.saveDraft(form);
-  await notifyReviewers(form);
   router.push('/drafts');
 }

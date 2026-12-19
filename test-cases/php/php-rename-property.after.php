@@ -1,15 +1,15 @@
 <?php
 class Counter
 {
-    private int $count = 0;
+    private int $total = 0;
 
     public function increment(): void
     {
-        $this->count++;
+        $this->total++;
     }
 
     public function value(): int
     {
-        return $this->count;
+        return $this->total;
     }
 }

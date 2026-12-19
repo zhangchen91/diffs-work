@@ -1,9 +1,12 @@
-export function Modal({ onClose, children }: Props) {
-  const [width, setWidth] = useState(window.innerWidth);
+function useEscape(onClose: () => void) {
   useEffect(() => {
-    const handler = () => setWidth(window.innerWidth);
-    window.addEventListener('resize', handler);
-    return () => window.removeEventListener('resize', handler);
-  }, []);
-  return <div className={width < 600 ? 'sheet' : 'dialog'}>{children}</div>;
+    const handler = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    window.addEventListener('keydown', handler);
+    return () => window.removeEventListener('keydown', handler);
+  }, [onClose]);
+}
+
+export function Modal({ onClose, children }: Props) {
+  useEscape(onClose);
+  return <div className="dialog">{children}</div>;
 }

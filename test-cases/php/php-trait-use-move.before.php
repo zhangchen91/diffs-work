@@ -1,11 +1,11 @@
 <?php
 class Post extends Model
 {
-    protected $table = 'posts';
-
     use HasFactory, SoftDeletes {
         SoftDeletes::restore insteadof HasFactory;
     }
+
+    protected $table = 'posts';
 
     public function author()
     {

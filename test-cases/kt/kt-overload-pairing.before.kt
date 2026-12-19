@@ -1,6 +1,11 @@
 package demo
 
 class Vec(var x: Double, var y: Double) {
+    fun scale(by: Double) {
+        x *= by
+        y *= by
+    }
+
     fun length(): Double {
         val sq = x * x + y * y
         return Math.sqrt(sq)
@@ -12,11 +17,6 @@ class Vec(var x: Double, var y: Double) {
     }
 
     fun scale(by: Int) {
-        x *= by.toDouble()
-        y *= by.toDouble()
-    }
-
-    fun scale(by: Double) {
         x *= by
         y *= by
     }

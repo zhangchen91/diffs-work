@@ -2,16 +2,16 @@ public class Report
 {
     public string Render(int[] values)
     {
-        var header = FormatHeader(values.Length);
+        var header = BuildHeader(values.Length);
         return header + string.Join(",", values);
     }
 
     public string RenderEmpty()
     {
-        return FormatHeader(0);
+        return BuildHeader(0);
     }
 
-    private static string FormatHeader(int count)
+    private static string BuildHeader(int count)
     {
         return $"{count} values: ";
     }

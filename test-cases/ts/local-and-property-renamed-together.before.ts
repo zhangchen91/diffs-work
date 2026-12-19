@@ -1,4 +1,4 @@
 export function greet(user: User) {
-  const label = user.label.trim();
-  return `Hello ${label}`;
+  const name = user.name.trim();
+  return `Hello ${name}`;
 }

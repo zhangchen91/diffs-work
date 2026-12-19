@@ -7,7 +7,7 @@ class Calc {
 
     fun two(a: Int): Int {
         val b2 = a * 2
-        val c2 = b2 + 2
+        val c2 = b2 + 20
         return c2 - 1
     }
 

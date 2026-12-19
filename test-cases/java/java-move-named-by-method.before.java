@@ -5,6 +5,10 @@ public class Order {
     this.amount = amount;
   }
 
+  public double tax() {
+    return amount * 0.2;
+  }
+
   public String describe() {
     StringBuilder sb = new StringBuilder();
     sb.append("Order of ");
@@ -12,9 +16,5 @@ public class Order {
     sb.append(" with tax ");
     sb.append(tax());
     return sb.toString();
-  }
-
-  public double tax() {
-    return amount * 0.2;
   }
 }

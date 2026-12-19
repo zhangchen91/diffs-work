@@ -1,14 +1,14 @@
 export class Calc {
-  one(a: number): number {
-    const b1 = a * 1;
-    const c1 = b1 + 1;
-    return c1 - 1;
-  }
-
   two(a: number): number {
     const b2 = a * 2;
     const c2 = b2 + 2;
     return c2 - 1;
+  }
+
+  one(a: number): number {
+    const b1 = a * 1;
+    const c1 = b1 + 1;
+    return c1 - 1;
   }
 
   three(a: number): number {

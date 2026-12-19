@@ -1,4 +1,3 @@
 function f() {
-  throw
-  e;
+  throw e;
 }

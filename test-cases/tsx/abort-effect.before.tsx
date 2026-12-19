@@ -1,14 +1,9 @@
-function usePosts(id: string) {
-  const [posts, setPosts] = useState<Post[]>([]);
+export function Profile({ id }: { id: string }) {
+  const [user, setUser] = useState<User>();
   useEffect(() => {
     const ctrl = new AbortController();
-    fetch(`/api/users/${id}/posts`, { signal: ctrl.signal }).then((r) => r.json()).then(setPosts);
+    fetch(`/api/users/${id}`, { signal: ctrl.signal }).then((r) => r.json()).then(setUser);
     return () => ctrl.abort();
   }, [id]);
-  return posts;
-}
-
-export function Profile({ id, user }: { id: string; user: User }) {
-  const posts = usePosts(id);
-  return <h1>{user.name} ({posts.length})</h1>;
+  return <h1>{user?.name}</h1>;
 }

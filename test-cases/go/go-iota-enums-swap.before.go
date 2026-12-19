@@ -2,13 +2,13 @@ package p
 
 const (
 	_ = iota
-	Small
-	Large
-	Huge
+	Red
+	Green
 )
 
 const (
 	_ = iota
-	Red
-	Green
+	Small
+	Large
+	Huge
 )

@@ -1,4 +1,4 @@
-export function f(width: number, height: number) {
-  const area = width * height;
-  return area + width + height;
+export function f(w: number, h: number) {
+  const area = w * h;
+  return area + w + h;
 }

@@ -1,4 +1,4 @@
 def warn(message)
-  log(message)
+  log message
   true
 end

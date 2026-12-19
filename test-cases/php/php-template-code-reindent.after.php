@@ -1,8 +1,8 @@
 <div>
 <?php
 if ($user) {
-$name = $user->name;
-echo $name;
+    $name = $user->name;
+    echo $name;
 }
 ?>
 </div>
