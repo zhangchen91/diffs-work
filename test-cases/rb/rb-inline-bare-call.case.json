@@ -1,0 +1,1 @@
+{"name": "rb-inline-bare-call", "kind": "code", "before": "rb-inline-bare-call.before.rb", "after": "rb-inline-bare-call.after.rb", "expect": {"ops": ["inlinedFunction"], "notOps": []}}

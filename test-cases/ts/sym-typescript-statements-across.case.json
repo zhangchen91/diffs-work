@@ -1,0 +1,1 @@
+{"name": "sym-typescript-statements-across", "kind": "code", "before": "sym-typescript-statements-across.before.ts", "after": "sym-typescript-statements-across.after.ts", "expect": {"ops": ["moved", "movedWithEdit"], "notOps": []}}

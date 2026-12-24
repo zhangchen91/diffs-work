@@ -1,0 +1,1 @@
+{"name": "cs-brace-block-ns", "kind": "code", "before": "cs-brace-block-ns.before.cs", "after": "cs-brace-block-ns.after.cs", "expect": {"ops": ["moved"], "notOps": []}}

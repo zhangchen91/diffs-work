@@ -1,0 +1,1 @@
+{"name": "forwardref-caller", "kind": "code", "before": "forwardref-caller.before.tsx", "after": "forwardref-caller.after.tsx", "expect": {"ops": ["extractedFunction"], "notOps": []}}

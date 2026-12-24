@@ -1,0 +1,1 @@
+{"name": "php-method-reorder", "kind": "code", "before": "php-method-reorder.before.php", "after": "php-method-reorder.after.php", "expect": {"ops": ["moved"], "notOps": []}}

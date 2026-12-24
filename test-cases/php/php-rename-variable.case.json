@@ -1,0 +1,1 @@
+{"name": "php-rename-variable", "kind": "code", "before": "php-rename-variable.before.php", "after": "php-rename-variable.after.php", "expect": {"ops": ["renamed"], "notOps": []}}

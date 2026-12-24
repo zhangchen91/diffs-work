@@ -1,0 +1,1 @@
+{"name": "go-iota-enums-swap", "kind": "code", "before": "go-iota-enums-swap.before.go", "after": "go-iota-enums-swap.after.go", "expect": {"ops": ["moved"], "notOps": []}}

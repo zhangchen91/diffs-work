@@ -1,0 +1,1 @@
+{"name": "class-field-and-dom-prop", "kind": "code", "before": "class-field-and-dom-prop.before.ts", "after": "class-field-and-dom-prop.after.ts", "expect": {"ops": ["renamed"], "notOps": []}}

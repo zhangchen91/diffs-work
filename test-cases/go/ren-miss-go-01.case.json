@@ -1,0 +1,1 @@
+{"name": "ren-miss-go-01", "kind": "code", "before": "ren-miss-go-01.before.go", "after": "ren-miss-go-01.after.go", "expect": {"ops": ["renamed"], "notOps": []}}

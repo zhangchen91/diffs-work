@@ -1,0 +1,1 @@
+{"name": "sym-java-added-two", "kind": "code", "before": "sym-java-added-two.before.java", "after": "sym-java-added-two.after.java", "expect": {"ops": ["added"], "notOps": []}}

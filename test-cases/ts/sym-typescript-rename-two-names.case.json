@@ -1,0 +1,1 @@
+{"name": "sym-typescript-rename-two-names", "kind": "code", "before": "sym-typescript-rename-two-names.before.ts", "after": "sym-typescript-rename-two-names.after.ts", "expect": {"ops": ["renamed"], "notOps": []}}

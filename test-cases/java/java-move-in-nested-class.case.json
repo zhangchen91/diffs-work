@@ -1,0 +1,1 @@
+{"name": "java-move-in-nested-class", "kind": "code", "before": "java-move-in-nested-class.before.java", "after": "java-move-in-nested-class.after.java", "expect": {"ops": ["moved"], "notOps": []}}

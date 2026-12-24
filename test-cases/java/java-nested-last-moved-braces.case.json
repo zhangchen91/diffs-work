@@ -1,0 +1,1 @@
+{"name": "java-nested-last-moved-braces", "kind": "code", "before": "java-nested-last-moved-braces.before.java", "after": "java-nested-last-moved-braces.after.java", "expect": {"ops": ["moved"], "notOps": []}}

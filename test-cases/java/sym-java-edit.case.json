@@ -1,0 +1,1 @@
+{"name": "sym-java-edit", "kind": "code", "before": "sym-java-edit.before.java", "after": "sym-java-edit.after.java", "expect": {"ops": ["edited"], "notOps": []}}

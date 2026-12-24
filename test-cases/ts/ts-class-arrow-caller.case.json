@@ -1,0 +1,1 @@
+{"name": "ts-class-arrow-caller", "kind": "code", "before": "ts-class-arrow-caller.before.ts", "after": "ts-class-arrow-caller.after.ts", "expect": {"ops": ["extractedFunction"], "notOps": []}}

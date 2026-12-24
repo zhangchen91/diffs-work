@@ -1,0 +1,1 @@
+{"name": "interface-wrap", "kind": "code", "before": "interface-wrap.before.ts", "after": "interface-wrap.after.ts", "expect": {"ops": ["reformatted"], "notOps": []}}
