@@ -55,7 +55,9 @@ test("the install commands on the site are ones a reader can actually run", asyn
 
   const dsh = /"download\.card\.dsh": "(.*)"/.exec(zh)?.[1] ?? "";
   assert.match(dsh, /--profile/, "the DSH install command must pass --profile");
-  assert.match(dsh, /\$PWD|\/absolute/, "the DSH install command must not pass a relative path as a package name");
+  // The plugin is published on npm as `dsh-diffs-work`; the command must name the real package
+  // (or an absolute path for source installs), never a relative path parsed as a package name.
+  assert.match(dsh, /dsh-diffs-work|\$PWD|\/absolute/, "the DSH install command must name the published package or an absolute path");
 
   for (const f of ["apps/website/src/pages/config.tsx", "apps/website/src/pages/download.tsx"]) {
     const body = await readFile(path.join(ROOT, f), "utf8");

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Release @diffs/dsh-plugin + push the 2-commit baseline + open the GitHub Release page.
+# Release dsh-diffs-work + push the 2-commit baseline + open the GitHub Release page.
 # Run this AFTER `npm login` (the stored token is expired). All three steps are
 # gated on auth so a stale token fails loudly instead of half-publishing.
 set -euo pipefail

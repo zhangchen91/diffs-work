@@ -5,15 +5,15 @@ public class Pricing {
     this.rate = rate;
   }
 
-  public double calculateTotal(double net) {
+  public double computeTotal(double net) {
     return net * (1 + rate);
   }
 
   public double quote(double net) {
-    return calculateTotal(net);
+    return computeTotal(net);
   }
 
   public double quoteRounded(double net) {
-    return Math.floor(calculateTotal(net));
+    return Math.round(computeTotal(net));
   }
 }

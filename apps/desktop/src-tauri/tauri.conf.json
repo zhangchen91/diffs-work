@@ -1,0 +1,43 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "diffs.work",
+  "version": "0.1.0",
+  "identifier": "work.diffs.desktop",
+  "build": {
+    "beforeDevCommand": "pnpm --filter @diffs/desktop-ui dev",
+    "devUrl": "http://localhost:5174",
+    "frontendDist": "./dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "diffs.work",
+        "width": 1440,
+        "height": 900,
+        "minWidth": 900,
+        "minHeight": 560,
+        "titleBarStyle": "Overlay",
+        "hiddenTitle": true,
+        "label": "main"
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": [
+      "app"
+    ],
+    "icon": [
+      "icons/icon.png"
+    ],
+    "category": "DeveloperTool",
+    "shortDescription": "Git review with diffs.work diffs",
+    "longDescription": "A lightweight Git review client: read the changes, keep or revert a file, and see every diff drawn by the diffs.work engine.",
+    "resources": {
+      "dist": "dist"
+    }
+  }
+}

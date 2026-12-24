@@ -1,9 +1,9 @@
 interface FieldProps {
-  name: string;
+  label: string;
 }
 
 export function mount(p: FieldProps) {
   const input = document.createElement('input');
-  input.name = p.name;
+  input.label = p.label;
   return input;
 }

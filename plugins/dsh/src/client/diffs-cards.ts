@@ -54,7 +54,7 @@ import { I18nProvider } from "../../../../packages/i18n/src/index";
 declare const __DIFFS_SITE_CSS__: string;
 
 
-  var ID = "@diffs/dsh-plugin";
+  var ID = "dsh-diffs-work";
   /** Build stamp: lets the running page say WHICH build it loaded. */
   var BUILD = typeof __DIFFS_BUILD_STAMP__ === "string" ? __DIFFS_BUILD_STAMP__ : "dev";
   /** Local viewer address, overridable from the plugin's settings row (`localUrl`). */

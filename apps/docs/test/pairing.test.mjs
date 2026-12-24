@@ -184,16 +184,14 @@ test("no source comment leaks into the served text", async () => {
 });
 
 test("the plugin install command is one that can work today", async () => {
-  // The docs said `dsh plugin add @diffs/dsh-plugin`. That package is not on npm, so the command
-  // 404s — a reader's first step. Round 30 fixed this on the website's configure page and the
-  // docs kept the broken form.
+  // The plugin is published to npm as `dsh-diffs-work`. The docs must tell readers the working
+  // npm command in a code block; the from-source command stays in prose with a build-first note.
   const zh = await readFile(path.resolve(HERE, "../src/content/docs/integrate/deepseek-harness.mdx"), "utf8");
   const en = await readFile(path.resolve(HERE, "../src/content/docs/en/integrate/deepseek-harness.mdx"), "utf8");
   for (const [label, body] of [["zh", zh], ["en", en]]) {
-    // The warning text may mention the npm form; what must not appear is a code block running it.
     const codeBlocks = [...body.matchAll(/```bash([\s\S]*?)```/g)].map((m) => m[1]).join("\n");
-    assert.doesNotMatch(codeBlocks, /dsh plugin add @diffs\/dsh-plugin/, `${label} tells readers to install from npm`);
-    assert.match(body, /dsh plugin add \.\/apps\/dsh-plugin/, `${label} has no local install command`);
-    assert.match(body, /pnpm build:plugin/, `${label} does not say to build first`);
+    assert.match(codeBlocks, /dsh plugin --profile <[^>]+> add dsh-diffs-work/, `${label} has no npm install command`);
+    assert.doesNotMatch(codeBlocks, /@diffs\/dsh-plugin/, `${label} still tells readers to install the unpublished name`);
+    assert.match(body, /pnpm build:plugin/, `${label} does not say to build first for source installs`);
   }
 });

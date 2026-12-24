@@ -78,7 +78,15 @@ export interface DiffPaneProps {
  * deletions anchored at their old position), so the reader sees the document as it reads — not
  * grouped by operation type, which is what made the earlier view jump around.
  */
-function semToRichHunks(sem: SemDiffResult): RichHunk[] {
+/**
+ * A semantic result as the row model every renderer already takes.
+ *
+ * Exported so a shell that draws its own pane gets the same move/reformat
+ * detection the website does: a block that only moved is a `move` row here,
+ * not a delete and an insert, which is the difference between reading a
+ * refactor and reading a rewrite.
+ */
+export function semToRichHunks(sem: SemDiffResult): RichHunk[] {
   const OP_LABEL: Record<string, string> = {
     insert: "增", delete: "删", update: "改", move: "移", reformatted: "格式", renamed: "重命名",
   };

@@ -21,8 +21,12 @@ async function main() {
       return;
     case "mcp": {
       // Delegate to the CLI's stdio MCP server — one implementation, not a second one here.
+      // DIFFS_CLI lets a packaged plugin point at the repo CLI; otherwise resolve relative to the
+      // source tree (plugins/claude-code/lib -> apps/cli/lib/bin.js).
       const here = path.dirname(fileURLToPath(import.meta.url));
-      const cliBin = path.resolve(here, "../../../apps/cli/lib/bin.js");
+      const cliBin = process.env.DIFFS_CLI
+        ? path.resolve(process.env.DIFFS_CLI)
+        : path.resolve(here, "../../../apps/cli/lib/bin.js");
       const { spawn } = await import("node:child_process");
       const child = spawn(process.execPath, [cliBin, "mcp"], { stdio: "inherit" });
       child.on("exit", (code) => process.exit(code ?? 0));

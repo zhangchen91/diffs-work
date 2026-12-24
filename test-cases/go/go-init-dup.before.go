@@ -1,9 +1,9 @@
 package p
 
 func init() {
-	register("b")
+	register("a")
 }
 
 func init() {
-	register("a")
+	register("b")
 }

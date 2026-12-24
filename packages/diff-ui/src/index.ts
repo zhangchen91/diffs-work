@@ -6,9 +6,20 @@
  * entirely, so the same comparison looked different depending on which app showed it, and every
  * fix had to be made twice. This package is the one implementation.
  */
-export { DiffPane, moveIndex, type DiffPaneProps, type ViewMode } from "./views/diff-pane";
+export { DiffPane, moveIndex, semToRichHunks, type DiffPaneProps, type ViewMode } from "./views/diff-pane";
 export { RichHunkView, HunkView, type RichHunk } from "./views/hunk-view";
 export { CodeLine, highlightLines } from "./views/code-line";
+export {
+  ReviewDiff,
+  reviewRowKey,
+  hunkKeys,
+  type ReviewDiffProps,
+  type ReviewLayout,
+  type ReviewSelection,
+  type ReviewBlame,
+} from "./views/review-diff";
+export { foldHunks, unfold, foldIds, isFold, type ViewHunk, type ViewRow, type FoldRow } from "./lib/fold";
+export { colourFor as blameColour, initials as blameInitials } from "./lib/blame-colour";
 export { XlsxDiffView } from "./views/xlsx-view";
 export { PdfDiffView } from "./views/pdf-view";
 export { DocxFlowView } from "./views/docx-flow";

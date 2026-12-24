@@ -9,11 +9,13 @@ import { DiffPane, type SemDiffResult } from "@diffs/diff-ui";
 
 type FileDiff = {
   path: string;
-  sem: SemDiffResult;
+  sem: SemDiffResult | null;
   beforeText: string;
   afterText: string;
   added: number;
   deleted: number;
+  binary?: boolean;
+  error?: string;
 };
 
 export default function HubPage({ defaultPath }: { defaultPath?: string } = {}): React.ReactElement {
@@ -43,24 +45,67 @@ export default function HubPage({ defaultPath }: { defaultPath?: string } = {}):
         const filesUrl = isPull ? `${api}pulls/${ref}/files?per_page=100` : `${api}commits/${ref}`;
         const filesResponse = await fetch(filesUrl, { headers: { Accept: "application/vnd.github+json" } });
         const list = await filesResponse.json();
-        const changed = (Array.isArray(list) ? list : list?.files ?? [])
-          .filter((f: { patch?: string; status?: string }) => f.patch && f.status !== "removed")
-          .slice(0, 60);
+        // git diff shows every changed file — including binary and no-patch ones. Keep them all
+        // (up to a sane cap) instead of dropping files without `patch`: an image or a generated
+        // file is still a real change a reviewer needs to see.
+        const changed = (Array.isArray(list) ? list : list?.files ?? []).slice(0, 200);
         const engine = await loadRustEngine();
         if (!engine) throw new Error("engine unavailable");
+        // raw.githubusercontent.com is intermittently slow/blocked; the GitHub contents API
+        // returns the same blob as base64 and is far more reliable. Fall back to raw.
+        const decodeB64 = (s: string): string => {
+          const bytes = Uint8Array.from(atob(s.replace(/\s/g, "")), (c) => c.charCodeAt(0));
+          return new TextDecoder().decode(bytes);
+        };
         const raw = async (sha: string, file: string): Promise<string | null> => {
-          const r = await fetch(`https://raw.githubusercontent.com/${owner}/${repo}/${sha}/${file}`);
+          try {
+            const r = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/${encodeURI(file)}?ref=${sha}`, {
+              headers: { Accept: "application/vnd.github+json" }, signal: AbortSignal.timeout(12000),
+            });
+            if (r.ok) {
+              const j = await r.json();
+              if (j?.encoding === "base64" && typeof j.content === "string") return decodeB64(j.content);
+            }
+          } catch { /* fall through to raw */ }
+          const r = await fetch(`https://raw.githubusercontent.com/${owner}/${repo}/${sha}/${encodeURI(file)}`, { signal: AbortSignal.timeout(12000) });
           return r.ok ? r.text() : null;
         };
-        const out: FileDiff[] = [];
-        for (const f of changed as Array<{ filename: string; additions?: number; deletions?: number }>) {
+        const typed = changed as Array<{ filename: string; patch?: string; status?: string; additions?: number; deletions?: number }>;
+        // Fetch files in parallel batches — one commit can touch dozens of files, and doing
+        // 2 sequential raw fetches per file made the hub appear stuck for minutes.
+        const out: FileDiff[] = new Array(typed.length);
+        const batchSize = 8;
+        for (let start = 0; start < typed.length; start += batchSize) {
           if (cancelled) return;
-          const [beforeText, afterText] = await Promise.all([raw(parent, f.filename), raw(head, f.filename)]);
-          if (beforeText == null || afterText == null) continue;
-          const sem = engine.call({ cmd: "sem_diff", a: beforeText, b: afterText, filename: f.filename }) as SemDiffResult;
-          out.push({ path: f.filename, sem, beforeText, afterText, added: f.additions ?? 0, deleted: f.deletions ?? 0 });
+          const batch = typed.slice(start, start + batchSize);
+          await Promise.all(batch.map(async (f, j) => {
+            const filename = f.filename;
+            const idx = start + j;
+            const binary = !f.patch && /\.(png|jpe?g|gif|webp|ico|pdf|zip|gz|woff2?|ttf|eot|mp3|mp4|wasm)$/i.test(filename);
+            if (binary) {
+              out[idx] = { path: filename, sem: null, beforeText: "", afterText: "", added: f.additions ?? 0, deleted: f.deletions ?? 0, binary: true };
+              return;
+            }
+            try {
+              // A newly added file has no `before` blob in the parent; a removed one has no
+              // `after` blob. Treat the missing side as empty so git-diff's add/remove files
+              // still render, instead of silently dropping them.
+              const added = f.status === "added";
+              const removed = f.status === "removed";
+              const [beforeText, afterText] = await Promise.all([
+                added ? Promise.resolve("") : raw(parent, filename),
+                removed ? Promise.resolve("") : raw(head, filename),
+              ]);
+              if (beforeText == null || afterText == null) return;
+              const sem = engine.call({ cmd: "sem_diff", a: beforeText, b: afterText, filename }) as SemDiffResult;
+              out[idx] = { path: filename, sem, beforeText, afterText, added: f.additions ?? 0, deleted: f.deletions ?? 0 };
+            } catch (e) {
+              // One unreachable raw file must not hide the rest of the diff.
+              out[idx] = { path: filename, sem: null, beforeText: "", afterText: "", added: f.additions ?? 0, deleted: f.deletions ?? 0, error: e instanceof Error ? e.message : String(e) };
+            }
+          }));
+          if (!cancelled) setFiles(out.filter(Boolean));
         }
-        if (!cancelled) setFiles(out);
       } catch (e) {
         if (!cancelled) setError(e instanceof Error ? e.message : String(e));
       }
@@ -92,16 +137,22 @@ export default function HubPage({ defaultPath }: { defaultPath?: string } = {}):
             <span className="truncate font-mono">{f.path}</span>
             <span className="shrink-0 text-[11px] text-slate-500">+{f.added} −{f.deleted}</span>
           </header>
-          <DiffPane
-            runId={i}
-            sem={f.sem}
-            mode="unified"
-            twoPane={false}
-            file={f.path}
-            beforeText={f.beforeText}
-            afterText={f.afterText}
-            needsPaneFrame={false}
-          />
+          {f.binary ? (
+            <p className="px-3 py-6 text-[13px] text-slate-400">Binary file changed — git diff shows no line-level content for this file.</p>
+          ) : f.error ? (
+            <p className="px-3 py-6 text-[13px] text-amber-400/80">Could not load text for this file: {f.error}</p>
+          ) : f.sem ? (
+            <DiffPane
+              runId={i}
+              sem={f.sem}
+              mode="unified"
+              twoPane={false}
+              file={f.path}
+              beforeText={f.beforeText}
+              afterText={f.afterText}
+              needsPaneFrame={false}
+            />
+          ) : null}
         </section>
       ))}
     </div>

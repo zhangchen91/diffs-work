@@ -61,6 +61,40 @@ git difftool --dir-diff   # 目录级对比：只处理有差异的文件
 这里拿到的是两个**文件**，判定由 diffs 自己做，所以才能报出「改」与「移动」。
 </Callout>
 
+## Hermes 插件（diff_compare 工具 + 编辑钩子）
+
+`plugins/hermes` 把同一套终端 diff 接进 Hermes。agent 拿到 `diff_compare` 工具，输出和你在终端里跑
+`diffs-plugin-git difftool` **逐字节一致**——因为工具就是调那个 git CLI 插件的渲染器，没有第二套。
+
+```bash
+ln -s "$PWD/plugins/hermes" ~/.hermes/plugins/diffs-work
+hermes plugins enable diffs-work
+hermes plugins doctor diffs-work        # OK: 1 tool, 2 hooks
+hermes tools list | grep diffs_work     # ✓ enabled
+```
+
+能力：
+
+- `diff_compare({ old, new })` 比两个文件；`{ git_ref, new, cwd }` 比某文件的旧版本与工作区；
+  `{ format: "json" }` 拿 `portable@1`。默认不带 ANSI 色（工具结果进对话，颜色是噪音）。
+- `pre_tool_call` / `post_tool_call` 钩子在每次 `write_file` / `patch` 后自动打印 diff，逻辑与
+  Claude Code 插件一致。
+
+## Claude Code 插件（hooks + MCP + skill）
+
+`plugins/claude-code/claude-plugin/` 是一个完整的 Claude Code 插件包（`diffs-work@diffs-work`）：
+`PreToolUse`/`PostToolUse` 钩子在每次编辑后打印 diff，MCP 暴露 `diff_compare`，并附一个 skill
+告诉 agent 何时用 diff 当证据。
+
+```bash
+claude plugin marketplace add "$PWD"
+claude plugin install diffs-work@diffs-work --scope user
+claude plugin details diffs-work@diffs-work   # 1 skill, 2 hooks, 1 MCP
+```
+
+MCP 的 `DIFFS_CLI` 指向仓库 CLI（`apps/cli/lib/bin.js`）；换机器时改 `.mcp.json` 这一行即可。
+两种宿主用的都是同一个 `compareFiles` 契约，所以结果形状和官网/CLI 完全一致（portable@1）。
+
 ## 合并前复核
 
 ```bash

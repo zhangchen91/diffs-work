@@ -3,7 +3,7 @@ import * as React from "react";
 import { createRoot } from "react-dom/client";
 import { DiffPane, type SemDiffResult } from "@diffs/diff-ui";
 
-type Entry = { path: string; sem: SemDiffResult; beforeText: string; afterText: string; added: number; deleted: number };
+type Entry = { path: string; sem: SemDiffResult | null; beforeText: string; afterText: string; added: number; deleted: number; binary?: boolean; error?: string };
 
 const q = new URLSearchParams(location.search);
 const owner = q.get("owner") ?? "", repo = q.get("repo") ?? "";
@@ -38,6 +38,26 @@ async function get(url: string): Promise<string | null> {
   } catch (e) { throw new Error(`${String(e)} @ ${url}`); }
 }
 
+function decodeB64(s: string): string {
+  const bytes = Uint8Array.from(atob(s.replace(/\s/g, "")), (c) => c.charCodeAt(0));
+  return new TextDecoder().decode(bytes);
+}
+
+/** Fetch a file blob at a ref: GitHub contents API (base64, reliable) with raw fallback. */
+async function blob(owner: string, repo: string, sha: string, file: string): Promise<string | null> {
+  try {
+    const r = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/${encodeURI(file)}?ref=${sha}`, {
+      headers: { Accept: "application/vnd.github+json" }, signal: AbortSignal.timeout(10000),
+    });
+    if (r.ok) {
+      const j = await r.json();
+      if (j?.encoding === "base64" && typeof j.content === "string") return decodeB64(j.content);
+    }
+  } catch { /* fall through to raw */ }
+  const r = await fetch(`https://raw.githubusercontent.com/${owner}/${repo}/${sha}/${encodeURI(file)}`, { signal: AbortSignal.timeout(10000) });
+  return r.ok ? r.text() : null;
+}
+
 function App(): React.ReactElement {
   const [entries, setEntries] = React.useState<Entry[]>([]);
   const [selected, setSelected] = React.useState(0);
@@ -53,19 +73,45 @@ function App(): React.ReactElement {
         const head: string = kind === "pull" ? meta.head?.sha : meta.oid ?? ref;
         const listUrl = kind === "pull" ? `${api}pulls/${ref}/files?per_page=100` : metaUrl;
         const list = JSON.parse(await get(listUrl) ?? "[]");
-        const files = (Array.isArray(list) ? list : list?.files ?? []).filter((f: { patch?: string }) => f.patch).slice(0, 2);
+        // git diff shows every changed file, including binary and no-patch ones. Keep them all
+        // (up to a sane cap) instead of dropping files without `patch` — a binary image or a
+        // generated file is still a real change a reviewer needs to see.
+        const files = (Array.isArray(list) ? list : list?.files ?? []).slice(0, 200);
         const call = await engine();
-        const out: Entry[] = [];
-        for (const f of files) {
-          const [beforeText, afterText] = await Promise.all([
-            get(`https://raw.githubusercontent.com/${owner}/${repo}/${parent}/${f.filename}`),
-            get(`https://raw.githubusercontent.com/${owner}/${repo}/${head}/${f.filename}`),
-          ]);
-          if (beforeText == null || afterText == null) continue;
-          const sem = call({ cmd: "sem_diff", a: beforeText, b: afterText, filename: f.filename }) as SemDiffResult;
-          out.push({ path: f.filename, sem, beforeText, afterText, added: f.additions ?? 0, deleted: f.deletions ?? 0 });
+        // Fetch in parallel batches — sequential 2-per-file fetches made the panel look stuck.
+        const out: Entry[] = new Array(files.length);
+        const batchSize = 8;
+        for (let start = 0; start < files.length; start += batchSize) {
+          const batch = files.slice(start, start + batchSize);
+          await Promise.all(batch.map(async (f: { filename: string; patch?: string; status?: string; additions?: number; deletions?: number }, j: number) => {
+            const filename: string = f.filename;
+            const idx = start + j;
+            // GitHub omits `patch` for binary files and for very large files. Detect binary by
+            // extension and show a placeholder row rather than silently skipping the change.
+            const binary = !f.patch && /\.(png|jpe?g|gif|webp|ico|pdf|zip|gz|woff2?|ttf|eot|mp3|mp4|wasm)$/i.test(filename);
+            if (binary) {
+              out[idx] = { path: filename, sem: null, beforeText: "", afterText: "", added: f.additions ?? 0, deleted: f.deletions ?? 0, binary: true };
+              return;
+            }
+            try {
+              // Added/removed files have no blob on one side — treat it as empty so git-diff's
+              // add/remove files still render instead of being dropped.
+              const added = f.status === "added";
+              const removed = f.status === "removed";
+              const [beforeText, afterText] = await Promise.all([
+                added ? Promise.resolve("") : blob(owner, repo, parent, filename),
+                removed ? Promise.resolve("") : blob(owner, repo, head, filename),
+              ]);
+              if (beforeText == null || afterText == null) return;
+              const sem = call({ cmd: "sem_diff", a: beforeText, b: afterText, filename }) as SemDiffResult;
+              out[idx] = { path: filename, sem, beforeText, afterText, added: f.additions ?? 0, deleted: f.deletions ?? 0 };
+            } catch (e) {
+              // One unreachable raw file must not hide the rest of the diff.
+              out[idx] = { path: filename, sem: null, beforeText: "", afterText: "", added: f.additions ?? 0, deleted: f.deletions ?? 0, error: String(e) };
+            }
+          }));
+          setEntries(out.filter(Boolean));
         }
-        setEntries(out);
       } catch (e) { setError(String(e)); }
     })();
   }, []);
@@ -83,7 +129,11 @@ function App(): React.ReactElement {
           <b>{current?.path ?? (error ? `Failed: ${error}` : "Loading GitHub diff…")}</b>
           <button onClick={() => setTwoPane(!twoPane)}>{twoPane ? "Single column" : "Two columns"}</button>
         </div>
-        {current ? (
+        {current?.binary ? (
+          <div className="binary-note">Binary file changed — git diff shows no line-level content for this file. (+{current.added} −{current.deleted})</div>
+        ) : current?.error ? (
+          <div className="binary-note">Could not load text for this file: {current.error}</div>
+        ) : current?.sem ? (
           <DiffPane runId={selected} sem={current.sem} mode="unified" twoPane={twoPane}
             file={current.path} beforeText={current.beforeText} afterText={current.afterText} needsPaneFrame={false} />
         ) : null}

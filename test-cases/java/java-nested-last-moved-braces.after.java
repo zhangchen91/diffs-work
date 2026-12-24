@@ -4,6 +4,12 @@ public class Outer {
   static class Builder {
     private int size;
 
+    void validate() {
+      if (size < 0) {
+        throw new IllegalArgumentException("size");
+      }
+    }
+
     Builder size(int s) {
       this.size = s;
       return this;
@@ -13,12 +19,6 @@ public class Outer {
       Outer o = new Outer();
       o.size = size;
       return o;
-    }
-
-    void validate() {
-      if (size < 0) {
-        throw new IllegalArgumentException("size");
-      }
     }
   }
 }

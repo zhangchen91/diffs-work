@@ -1,0 +1,93 @@
+---
+title: Desktop app
+description: A native macOS window on the same engine — review a repository end to end, and diff the documents no other client can read.
+group: Start
+order: 4
+lang: en
+---
+
+import Doc from "../../../../components/Doc.astro";
+
+export const Callout = (p) => <Doc kind="callout" {...p} />;
+
+## What it is
+
+`apps/desktop` is a Tauri application: a native window whose diff pane is the
+**same engine** the website and the browser viewer use. There is one renderer,
+so a change looks identical whether you read it in a tab, on the site, or in the
+desktop window.
+
+Around that pane it does the work a review needs:
+
+- **Repositories** in a sidebar, with the branch and its ahead/behind counts.
+- **Changes**, with per-file keep/revert, per-hunk and per-line ticks for a
+  partial commit (`git add -p` semantics), and a commit box over the index.
+- **Semantic diffs**: a moved block is marked as moved, a reformat is marked on
+  its own, and the hunk header says which (`改·移 · 旧 2-34 · 新 2-15`). This is
+  the same engine and the same renderer the website uses.
+- **Commit graph** with lanes and ref labels, the commit history, and branch
+  checkout.
+- **File tree** with indentation that tightens with depth, a guide per level, and
+  build output and OS droppings hidden by default; `git grep` search that honours
+  the repository's own ignore rules.
+- **Blame** in a gutter beside the line numbers.
+- **Terminal**, running in the repository, so an agent's edits appear in the list
+  as they land; adjustable font size and `⌥↑`/`⌥↓` through the session's history.
+- **Settings** (`⌘,`): theme, folding, whitespace, wrapping, context, and a
+  shortcut sheet generated from the same command table.
+- **Merge conflicts**: both sides per hunk, resolved through git.
+- **Sync**: fetch, pull (`--ff-only`), push, amend, stash and restore.
+
+## The one thing it does that others do not
+
+`.docx`, `.xlsx`, `.pptx` and `.pdf` are diffed by the engine itself: a changed
+cell shows the cell, a changed paragraph shows the paragraph. Every other diff
+client — including the well-known native macOS one — treats those files as
+binary and tells you only that they differ.
+
+<Callout kind="note" title="Why that matters">
+A legal or contract review turns on exactly those files. "Binary files differ"
+is not an answer to "what changed in clause 4".
+</Callout>
+
+## Install
+
+Download the disk image from
+[downloads/diffs.work-0.1.0-arm64.dmg](https://github.com/zhangchen91/diffs-work/raw/main/downloads/diffs.work-0.1.0-arm64.dmg),
+or build it:
+
+```sh
+pnpm install
+pnpm build:desktop     # builds apps/local/out, then the app into dist/
+open apps/desktop/src-tauri/target/release/bundle/macos/diffs.work.app
+```
+
+Building needs macOS 14+, Xcode's command line tools and Rust.
+
+## Open a repository
+
+```sh
+open -a "diffs.work" --args ~/work/project
+```
+
+Without an argument the window starts empty; **+ 添加仓库** picks a folder that
+is a repository, or a folder of repositories, the way the reference client's
+group does.
+
+## Keys
+
+| Keys | Action |
+| --- | --- |
+| `⌘K` | Command palette |
+| `⌘P` | Go to file |
+| `⌘1` `⌘2` `⌘3` | Changes · History · Files |
+| `⌘\`` | Terminal |
+| `⌘⇧B` | Blame |
+| `⌘⇧L` | Light/dark theme |
+| `⌘↵` | Commit |
+| `⌥↑` `⌥↓` | Previous/next change |
+| `⌘/` | Shortcut sheet |
+| `⌘,` | Settings |
+| `⌘⇧W` | Ignore whitespace |
+| `⌥Z` | Wrap lines |
+| `⌘⇧E` | Fold/unfold unchanged |

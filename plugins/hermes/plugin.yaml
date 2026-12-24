@@ -1,0 +1,21 @@
+name: diffs-work
+version: 0.1.0
+kind: standalone
+description: >-
+  diffs.work terminal diff for Hermes. The agent gets a diff_compare tool that renders two files
+  (or a git revision) with the same semantic, word-level, move-aware output as the git CLI plugin —
+  the exact same renderer, no browser, no server. Edit hooks also print a diff after each file edit.
+author: diffs.work
+provides_tools:
+  - diff_compare
+provides_hooks:
+  - pre_tool_call
+  - post_tool_call
+manifest_version: 2
+license: MIT
+homepage: https://diffs.work
+tags:
+  - diff
+  - git
+  - terminal
+  - review

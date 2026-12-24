@@ -1,8 +1,11 @@
-export function Clock() {
-  const [now, setNow] = useState(new Date());
+function usePolling(refetch: () => void) {
   useEffect(() => {
-    const id = setInterval(() => setNow(new Date()), 1000);
+    const id = setInterval(() => refetch(), 30_000);
     return () => clearInterval(id);
-  }, []);
-  return <time>{now.toLocaleTimeString()}</time>;
+  }, [refetch]);
+}
+
+export function Clock({ refetch }: { refetch: () => void }) {
+  usePolling(refetch);
+  return <time>{new Date().toLocaleTimeString()}</time>;
 }

@@ -65,6 +65,41 @@ Wrapping git's text output can only see what git has already thrown away (which 
 is why it can report "edits" and "moves".
 </Callout>
 
+## Hermes plugin (diff_compare tool + edit hooks)
+
+`plugins/hermes` brings the same terminal diff into Hermes. The agent gets a `diff_compare` tool whose
+output is **byte-for-byte identical** to running `diffs-plugin-git difftool` in the terminal — the tool
+calls that git CLI renderer, there is no second diff implementation.
+
+```bash
+ln -s "$PWD/plugins/hermes" ~/.hermes/plugins/diffs-work
+hermes plugins enable diffs-work
+hermes plugins doctor diffs-work        # OK: 1 tool, 2 hooks
+hermes tools list | grep diffs_work     # ✓ enabled
+```
+
+- `diff_compare({ old, new })` compares two files; `{ git_ref, new, cwd }` compares a file's old
+  revision with the working tree; `{ format: "json" }` returns `portable@1`. No ANSI colour by default
+  (tool results go into the chat, colour is noise).
+- `pre_tool_call` / `post_tool_call` hooks print a diff after each `write_file` / `patch`, same logic
+  as the Claude Code plugin.
+
+## Claude Code plugin (hooks + MCP + skill)
+
+`plugins/claude-code/claude-plugin/` is a complete Claude Code plugin package (`diffs-work@diffs-work`):
+`PreToolUse`/`PostToolUse` hooks print a diff after each edit, MCP exposes `diff_compare`, and a skill
+teaches the agent when to use a diff as evidence.
+
+```bash
+claude plugin marketplace add "$PWD"
+claude plugin install diffs-work@diffs-work --scope user
+claude plugin details diffs-work@diffs-work   # 1 skill, 2 hooks, 1 MCP
+```
+
+The MCP's `DIFFS_CLI` points at the repo CLI (`apps/cli/lib/bin.js`); change that one line in `.mcp.json`
+when moving machines. Both hosts use the same `compareFiles` contract, so the result shape matches the
+website/CLI exactly (portable@1).
+
 ## Reviewing before a merge
 
 ```bash

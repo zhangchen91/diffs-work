@@ -144,7 +144,7 @@ async function recordInbox(
         title,
         old: { label: oldPath, path: oldPath },
         new: { label: newPath, path: newPath },
-        source: "@diffs/dsh-plugin",
+        source: "dsh-diffs-work",
       }),
       signal: AbortSignal.timeout(1500),
     });

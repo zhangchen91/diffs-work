@@ -1,5 +1,5 @@
 export function f(items: number[]) {
-  const count = items.length;
-  console.log(count);
-  return count;
+  const total = items.length;
+  console.log(total);
+  return total;
 }

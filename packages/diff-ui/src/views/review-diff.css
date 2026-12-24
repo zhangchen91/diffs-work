@@ -1,0 +1,166 @@
+/*
+ * The review renderer's own chrome.
+ *
+ * Kept beside the component and imported from it, so a surface that mounts
+ * `ReviewDiff` gets the styles with it — the desktop shell no longer has to
+ * carry a copy that can drift from the component.
+ */
+
+.rd-wrap { display: flex; flex: 1; min-height: 0; }
+.rd-scroll { flex: 1; overflow: auto; min-width: 0; }
+.rd-inner { position: relative; }
+
+.rd-hunk { border-bottom: 1px solid rgb(255 255 255 / 0.07); }
+
+.rd-header {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 10px;
+  font: 11px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: #7fb2e0;
+  background: #0d1319;
+  border-bottom: 1px solid rgb(255 255 255 / 0.07);
+}
+.rd-hunk-tick {
+  width: 13px;
+  height: 13px;
+  margin: 0;
+  accent-color: #4da3ff;
+  cursor: pointer;
+}
+/* the block header carries the block's state even when it is scrolled over */
+.rd-header.staged { color: #7ee2b8; background: #0e1a16; }
+.rd-hunk.partial .rd-header { color: #d2a24c; }
+
+.rd-row {
+  display: flex;
+  align-items: stretch;
+  font: 12px/20px ui-monospace, SFMono-Regular, Menlo, monospace;
+  white-space: pre;
+  width: max-content;
+  min-width: 100%;
+}
+.rd-row:hover { background: rgb(255 255 255 / 0.025); }
+.rd-row.unticked { opacity: .45; }
+
+.rd-split { gap: 1px; background: rgb(255 255 255 / 0.07); }
+.rd-cell { flex: 1 1 50%; display: flex; align-items: stretch; min-width: 50%; background: #0b0f14; }
+.rd-cell.add { background: rgb(63 185 80 / 0.13); }
+.rd-cell.del { background: rgb(248 81 73 / 0.13); }
+.rd-cell.blank { background: rgb(255 255 255 / 0.015); }
+
+.rd-unified { background: #0b0f14; }
+.rd-unified.add { background: rgb(63 185 80 / 0.13); }
+.rd-unified.del { background: rgb(248 81 73 / 0.13); }
+
+.rd-tick {
+  flex: none;
+  width: 13px;
+  height: 12px;
+  margin: 0 2px 0 4px;
+  align-self: center;
+  accent-color: #4da3ff;
+  cursor: pointer;
+  opacity: 0.35;
+  transition: opacity .1s ease;
+}
+.rd-row:hover .rd-tick,
+.rd-row.unticked .rd-tick { opacity: 1; }
+
+.rd-no {
+  flex: none;
+  width: 44px;
+  padding-right: 6px;
+  text-align: right;
+  color: #566676;
+  user-select: none;
+  border-right: 1px solid rgb(255 255 255 / 0.04);
+}
+.rd-mark { flex: none; width: 14px; text-align: center; color: #7f8e9c; user-select: none; }
+.rd-code { flex: 1; padding-left: 6px; min-width: 0; }
+
+.rd-gap,
+.rd-fold {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 1px 10px;
+  border: none;
+  border-radius: 0;
+  background: repeating-linear-gradient(135deg, rgb(77 163 255 / 0.05) 0 6px, transparent 6px 12px);
+  color: #5d7c96;
+  font: 11px/1.7 ui-monospace, Menlo, monospace;
+  cursor: pointer;
+}
+.rd-gap { border-top: 1px solid rgb(255 255 255 / 0.07); border-bottom: 1px solid rgb(255 255 255 / 0.07); }
+.rd-gap:hover,
+.rd-fold:hover { background: rgb(77 163 255 / 0.12); color: #4da3ff; }
+
+.rd-ruler { flex: none; width: 10px; position: relative; background: #0a0e13; border-left: 1px solid rgb(255 255 255 / 0.07); }
+.rd-mark-dot { position: absolute; left: 2px; right: 2px; height: 2px; border-radius: 1px; }
+.rd-mark-dot.add { background: #3fb950; }
+.rd-mark-dot.del { background: #f85149; }
+.rd-viewport { position: absolute; left: 0; right: 0; background: rgb(255 255 255 / 0.06); pointer-events: none; }
+
+.rd-minimap {
+  flex: none;
+  width: 78px;
+  position: relative;
+  overflow: hidden;
+  background: #0a0e13;
+  border-left: 1px solid rgb(255 255 255 / 0.07);
+  cursor: pointer;
+}
+.rd-mm-bar { display: block; height: 2px; margin: 0; border-radius: 1px; }
+.rd-mm-ctx { background: rgb(140 160 180 / 0.22); }
+.rd-mm-add { background: #3fb950; }
+.rd-mm-del { background: #f85149; }
+.rd-mm-fold { background: rgb(77 163 255 / 0.35); }
+.rd-mm-viewport {
+  position: absolute;
+  left: 0;
+  right: 0;
+  background: rgb(255 255 255 / 0.09);
+  border-top: 1px solid rgb(255 255 255 / 0.18);
+  border-bottom: 1px solid rgb(255 255 255 / 0.18);
+  pointer-events: none;
+}
+
+.rd-gutter { flex: none; display: inline-flex; align-items: center; gap: 3px; width: 0; overflow: hidden; }
+.rd-wrap.blame .rd-gutter { width: 52px; }
+.rd-gutter-bar { width: 2px; height: 14px; border-radius: 1px; flex: none; margin-left: 4px; }
+.rd-gutter-label { font-size: 9.5px; letter-spacing: 0.3px; font-family: ui-monospace, Menlo, monospace; }
+
+/* light theme, driven by whoever mounts the component */
+[data-theme="light"] .rd-cell { background: #fff; }
+[data-theme="light"] .rd-unified { background: #fff; }
+[data-theme="light"] .rd-cell.add,
+[data-theme="light"] .rd-unified.add { background: rgb(26 127 55 / 0.12); }
+[data-theme="light"] .rd-cell.del,
+[data-theme="light"] .rd-unified.del { background: rgb(207 34 46 / 0.1); }
+[data-theme="light"] .rd-header { background: #eef2f6; color: #0a5ba8; }
+[data-theme="light"] .rd-gap,
+[data-theme="light"] .rd-fold { background: #eef2f6; color: #4a6a86; }
+[data-theme="light"] .rd-no { color: #8b949e; }
+[data-theme="light"] .rd-ruler,
+[data-theme="light"] .rd-minimap { background: #f0f3f6; }
+
+/* wrapping drops the fixed row height, so a row grows to hold its lines */
+.rd-wrap.wrap .rd-row { height: auto !important; white-space: pre-wrap; word-break: break-word; }
+.rd-wrap.wrap .rd-code { white-space: pre-wrap; }
+.rd-wrap.wrap .rd-split { align-items: stretch; }
+
+.rd-edit {
+  width: 100%;
+  background: rgb(77 163 255 / 0.12);
+  border: 1px solid rgb(77 163 255 / 0.5);
+  border-radius: 2px;
+  color: inherit;
+  font: inherit;
+  padding: 0 2px;
+  outline: none;
+}

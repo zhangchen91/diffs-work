@@ -3,11 +3,6 @@ final class Paths
 {
     public static function join(string ...$parts): string
     {
-        return '/' . implode('/', self::clean($parts));
-    }
-
-    private static function clean(array $parts): array
-    {
         $clean = [];
         foreach ($parts as $p) {
             $p = trim($p, '/');
@@ -15,6 +10,6 @@ final class Paths
                 $clean[] = $p;
             }
         }
-        return $clean;
+        return '/' . implode('/', $clean);
     }
 }
