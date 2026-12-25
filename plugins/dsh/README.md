@@ -1,4 +1,4 @@
-# @diffs/dsh-plugin
+# dsh-diffs-work
 
 diffs.work for DeepSeek Harness —— 完整的待修改审阅面板，但 diff 用**我们自己的引擎和渲染**。
 
@@ -19,7 +19,7 @@ diffs.work for DeepSeek Harness —— 完整的待修改审阅面板，但 diff
 发布后从 npm 安装（推荐）：
 
 ```bash
-dsh plugin --profile <你的 profile> add @diffs/dsh-plugin
+dsh plugin --profile <你的 profile> add dsh-diffs-work
 ```
 
 从源码构建（本地开发）：
@@ -34,7 +34,7 @@ bundle patch 会自动挂载插件。可选配置：
 ```yaml
 - insert:
     - id: diffs
-      name: '@diffs/dsh-plugin'
+      name: 'dsh-diffs-work'
       config:
         localUrl: http://127.0.0.1:5279
         tool: true
@@ -51,5 +51,5 @@ bundle patch 会自动挂载插件。可选配置：
 
 ```bash
 node scripts/build-dsh-plugin.mjs          # 生成 lib/index.js + lib/client.js
-pnpm --filter @diffs/dsh-plugin test       # bundle 与能力冒烟测试
+pnpm --filter dsh-diffs-work test       # bundle 与能力冒烟测试
 ```

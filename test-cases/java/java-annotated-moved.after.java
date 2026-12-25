@@ -1,6 +1,15 @@
 public class Store {
   private final Map<String, String> data = new HashMap<>();
 
+  public void put(String key, String value) {
+    data.put(key, value);
+  }
+
+  @Override
+  public String toString() {
+    return "Store" + data;
+  }
+
   /**
    * Returns the stored value.
    *
@@ -11,14 +20,5 @@ public class Store {
   @Deprecated
   public String get(String key) {
     return data.get(key);
-  }
-
-  public void put(String key, String value) {
-    data.put(key, value);
-  }
-
-  @Override
-  public String toString() {
-    return "Store" + data;
   }
 }

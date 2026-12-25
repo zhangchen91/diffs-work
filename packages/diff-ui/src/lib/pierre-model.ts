@@ -46,6 +46,8 @@ export interface SplitRow {
    * new one, and the id ties them together so the gutter can draw one band for the pair.
    */
   connector?: { id: string; end: "from" | "to" };
+  /** Which hunk this row came from, so a block tick can cover the whole change. */
+  hunk?: number;
   /** Extracted body line that was paired with an existing source line — relocated, not new. */
   sameAsSource?: boolean;
   /** Text this row replaced, when the original row was reused by extraction. Inline marks are
@@ -257,6 +259,18 @@ export function alignSplitRows(hunks: SemHunkLike[]): { rows: SplitRow[]; connec
   const movedFromIds = new Map<string, string>();
   const connectors: Connector[] = [];
   const moveIds = new Map<number, string>();
+  // Line number → the hunk that line came from, either side.
+  const hunkByOld = new Map<number, number>();
+  const hunkByNew = new Map<number, number>();
+  for (const f of flatten) {
+    if (f.l.oldNo != null) hunkByOld.set(f.l.oldNo, f.hunkIndex);
+    if (f.l.newNo != null) hunkByNew.set(f.l.newNo, f.hunkIndex);
+  }
+  const hunkOf = (row: SplitRow): number => {
+    const o = row.left?.line;
+    const n = row.right?.line;
+    return (o != null ? hunkByOld.get(o) : undefined) ?? (n != null ? hunkByNew.get(n) : undefined) ?? 0;
+  };
   for (const { op, hunkIndex, l } of flatten) {
     if (op !== "move" || l.kind !== "move") continue;
     if (!moveIds.has(hunkIndex)) {
@@ -280,6 +294,8 @@ export function alignSplitRows(hunks: SemHunkLike[]): { rows: SplitRow[]; connec
    *  dropped, because the merge step needs both to produce a `move-edit` row with word marks. */
   const movePositions = new Set<string>();
   const pushRow = (row: SplitRow) => {
+    // Every row knows which hunk it came from; a block tick needs the group.
+    if (row.hunk === undefined) row.hunk = hunkOf(row);
     const pk = positionKey(row);
     if (pk && claimed.has(pk)) {
       // Allow an edit row through even if a move row already claimed this position.
@@ -343,7 +359,7 @@ export function alignSplitRows(hunks: SemHunkLike[]): { rows: SplitRow[]; connec
     }
     for (const { left, right } of paired) {
       pushRow({
-        key: `${left?.line ?? "-"}:${right?.line ?? "-"}:${left ? "d" : ""}${right ? "a" : ""}`,
+        key: `${left?.line ?? ""}:${right?.line ?? ""}`,
         type: left && right ? "edit" : left ? "del" : "add",
         left,
         right,
@@ -386,7 +402,7 @@ export function alignSplitRows(hunks: SemHunkLike[]): { rows: SplitRow[]; connec
       const id = `ed-${hunkIndex}-${l.newNo ?? left?.line ?? 0}`;
       if (!connectors.some((c) => c.id === id)) connectors.push({ id, kind: "modified", tone: "edit" });
       pushRow({
-        key: `e${left?.line ?? "-"}:${l.newNo ?? "-"}`,
+        key: `${left?.line ?? ""}:${l.newNo ?? ""}`,
         type: "edit",
         left,
         right,
@@ -399,7 +415,7 @@ export function alignSplitRows(hunks: SemHunkLike[]): { rows: SplitRow[]; connec
       const id = op === "move" ? moveIds.get(hunkIndex) ?? `mv-${hunkIndex}` : undefined;
       if (id && !connectors.some((c) => c.id === id)) connectors.push({ id, kind: "moved", tone: "move" });
       pushRow({
-        key: `m${l.oldNo ?? "-"}:${l.newNo ?? "-"}`,
+        key: `${l.oldNo ?? ""}:${l.newNo ?? ""}`,
         type: "move",
         left: l.oldNo == null ? undefined : { line: l.oldNo, text: l.text, side: "old" },
         right: l.newNo == null ? undefined : { line: l.newNo, text: l.text, side: "new" },
@@ -419,7 +435,7 @@ export function alignSplitRows(hunks: SemHunkLike[]): { rows: SplitRow[]; connec
     // context
     flush();
     pushRow({
-      key: `c${l.oldNo ?? "-"}:${l.newNo ?? "-"}`,
+      key: `${l.oldNo ?? ""}:${l.newNo ?? ""}`,
       type: "context",
       left: l.oldNo == null ? undefined : { line: l.oldNo, text: l.text, side: "old" },
       right: l.newNo == null ? undefined : { line: l.newNo, text: l.text, side: "new" },
@@ -492,7 +508,7 @@ export function alignSplitRows(hunks: SemHunkLike[]): { rows: SplitRow[]; connec
         const addRow = merged[addIdx];
         const moveId = `pm-${r.left.line}-${addRow.right!.line}`;
         finalRows.push({
-          key: `pm${r.left.line}:${addRow.right!.line}`,
+          key: `${r.left.line}:${addRow.right!.line}`,
           type: "move",
           left: r.left,
           right: addRow.right,

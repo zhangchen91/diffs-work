@@ -6,7 +6,7 @@
 |---|---|---|
 | 能跑命令行的 agent | `diffs diff` CLI | Node 22+ |
 | 能发 HTTP 的 agent | 本地站 `/api/diff` | Node 22+，`diffs local` 起着 |
-| DeepSeek Harness（ready） | `@diffs/dsh-plugin`（npm） | DSH 0.1+ |
+| DeepSeek Harness（ready） | `dsh-diffs-work`（npm） | DSH 0.1+ |
 
 三者的**比对结果形状完全一致**（`diffs.work/portable@1`），所以换接入方式不用改解析代码。
 
@@ -78,7 +78,7 @@ curl -s localhost:5279/api/diff \
 ## 4. DeepSeek Harness 插件
 
 ```bash
-dsh plugin --profile <profile> add @diffs/dsh-plugin   # npm（推荐）
+dsh plugin --profile <profile> add dsh-diffs-work   # npm（推荐）
 # 或从源码：dsh plugin --profile <profile> add link:<repo>/plugins/dsh
 ```
 
@@ -87,7 +87,7 @@ dsh plugin --profile <profile> add @diffs/dsh-plugin   # npm（推荐）
 ```yaml
 - insert:
     - id: diffs
-      name: '@diffs/dsh-plugin'
+      name: 'dsh-diffs-work'
       config:
         localUrl: http://127.0.0.1:5279
         tool: true

@@ -5,6 +5,11 @@ struct Circle {
 // MARK: - Geometry
 
 extension Circle {
+    func area() -> Double {
+        let r = radius
+        return Double.pi * r * r
+    }
+
     func diameter() -> Double {
         radius * 2
     }
@@ -13,11 +18,6 @@ extension Circle {
 // MARK: - Formatting
 
 extension Circle {
-    func area() -> Double {
-        let r = radius
-        return Double.pi * r * r
-    }
-
     func label() -> String {
         "r=\(radius)"
     }

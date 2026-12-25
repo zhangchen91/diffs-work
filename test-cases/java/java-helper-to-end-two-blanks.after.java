@@ -6,10 +6,6 @@ public class Parser {
     this.input = input;
   }
 
-  private char peek() {
-    return input.charAt(pos);
-  }
-
   public int parseNumber() {
     int start = pos;
     while (pos < input.length() && Character.isDigit(peek())) {
@@ -20,5 +16,9 @@ public class Parser {
 
   public boolean atEnd() {
     return pos >= input.length();
+  }
+
+  private char peek() {
+    return input.charAt(pos);
   }
 }

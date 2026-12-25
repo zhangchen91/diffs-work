@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "diffs-work": {
+      "command": "node",
+      "args": ["${CLAUDE_PLUGIN_ROOT}/lib/bin.js", "mcp"],
+      "env": {
+        "DIFFS_CLI": "/Users/zhangchen/WorkBuddy/diffs.work/apps/cli/lib/bin.js"
+      }
+    }
+  }
+}

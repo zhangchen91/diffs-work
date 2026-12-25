@@ -38,7 +38,7 @@ export const Card = (p) => <Doc kind="card" {...p} />;
 
 | 接入点 | 入口 | 配置 | 状态 |
 |---|---|---|---|
-| DeepSeek Harness | `dsh plugin --profile <名字> add "$PWD/plugins/dsh"` | 装完即有 `diff_compare` 工具与对话内卡片 | 已上线——从仓库装；包没发布到 npm，`add @diffs/dsh-plugin` 会 404 |
+| DeepSeek Harness | `dsh plugin --profile <名字> add dsh-diffs-work` | 装完即有 `diff_compare` 工具与对话内卡片 | 已上线——npm 可装 |
 | MCP | `node apps/cli/lib/bin.js mcp` | 见下 | 已上线——从仓库跑；CLI 没发布到 npm，`diffs` 不在 `PATH` |
 | HTTP（本地站） | `diffs local` → `127.0.0.1:5279` | `POST /api/diff` | 已上线 |
 | Node SDK | 仓库内 workspace 引用 | `import { compareFiles } from "<仓库>/packages/diff-tool/src/index.ts"` | 未发布到 npm；上面的路径在 Node 类型剥离下可用 |

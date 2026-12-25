@@ -1,1 +1,1 @@
-fn f<'a>(x: &' a str) {}
+fn f<'a>(x: &'a str) {}

@@ -4,6 +4,6 @@ class Point
     public function __construct($x)
     {
         $this->x = $x;
-        $this->y = 1;
+        $this->y = 0;
     }
 }

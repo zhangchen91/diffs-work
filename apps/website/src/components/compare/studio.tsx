@@ -533,6 +533,18 @@ export function CompareStudio(): React.ReactElement {
     setBusy(false);
   };
 
+
+  // `?sample=<id>` opens that pair straight away. Without it a comparison has to
+  // be dropped in by hand, which a screenshot cannot do — and comparing the
+  // site's rendering with the desktop app's is the point of having it.
+  React.useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get("sample");
+    if (!id) return;
+    const sample = SAMPLES.find((s) => s.id === id);
+    if (sample) void loadSamplePair(sample);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const loadSamplePair = async (s: Sample) => {
     setBusy(true);
     try {
@@ -736,6 +748,21 @@ export function CompareStudio(): React.ReactElement {
                 <span className="text-slate-600">/</span>
                 <span className="text-red-400">−{result.removed}</span>
               </Badge>
+              {/* The engine's own operations, beside the lines: a moved block is
+                  four changed lines but one move, and a reformat is no semantic
+                  change at all. The desktop shows the same figures. */}
+              {sem ? (
+                <Badge tone="muted">
+                  {[
+                    sem.inserts ? `${t("compare.ops.insert")}${sem.inserts}` : "",
+                    sem.deletes ? `${t("compare.ops.delete")}${sem.deletes}` : "",
+                    sem.updates ? `${t("compare.ops.update")}${sem.updates}` : "",
+                    sem.moves ? `${t("compare.ops.move")}${sem.moves}` : "",
+                  ]
+                    .filter(Boolean)
+                    .join(" ") || "—"}
+                </Badge>
+              ) : null}
               <Badge tone="muted">{t("compare.hunks", { count: result.hunks.length })}</Badge>
               <Badge tone="muted">
                 {meta?.engine} · {t("compare.min", { ms })}

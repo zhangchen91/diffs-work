@@ -3,26 +3,17 @@ def calculate_stats(numbers):
     if not numbers:
         return None
     
-    total = 0
-    count = 0
-    for num in numbers:
-        total += num
-        count += 1
-    
+    # Use built-in functions for cleaner code
+    total = sum(numbers)
+    count = len(numbers)
     average = total / count
-    
-    # Find max and min
-    max_val = numbers[0]
-    min_val = numbers[0]
-    for num in numbers:
-        if num > max_val:
-            max_val = num
-        if num < min_val:
-            min_val = num
+    max_val = max(numbers)
+    min_val = min(numbers)
     
     return {
         'average': average,
         'max': max_val,
         'min': min_val,
-        'count': count
+        'count': count,
+        'total': total  # Added total to returned stats
     }

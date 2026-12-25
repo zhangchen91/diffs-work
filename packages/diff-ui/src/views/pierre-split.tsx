@@ -1,3 +1,11 @@
+import { colourFor, initials } from "../lib/blame-colour";
+import { groupRows, rowsState, lineExcluded, rowsLines, type BlockRow, type BlockState, type Excluded, type RowBlock } from "../lib/change-blocks";
+const EMPTY: Excluded = { removed: new Set(), added: new Set() };
+
+/** A split row as the block rule sees it: a key, a kind, two line numbers. */
+function toBlockRow(r: SplitRow): BlockRow {
+  return { key: r.key, kind: r.type, oldLine: r.left?.line ?? null, line: r.right?.line ?? null };
+}
 import * as React from "react";
 import { cn } from "../lib/cn";
 import type { CharMark, Connector, MoveFold, SplitRow } from "../lib/pierre-model";
@@ -139,6 +147,9 @@ export function PierreSplitView({
   newMarks,
   tokensOf,
   file,
+  ticks,
+  wrap,
+  blame,
 }: {
   rows: SplitRow[];
   connectors: Connector[];
@@ -147,6 +158,21 @@ export function PierreSplitView({
   newMarks: Map<string, CharMark[]>;
   tokensOf?: (row: SplitRow, side: "old" | "new") => Array<{ text: string; className?: string }> | undefined;
   file?: string;
+  /**
+   * Optional ticks, for a client that commits a selection.
+   *
+   * State is line numbers, not row keys: the one-column view keys the same edit
+   * differently, and a tick has to survive a change of layout.
+   */
+  ticks?: {
+    excluded?: Excluded;
+    /** Toggle a whole change block. */
+    onToggleBlock?: (block: RowBlock) => void;
+  };
+  /** `nowrap` keeps one line to one row. This view never wrapped until now. */
+  wrap?: "wrap" | "nowrap";
+  /** One blamed line, as `git blame` reports it, indexed by line number. */
+  blame?: Array<{ line: number; author: string; date: string }> | null;
 }): React.ReactElement {
   const [expandedFolds, setExpandedFolds] = React.useState<Set<string>>(new Set());
   const toggleFold = (id: string) => setExpandedFolds(prev => {
@@ -195,10 +221,18 @@ export function PierreSplitView({
   [rows]);
 
   // Fold bars for left side only
+  // Blocks, and which block each row opens. Computed from the rows, so both
+  // layouts see the same boundaries.
+  const { blockAtRow } = React.useMemo(() => {
+    const map = new Map<string, RowBlock>();
+    for (const b of groupRows(rows.map(toBlockRow))) for (const r of b.rows) map.set(r.key, b);
+    return { blockAtRow: map };
+  }, [rows]);
+
   const leftFoldBars = React.useMemo(() => {
     const bars: Array<{ fold: MoveFold; beforeLine: number }> = [];
     for (const fold of folds ?? []) {
-      if (expandedFolds.has(fold.id)) continue;
+      // Kept whether open or closed: a closed bar is the only way back.
       bars.push({ fold, beforeLine: fold.oldRange.start });
     }
     return bars.sort((a, b) => a.beforeLine - b.beforeLine);
@@ -255,8 +289,8 @@ export function PierreSplitView({
               className="flex h-5 w-full items-center gap-2 border-y border-line/40 bg-[#a78bfa]/5 px-3 text-left text-[11px] text-[#38bdf8] hover:bg-[#a78bfa]/10"
               data-testid="move-fold" data-fold-id={fold.id}>
               <GutterMark mark="⇅" tone="text-[#38bdf8]" />
-              <span>Moved {fold.count} lines</span>
-              <span className="text-slate-600">◇</span>
+              <span>{expandedFolds.has(fold.id) ? `收起 ${fold.count} 行移动` : `Moved ${fold.count} lines`}</span>
+              <span className="text-slate-600">{expandedFolds.has(fold.id) ? "▴" : "◇"}</span>
               <span className="ml-2 h-px flex-1 bg-[#38bdf8]/30" />
             </button>
           );
@@ -301,13 +335,56 @@ export function PierreSplitView({
         : visualType === "move" && movedFoldKeys.has(row.key) && !isLeft && runLen === 0 ? "moved" : "";
 
       const line = isLeft ? row.left : row.right;
+      // The box sits on the old side of a change row only: one control per row,
+      // not one per column. A row that is out of the commit is dimmed, so the
+      // tick shows on the row it belongs to.
+      // One box per change block, on its first row. A block is a run of adjacent
+      // changes of one kind, computed by the same module the other layout uses.
+      const block = ticks ? blockAtRow.get(row.key) : undefined;
+      const isFirstOfBlock = block !== undefined && block.rows[0]!.key === row.key;
+      const tickable = !!ticks && isLeft && block !== undefined && isFirstOfBlock;
+      const state: BlockState = block ? rowsState(block.rows, ticks!.excluded ?? EMPTY) : "on";
+      const ticked = state === "on";
+      const excludedHere = ticks ? lineExcluded(toBlockRow(row), ticks.excluded ?? EMPTY) : false;
+      const blamed = blame && !isLeft && row.right ? blame.find((b) => b.line === row.right!.line) : undefined;
       items.push(
-        <div key={`${row.key}-${side}`} className={cn("flex items-stretch", tone)}>
+        <div
+          key={`${row.key}-${side}`}
+          className={cn("flex items-stretch", tone, ticks && visualType !== "context" && excludedHere ? "opacity-45" : "")}
+        >
+          {tickable ? (
+            <div className="flex w-[22px] shrink-0 items-center justify-center">
+              <button
+                type="button"
+                className={"rd-box " + state}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  if (block) ticks!.onToggleBlock?.(block);
+                }}
+                title={state === "on" ? "整块不进提交" : "整块进提交"}
+                aria-pressed={state === "on"}
+              >
+                {state === "on" ? "✓" : state === "part" ? "–" : ""}
+              </button>
+            </div>
+          ) : null}
+          {blame && !isLeft ? (
+            <div
+              className="flex w-[46px] shrink-0 select-none items-center justify-end pr-1 text-[10px]"
+              title={blamed ? `${blamed.author} · ${blamed.date}` : undefined}
+            >
+              {blamed ? (
+                <span className="rounded px-1 py-px" style={{ background: colourFor(blamed.author) + "33", color: colourFor(blamed.author) }}>
+                  {initials(blamed.author)}
+                </span>
+              ) : null}
+            </div>
+          ) : null}
           <div className={cn("flex shrink-0 select-none items-center gap-1 border-r border-line/40 px-1 text-[11px] tabular-nums", tone)}>
             <span className="text-slate-600">{line?.line ?? ""}</span>
             <GutterMark mark={mark} tone={markTone} />
           </div>
-          <div className={cn("min-w-0 flex-1 overflow-hidden whitespace-pre px-2", tone)}>
+          <div className={cn("min-w-0 flex-1 overflow-hidden px-2", wrap === "nowrap" ? "whitespace-pre" : "whitespace-pre-wrap", tone)}>
             {line ? <LineText text={line.text} marks={marks.get(row.key)} tone={isLeft ? "del" : "add"} tokens={tokensOf?.(row, side)} /> : null}
             {annotation ? <span className="ml-3 select-none text-slate-500">{annotation}</span> : null}
           </div>
@@ -337,7 +414,12 @@ export function PierreSplitView({
   const maxRows = Math.max(leftRows.length + leftFoldBars.length, rightRows.length);
 
   return (
-    <div className="font-mono text-[12.5px]" style={{ lineHeight: `${ROW_H_LOCAL}px` }} data-testid="pierre-split" data-file={file}>
+    <div
+      className="h-full overflow-auto font-mono text-[12.5px]"
+      style={{ lineHeight: `${ROW_H_LOCAL}px` }}
+      data-testid="pierre-split"
+      data-file={file}
+    >
       <div className="grid grid-cols-[1fr_20px_1fr] border-b border-line/60 text-[11px] text-slate-500">
         <div className="px-3 py-1">旧版</div>
         <div />

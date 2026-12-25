@@ -2,6 +2,8 @@ import * as React from "react";
 import { cn } from "../lib/cn";
 import type { CharMark, Connector, SplitRow } from "../lib/pierre-model";
 import { CodeLine } from "./code-line";
+import { colourFor, initials } from "../lib/blame-colour";
+import { groupRows, rowsState, type RowBlock, type BlockState, type Excluded } from "../lib/change-blocks";
 import { PIERRE_TONE } from "./pierre-split";
 
 /**
@@ -33,6 +35,13 @@ export interface UnifiedRow {
   kind: "context" | "insert" | "delete" | "edit" | "move" | "move-edit" | "renamed" | "inlined" | "extracted";
   /** The new-side number to print; `null` for a deletion, which has none. */
   line: number | null;
+  /**
+   * The old-side number, when the row has one.
+   *
+   * Both are carried so a block can be found by line number in either layout;
+   * the printed `line` is only ever the number the reader sees.
+   */
+  oldLine?: number | null;
   /** The text to print. For an edit this is the NEW text. */
   text: string;
   /** Word-level marks into `text` (insertions). */
@@ -127,7 +136,7 @@ export function toUnifiedRows(
     }
     flushDels();
     if (row.type === "context") {
-      if (row.right) emit({ key: row.key, kind: "context", line: row.right.line, text: row.right.text });
+      if (row.right) emit({ key: row.key, kind: "context", line: row.right.line, oldLine: row.left?.line ?? null, text: row.right.text });
       continue;
     }
     if (row.type === "move" || row.type === "move-edit") {
@@ -141,6 +150,7 @@ export function toUnifiedRows(
         key: row.key,
         kind: row.type === "move-edit" ? "move-edit" : "move",
         line: row.right?.line ?? null,
+        oldLine: row.left?.line ?? null,
         text: row.right?.text ?? row.left?.text ?? "",
         movedFrom: from || undefined,
         marks: newMarks.get(row.key),
@@ -160,12 +170,13 @@ export function toUnifiedRows(
     const oldText = row.left?.text ?? row.markFrom;
     const annotation = ({ renamed: "renamed", inlined: "inlined", extracted: "extracted" } as Record<string,string>)[row.type];
     if (oldText && oldText !== side.text && !sameEdit(oldText, side.text)) {
-      emit({ key: row.key + "-old", kind: "delete", line: null, text: oldText });
+      emit({ key: row.key + "-old", kind: "delete", line: null, oldLine: row.left?.line ?? null, text: oldText });
     }
     emit({
       key: row.key,
       kind: row.right ? (kindMap[row.type] ?? "insert") : "delete",
       line: row.right?.line ?? null,
+        oldLine: row.left?.line ?? null,
       text: side.text,
       marks: newMarks.get(row.key),
       oldMarks: oldMarks?.get(row.key),
@@ -340,10 +351,81 @@ function MoveCell({ span }: { span?: string }): React.ReactElement {
   );
 }
 
-export function UnifiedCodeView({ rows, file }: { rows: UnifiedRow[]; file?: string }): React.ReactElement {
+/**
+ * Optional ticks, for a client that commits a selection.
+ *
+ * The website passes nothing and the view is exactly as it was; a review client
+ * passes `selection` and `onToggle`, and each row gains a 13px box on its left,
+ * drawn in the reference client's style.
+ */
+export interface UnifiedTicks {
+  /** Lines that are out of the commit, by side — the same set the other layout uses. */
+  excluded?: Excluded;
+  /** Toggle a whole change block. */
+  onToggleBlock?: (block: RowBlock) => void;
+}
+
+/** How a line that is wider than the pane is drawn. */
+export interface Wrap {
+  /** `false` keeps one line to one row, scrolled sideways. Absent means wrap. */
+  wrap?: boolean;
+}
+
+const EMPTY: Excluded = { removed: new Set(), added: new Set() };
+
+
+/** A unified row block in the shape the caller's handler takes. */
+function toBlock(b: RowBlock): RowBlock {
+  const oldLines: number[] = [];
+  const newLines: number[] = [];
+  for (const r of b.rows) {
+    if (r.oldLine != null) oldLines.push(r.oldLine);
+    if (r.line != null) newLines.push(r.line);
+  }
+  return { id: b.id, rows: [] };
+}
+
+/** Whether one unified row has a line that is out of the commit. */
+function rowExcluded(r: UnifiedRow, excluded: Excluded): boolean {
+  if (r.oldLine != null && excluded.removed.has(r.oldLine)) return true;
+  if (r.line != null && excluded.added.has(r.line)) return true;
+  return false;
+}
+
+export function UnifiedCodeView({
+  rows,
+  file,
+  ticks,
+  wrap,
+  blame,
+}: {
+  rows: UnifiedRow[];
+  file?: string;
+  ticks?: UnifiedTicks;
+  wrap?: "wrap" | "nowrap";
+  /** One blamed line, as `git blame` reports it. */
+  blame?: Array<{ line: number; author: string; date: string }> | null;
+}): React.ReactElement {
+  // Blocks come from the shared rule, the same one the two-column view calls.
+  const { byKey: blockAtRow } = React.useMemo(() => {
+    const byKey = new Map<string, RowBlock>();
+    for (const b of groupRows(rows)) for (const r of b.rows) byKey.set(r.key, b);
+    return { byKey };
+  }, [rows]);
+
   return (
-    <div className="font-mono text-[12.5px] leading-[1.6]" data-testid="unified-code" data-file={file}>
+    <div
+      className="h-full overflow-auto font-mono text-[12.5px] leading-[1.6]"
+      data-testid="unified-code"
+      data-file={file}
+    >
       {rows.map((r) => {
+        // The block this row belongs to, from the same module the two-column
+        // view uses, so both layouts draw the same boundaries.
+        const block = ticks ? blockAtRow.get(r.key) : undefined;
+        const blockFirstKey = block?.rows[0]?.key;
+        const state: BlockState = block ? rowsState(block.rows, ticks!.excluded ?? EMPTY) : "on";
+        const excludedHere = ticks ? rowExcluded(r, ticks.excluded ?? EMPTY) : false;
         const tone =
           r.kind === "insert" || r.kind === "extracted"
             ? "bg-[#07c480]/10"
@@ -376,7 +458,51 @@ export function UnifiedCodeView({ rows, file }: { rows: UnifiedRow[]; file?: str
                 ? "text-[#06b6d4]"
                 : "text-slate-700";
         return (
-          <div key={r.key} className={cn("flex items-stretch", tone)} data-kind={r.kind}>
+          <div
+            key={r.key}
+            className={cn(
+              "flex items-stretch",
+              // A change that is not ticked is dimmed: the tick has to show on the
+              // row it belongs to, or the control is the only thing that changes.
+              tone,
+              ticks && r.kind !== "context" && excludedHere && "opacity-45",
+            )}
+            data-kind={r.kind}
+          >
+            {ticks ? (
+              <div className="flex shrink-0 items-center justify-center" style={{ width: 22 }}>
+                {block && blockFirstKey === r.key ? (
+                  <button
+                    type="button"
+                    className={"rd-box " + state}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      ticks.onToggleBlock?.(toBlock(block));
+                    }}
+                    title={state === "on" ? "整块不进提交" : "整块进提交"}
+                    aria-pressed={state === "on"}
+                  >
+                    {state === "on" ? "✓" : state === "part" ? "–" : ""}
+                  </button>
+                ) : null}
+              </div>
+            ) : null}
+            {blame ? (
+              <div className="flex w-[46px] shrink-0 select-none items-center justify-end pr-1 text-[10px]">
+                {(() => {
+                  const b = r.line != null ? blame.find((x) => x.line === r.line) : undefined;
+                  return b ? (
+                    <span
+                      className="rounded px-1 py-px"
+                      title={`${b.author} · ${b.date}`}
+                      style={{ background: colourFor(b.author) + "33", color: colourFor(b.author) }}
+                    >
+                      {initials(b.author)}
+                    </span>
+                  ) : null;
+                })()}
+              </div>
+            ) : null}
             <div
               className="shrink-0 select-none border-r border-line/40 px-2 text-right text-[11px] text-slate-600"
               style={{ width: NUMBER_W }}
@@ -389,7 +515,7 @@ export function UnifiedCodeView({ rows, file }: { rows: UnifiedRow[]; file?: str
             </div>
             {/* `min-w-0` + no shrink on the body's own indentation: the text column starts at the
                 same x on every row, whatever the gutter holds. */}
-            <div className="min-w-0 flex-1 py-0 pr-3" style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>
+            <div className="min-w-0 flex-1 py-0 pr-3" style={{ whiteSpace: wrap === "nowrap" ? "pre" : "pre-wrap", overflowWrap: "anywhere" }}>
               {/* Edit rows: show the new text with inline marks. The deleted characters are
                   conveyed by the green highlights on the new text — the reader sees what changed
                   without the redundancy of the full old line. This matches sem-jiff's right column,

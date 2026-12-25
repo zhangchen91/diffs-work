@@ -1,0 +1,37 @@
+
+/* a row's semantic tag, at the end of its code, as the site draws it */
+.rd-tag {
+  margin-left: 8px;
+  padding: 0 4px;
+  border-radius: 3px;
+  background: rgb(167 139 250 / 0.18);
+  color: #c4b5fd;
+  font-size: 9.5px;
+  font-style: italic;
+}
+
+/* The tick, drawn as the reference client draws it: a 13px rounded box, a
+   stroke when off, the accent fill with a check when on. */
+.rd-box {
+  display: inline-grid;
+  place-items: center;
+  width: 13px;
+  height: 13px;
+  padding: 0;
+  border: 1.3px solid #6b7b8c;
+  border-radius: 3.5px;
+  background: transparent;
+  color: #0b0f14;
+  font-size: 9px;
+  line-height: 1;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background .1s ease, border-color .1s ease;
+}
+.rd-box:hover { border-color: var(--acc, #4da3ff); }
+.rd-box.on { background: var(--acc, #4da3ff); border-color: var(--acc, #4da3ff); }
+
+.rd-box.part { background: var(--acc, #4da3ff); border-color: var(--acc, #4da3ff); }
+
+/* the tick must not move when the row's text changes width */
+.rd-box { flex: none; width: 13px; height: 13px; }

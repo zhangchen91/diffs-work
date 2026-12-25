@@ -6,9 +6,11 @@
  * entirely, so the same comparison looked different depending on which app showed it, and every
  * fix had to be made twice. This package is the one implementation.
  */
-export { DiffPane, moveIndex, type DiffPaneProps, type ViewMode } from "./views/diff-pane";
-export { RichHunkView, HunkView, type RichHunk } from "./views/hunk-view";
+export { DiffPane, SemanticSplitPierre, UnifiedSemanticView, moveIndex, semToRichHunks, type DiffPaneProps, type ViewMode } from "./views/diff-pane";
+export { RichHunkView, HunkView, type RichHunk, type RichHunkReview } from "./views/hunk-view";
 export { CodeLine, highlightLines } from "./views/code-line";
+export { foldHunks, unfold, foldIds, isFold, type ViewHunk, type ViewRow, type FoldRow } from "./lib/fold";
+export { colourFor as blameColour, initials as blameInitials } from "./lib/blame-colour";
 export { XlsxDiffView } from "./views/xlsx-view";
 export { PdfDiffView } from "./views/pdf-view";
 export { DocxFlowView } from "./views/docx-flow";
@@ -28,6 +30,7 @@ export { cn } from "./lib/cn";
 export { laneFor, kernelCalls, type CompareLane, type CompareTarget } from "./lib/lanes";
 export { runComparison, type ComparisonResult, type ComparisonSlots, type Kernel } from "./lib/run-comparison";
 export { rustSheetToWorkbook, type RustSheetDiff } from "./lib/rust-sheet";
-export { toUnifiedRows, type UnifiedRow } from "./views/unified-code";
+export { UnifiedCodeView, toUnifiedRows, type UnifiedRow } from "./views/unified-code";
+export { groupRows, rowsState, rowsLines, lineExcluded, type BlockState, type RowBlock, type BlockRow, type Excluded } from "./lib/change-blocks";
 export { alignSplitRows, charMarks, wordDiffMarks, type SplitRow, type CharMark, type Connector } from "./lib/pierre-model";
 export { hubRows } from "./lib/github-hub";

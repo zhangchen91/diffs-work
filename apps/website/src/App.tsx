@@ -46,7 +46,6 @@ const TITLE_KEYS: Record<Route, string> = {
   how: "title.how",
   download: "title.download",
   about: "title.about",
-  verify: "title.verify",
   config: "title.config",
   case1: "Case 1: 01-code.ts",
   hub: "title.compare",
@@ -94,7 +93,6 @@ export default function App(): React.ReactElement {
         {route === "how" ? <HowPage /> : null}
         {route === "download" ? <DownloadPage /> : null}
         {route === "about" ? <AboutPage go={go} /> : null}
-        {route === "verify" ? <HubPage defaultPath="zhangchen91/diffs-work/commit/2abb6ee177c7c0803cc87514300d41474bfec77a" /> : null}
         {route === "config" ? <ConfigPage go={go} /> : null}
         {route === "case1" ? <Case1Page /> : null}
       </main>

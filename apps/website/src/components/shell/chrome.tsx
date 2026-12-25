@@ -11,7 +11,6 @@ import { ThemeSwitch } from "./theme-switch";
 export const NAV: Array<{ id: Route; key: string }> = [
   { id: "home", key: "nav.home" },
   { id: "compare", key: "nav.compare" },
-  { id: "verify", key: "nav.verify" },
   { id: "hub", key: "nav.hub" },
   { id: "formats", key: "nav.formats" },
   { id: "how", key: "nav.how" },

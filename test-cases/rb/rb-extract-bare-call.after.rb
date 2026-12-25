@@ -1,9 +1,14 @@
 class Report
   def render
+    lines = header
+    lines.concat(rows)
+    lines.join("\n")
+  end
+
+  def header
     lines = []
     lines << "Header"
     lines << "=" * 20
-    lines.concat(rows)
-    lines.join("\n")
+    lines
   end
 end
