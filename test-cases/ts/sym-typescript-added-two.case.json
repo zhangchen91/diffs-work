@@ -1,0 +1,1 @@
+{"name": "sym-typescript-added-two", "kind": "code", "before": "sym-typescript-added-two.before.ts", "after": "sym-typescript-added-two.after.ts", "expect": {"ops": ["added"], "notOps": []}}

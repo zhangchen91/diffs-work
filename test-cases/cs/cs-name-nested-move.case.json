@@ -1,0 +1,1 @@
+{"name": "cs-name-nested-move", "kind": "code", "before": "cs-name-nested-move.before.cs", "after": "cs-name-nested-move.after.cs", "expect": {"ops": ["moved"], "notOps": []}}

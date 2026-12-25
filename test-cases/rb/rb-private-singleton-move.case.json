@@ -1,0 +1,1 @@
+{"name": "rb-private-singleton-move", "kind": "code", "before": "rb-private-singleton-move.before.rb", "after": "rb-private-singleton-move.after.rb", "expect": {"ops": ["moved"], "notOps": []}}

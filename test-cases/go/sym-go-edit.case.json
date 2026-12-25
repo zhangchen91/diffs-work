@@ -1,0 +1,1 @@
+{"name": "sym-go-edit", "kind": "code", "before": "sym-go-edit.before.go", "after": "sym-go-edit.after.go", "expect": {"ops": ["edited"], "notOps": []}}

@@ -1,0 +1,1 @@
+{"name": "php-trait-use-move", "kind": "code", "before": "php-trait-use-move.before.php", "after": "php-trait-use-move.after.php", "expect": {"ops": ["moved"], "notOps": []}}

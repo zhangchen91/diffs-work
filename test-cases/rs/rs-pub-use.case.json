@@ -1,0 +1,1 @@
+{"name": "rs-pub-use", "kind": "code", "before": "rs-pub-use.before.rs", "after": "rs-pub-use.after.rs", "expect": {"ops": ["moved", "moved"], "notOps": []}}

@@ -1,0 +1,1 @@
+{"name": "sym-tsx-added-two", "kind": "code", "before": "sym-tsx-added-two.before.tsx", "after": "sym-tsx-added-two.after.tsx", "expect": {"ops": ["added"], "notOps": []}}

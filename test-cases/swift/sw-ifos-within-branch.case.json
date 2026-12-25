@@ -1,0 +1,1 @@
+{"name": "sw-ifos-within-branch", "kind": "code", "before": "sw-ifos-within-branch.before.swift", "after": "sw-ifos-within-branch.after.swift", "expect": {"ops": ["moved"], "notOps": []}}

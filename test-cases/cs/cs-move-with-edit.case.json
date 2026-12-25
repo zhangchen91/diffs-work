@@ -1,0 +1,1 @@
+{"name": "cs-move-with-edit", "kind": "code", "before": "cs-move-with-edit.before.cs", "after": "cs-move-with-edit.after.cs", "expect": {"ops": ["movedWithEdit"], "notOps": []}}

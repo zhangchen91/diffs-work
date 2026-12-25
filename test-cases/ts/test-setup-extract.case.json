@@ -1,0 +1,1 @@
+{"name": "test-setup-extract", "kind": "code", "before": "test-setup-extract.before.ts", "after": "test-setup-extract.after.ts", "expect": {"ops": ["movedWithEdit"], "notOps": []}}

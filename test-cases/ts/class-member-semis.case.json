@@ -1,0 +1,1 @@
+{"name": "class-member-semis", "kind": "code", "before": "class-member-semis.before.ts", "after": "class-member-semis.after.ts", "expect": {"ops": ["reformatted"], "notOps": []}}

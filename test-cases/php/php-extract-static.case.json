@@ -1,0 +1,1 @@
+{"name": "php-extract-static", "kind": "code", "before": "php-extract-static.before.php", "after": "php-extract-static.after.php", "expect": {"ops": ["extractedFunction"], "notOps": []}}

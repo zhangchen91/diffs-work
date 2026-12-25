@@ -1,0 +1,1 @@
+{"name": "ren-hide-04", "kind": "code", "before": "ren-hide-04.before.rs", "after": "ren-hide-04.after.rs", "expect": {"ops": ["renamed"], "notOps": []}}

@@ -1,0 +1,1 @@
+{"name": "memo-arrow-caller", "kind": "code", "before": "memo-arrow-caller.before.tsx", "after": "memo-arrow-caller.after.tsx", "expect": {"ops": ["extractedFunction"], "notOps": []}}

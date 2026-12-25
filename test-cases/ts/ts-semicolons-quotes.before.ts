@@ -1,0 +1,4 @@
+function f() {
+  const a = "x";
+  return a;
+}

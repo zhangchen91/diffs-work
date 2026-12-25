@@ -1,0 +1,1 @@
+{"name": "cs-name-property-move", "kind": "code", "before": "cs-name-property-move.before.cs", "after": "cs-name-property-move.after.cs", "expect": {"ops": ["moved"], "notOps": []}}

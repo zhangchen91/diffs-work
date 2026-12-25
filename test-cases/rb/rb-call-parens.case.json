@@ -1,0 +1,1 @@
+{"name": "rb-call-parens", "kind": "code", "before": "rb-call-parens.before.rb", "after": "rb-call-parens.after.rb", "expect": {"ops": ["reformatted"], "notOps": []}}

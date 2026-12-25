@@ -1,0 +1,1 @@
+{"name": "rs-cfg-dup-fn", "kind": "code", "before": "rs-cfg-dup-fn.before.rs", "after": "rs-cfg-dup-fn.after.rs", "expect": {"ops": ["moved"], "notOps": []}}

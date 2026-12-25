@@ -1,0 +1,1 @@
+{"name": "two-components-inline-A", "kind": "code", "before": "two-components-inline-A.before.tsx", "after": "two-components-inline-A.after.tsx", "expect": {"ops": ["inlinedFunction"], "notOps": []}}

@@ -1,0 +1,1 @@
+{"name": "php-rename-case-only", "kind": "code", "before": "php-rename-case-only.before.php", "after": "php-rename-case-only.after.php", "expect": {"ops": ["renamed"], "notOps": []}}

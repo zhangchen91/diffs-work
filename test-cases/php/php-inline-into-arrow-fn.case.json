@@ -1,0 +1,1 @@
+{"name": "php-inline-into-arrow-fn", "kind": "code", "before": "php-inline-into-arrow-fn.before.php", "after": "php-inline-into-arrow-fn.after.php", "expect": {"ops": ["inlinedFunction"], "notOps": []}}

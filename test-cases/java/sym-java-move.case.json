@@ -1,0 +1,1 @@
+{"name": "sym-java-move", "kind": "code", "before": "sym-java-move.before.java", "after": "sym-java-move.after.java", "expect": {"ops": ["moved"], "notOps": []}}
