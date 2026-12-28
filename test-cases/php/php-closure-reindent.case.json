@@ -1,0 +1,1 @@
+{"name": "php-closure-reindent", "kind": "code", "before": "php-closure-reindent.before.php", "after": "php-closure-reindent.after.php", "expect": {"ops": ["reformatted"], "notOps": []}}

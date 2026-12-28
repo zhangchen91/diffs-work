@@ -1,0 +1,1 @@
+{"name": "sym-typescript-edit", "kind": "code", "before": "sym-typescript-edit.before.ts", "after": "sym-typescript-edit.after.ts", "expect": {"ops": ["edited"], "notOps": []}}

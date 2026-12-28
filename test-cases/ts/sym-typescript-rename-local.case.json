@@ -1,0 +1,1 @@
+{"name": "sym-typescript-rename-local", "kind": "code", "before": "sym-typescript-rename-local.before.ts", "after": "sym-typescript-rename-local.after.ts", "expect": {"ops": ["renamed"], "notOps": []}}

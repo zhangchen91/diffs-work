@@ -1,0 +1,1 @@
+{"name": "rs-cfg-fn-windows-first", "kind": "code", "before": "rs-cfg-fn-windows-first.before.rs", "after": "rs-cfg-fn-windows-first.after.rs", "expect": {"ops": ["moved"], "notOps": []}}

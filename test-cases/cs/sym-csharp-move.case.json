@@ -1,0 +1,1 @@
+{"name": "sym-csharp-move", "kind": "code", "before": "sym-csharp-move.before.cs", "after": "sym-csharp-move.after.cs", "expect": {"ops": ["moved"], "notOps": []}}

@@ -1,0 +1,1 @@
+{"name": "rs-closure-to-fn", "kind": "code", "before": "rs-closure-to-fn.before.rs", "after": "rs-closure-to-fn.after.rs", "expect": {"ops": ["extractedFunction"], "notOps": []}}

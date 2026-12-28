@@ -1,0 +1,1 @@
+{"name": "rb-extract-implicit-return", "kind": "code", "before": "rb-extract-implicit-return.before.rb", "after": "rb-extract-implicit-return.after.rb", "expect": {"ops": ["extractedFunction"], "notOps": []}}

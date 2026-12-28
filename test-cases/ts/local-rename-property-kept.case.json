@@ -1,0 +1,1 @@
+{"name": "local-rename-property-kept", "kind": "code", "before": "local-rename-property-kept.before.ts", "after": "local-rename-property-kept.after.ts", "expect": {"ops": ["renamed"], "notOps": []}}

@@ -1,0 +1,1 @@
+{"name": "sym-typescript-reformat-siblings", "kind": "code", "before": "sym-typescript-reformat-siblings.before.ts", "after": "sym-typescript-reformat-siblings.after.ts", "expect": {"ops": ["reformatted", "reformatted"], "notOps": []}}

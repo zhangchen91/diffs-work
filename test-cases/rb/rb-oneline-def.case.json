@@ -1,0 +1,1 @@
+{"name": "rb-oneline-def", "kind": "code", "before": "rb-oneline-def.before.rb", "after": "rb-oneline-def.after.rb", "expect": {"ops": ["reformatted"], "notOps": []}}

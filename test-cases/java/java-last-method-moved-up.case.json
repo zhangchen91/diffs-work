@@ -1,0 +1,1 @@
+{"name": "java-last-method-moved-up", "kind": "code", "before": "java-last-method-moved-up.before.java", "after": "java-last-method-moved-up.after.java", "expect": {"ops": ["moved"], "notOps": []}}

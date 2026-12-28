@@ -1,0 +1,1 @@
+{"name": "sw-ext-plain-move", "kind": "code", "before": "sw-ext-plain-move.before.swift", "after": "sw-ext-plain-move.after.swift", "expect": {"ops": ["moved"], "notOps": []}}

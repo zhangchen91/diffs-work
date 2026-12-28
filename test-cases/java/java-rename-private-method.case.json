@@ -1,0 +1,1 @@
+{"name": "java-rename-private-method", "kind": "code", "before": "java-rename-private-method.before.java", "after": "java-rename-private-method.after.java", "expect": {"ops": ["renamed"], "notOps": []}}

@@ -1,0 +1,1 @@
+{"name": "java-imports-sorted", "kind": "code", "before": "java-imports-sorted.before.java", "after": "java-imports-sorted.after.java", "expect": {"ops": ["reordered"], "notOps": []}}

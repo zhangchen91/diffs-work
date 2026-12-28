@@ -1,0 +1,1 @@
+{"name": "cs-name-method-move", "kind": "code", "before": "cs-name-method-move.before.cs", "after": "cs-name-method-move.after.cs", "expect": {"ops": ["moved"], "notOps": []}}

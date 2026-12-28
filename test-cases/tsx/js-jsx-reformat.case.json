@@ -1,0 +1,1 @@
+{"name": "js-jsx-reformat", "kind": "code", "before": "js-jsx-reformat.before.tsx", "after": "js-jsx-reformat.after.tsx", "expect": {"ops": ["reformatted"], "notOps": []}}

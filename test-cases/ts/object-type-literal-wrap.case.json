@@ -1,0 +1,1 @@
+{"name": "object-type-literal-wrap", "kind": "code", "before": "object-type-literal-wrap.before.ts", "after": "object-type-literal-wrap.after.ts", "expect": {"ops": ["reformatted"], "notOps": []}}

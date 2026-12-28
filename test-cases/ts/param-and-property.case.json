@@ -1,0 +1,1 @@
+{"name": "param-and-property", "kind": "code", "before": "param-and-property.before.ts", "after": "param-and-property.after.ts", "expect": {"ops": ["renamed"], "notOps": []}}

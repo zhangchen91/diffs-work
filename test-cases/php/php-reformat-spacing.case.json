@@ -1,0 +1,1 @@
+{"name": "php-reformat-spacing", "kind": "code", "before": "php-reformat-spacing.before.php", "after": "php-reformat-spacing.after.php", "expect": {"ops": ["reformatted"], "notOps": []}}

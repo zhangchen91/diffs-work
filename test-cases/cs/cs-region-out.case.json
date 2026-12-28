@@ -1,0 +1,1 @@
+{"name": "cs-region-out", "kind": "code", "before": "cs-region-out.before.cs", "after": "cs-region-out.after.cs", "expect": {"ops": ["moved"], "notOps": []}}

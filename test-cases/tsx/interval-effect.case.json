@@ -1,0 +1,1 @@
+{"name": "interval-effect", "kind": "code", "before": "interval-effect.before.tsx", "after": "interval-effect.after.tsx", "expect": {"ops": ["extractedFunction"], "notOps": []}}

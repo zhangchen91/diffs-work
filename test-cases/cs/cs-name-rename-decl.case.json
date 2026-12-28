@@ -1,0 +1,1 @@
+{"name": "cs-name-rename-decl", "kind": "code", "before": "cs-name-rename-decl.before.cs", "after": "cs-name-rename-decl.after.cs", "expect": {"ops": ["renamed"], "notOps": []}}

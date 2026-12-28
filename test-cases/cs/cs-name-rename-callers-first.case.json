@@ -1,0 +1,1 @@
+{"name": "cs-name-rename-callers-first", "kind": "code", "before": "cs-name-rename-callers-first.before.cs", "after": "cs-name-rename-callers-first.after.cs", "expect": {"ops": ["renamed"], "notOps": []}}

@@ -1,0 +1,1 @@
+{"name": "sym-rust-added-two", "kind": "code", "before": "sym-rust-added-two.before.rs", "after": "sym-rust-added-two.after.rs", "expect": {"ops": ["added"], "notOps": []}}

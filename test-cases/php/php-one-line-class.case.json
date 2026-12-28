@@ -1,0 +1,1 @@
+{"name": "php-one-line-class", "kind": "code", "before": "php-one-line-class.before.php", "after": "php-one-line-class.after.php", "expect": {"ops": ["reformatted"], "notOps": []}}

@@ -1,0 +1,1 @@
+{"name": "retry-boilerplate", "kind": "code", "before": "retry-boilerplate.before.ts", "after": "retry-boilerplate.after.ts", "expect": {"ops": ["extractedFunction"], "notOps": []}}

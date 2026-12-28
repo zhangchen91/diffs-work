@@ -1,0 +1,1 @@
+{"name": "ts-semicolons-quotes", "kind": "code", "before": "ts-semicolons-quotes.before.ts", "after": "ts-semicolons-quotes.after.ts", "expect": {"ops": ["reformatted"], "notOps": []}}

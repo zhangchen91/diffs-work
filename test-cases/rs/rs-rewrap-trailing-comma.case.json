@@ -1,0 +1,1 @@
+{"name": "rs-rewrap-trailing-comma", "kind": "code", "before": "rs-rewrap-trailing-comma.before.rs", "after": "rs-rewrap-trailing-comma.after.rs", "expect": {"ops": ["reformatted"], "notOps": []}}

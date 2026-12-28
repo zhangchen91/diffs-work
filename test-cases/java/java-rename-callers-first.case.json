@@ -1,0 +1,1 @@
+{"name": "java-rename-callers-first", "kind": "code", "before": "java-rename-callers-first.before.java", "after": "java-rename-callers-first.after.java", "expect": {"ops": ["renamed"], "notOps": []}}

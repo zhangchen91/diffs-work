@@ -1,0 +1,1 @@
+{"name": "go-return-nil-span", "kind": "code", "before": "go-return-nil-span.before.go", "after": "go-return-nil-span.after.go", "expect": {"ops": ["extractedFunction"], "notOps": []}}

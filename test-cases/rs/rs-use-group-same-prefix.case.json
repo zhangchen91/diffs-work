@@ -1,0 +1,1 @@
+{"name": "rs-use-group-same-prefix", "kind": "code", "before": "rs-use-group-same-prefix.before.rs", "after": "rs-use-group-same-prefix.after.rs", "expect": {"ops": ["moved", "moved"], "notOps": []}}

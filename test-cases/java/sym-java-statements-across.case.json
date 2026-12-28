@@ -1,0 +1,1 @@
+{"name": "sym-java-statements-across", "kind": "code", "before": "sym-java-statements-across.before.java", "after": "sym-java-statements-across.after.java", "expect": {"ops": ["moved", "movedWithEdit"], "notOps": []}}

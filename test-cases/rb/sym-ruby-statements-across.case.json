@@ -1,0 +1,1 @@
+{"name": "sym-ruby-statements-across", "kind": "code", "before": "sym-ruby-statements-across.before.rb", "after": "sym-ruby-statements-across.after.rb", "expect": {"ops": ["moved", "movedWithEdit"], "notOps": []}}

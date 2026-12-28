@@ -1,0 +1,1 @@
+{"name": "ts-rewrap-trailing-comma", "kind": "code", "before": "ts-rewrap-trailing-comma.before.ts", "after": "ts-rewrap-trailing-comma.after.ts", "expect": {"ops": ["reformatted"], "notOps": []}}

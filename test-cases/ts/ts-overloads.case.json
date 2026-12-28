@@ -1,0 +1,1 @@
+{"name": "ts-overloads", "kind": "code", "before": "ts-overloads.before.ts", "after": "ts-overloads.after.ts", "expect": {"ops": ["moved"], "notOps": []}}

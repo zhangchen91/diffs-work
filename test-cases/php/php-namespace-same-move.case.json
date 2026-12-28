@@ -1,0 +1,1 @@
+{"name": "php-namespace-same-move", "kind": "code", "before": "php-namespace-same-move.before.php", "after": "php-namespace-same-move.after.php", "expect": {"ops": ["moved"], "notOps": []}}

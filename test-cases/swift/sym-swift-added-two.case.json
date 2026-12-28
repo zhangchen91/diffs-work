@@ -1,0 +1,1 @@
+{"name": "sym-swift-added-two", "kind": "code", "before": "sym-swift-added-two.before.swift", "after": "sym-swift-added-two.after.swift", "expect": {"ops": ["added"], "notOps": []}}

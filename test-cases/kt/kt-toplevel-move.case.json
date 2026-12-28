@@ -1,0 +1,1 @@
+{"name": "kt-toplevel-move", "kind": "code", "before": "kt-toplevel-move.before.kt", "after": "kt-toplevel-move.after.kt", "expect": {"ops": ["moved"], "notOps": []}}

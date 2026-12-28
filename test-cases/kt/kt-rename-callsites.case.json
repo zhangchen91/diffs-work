@@ -1,0 +1,1 @@
+{"name": "kt-rename-callsites", "kind": "code", "before": "kt-rename-callsites.before.kt", "after": "kt-rename-callsites.after.kt", "expect": {"ops": ["renamed"], "notOps": []}}

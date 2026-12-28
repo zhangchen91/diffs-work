@@ -1,0 +1,4 @@
+function f() {
+  throw
+  e;
+}

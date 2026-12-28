@@ -1,0 +1,1 @@
+{"name": "rs-two-impl-blocks-same-type", "kind": "code", "before": "rs-two-impl-blocks-same-type.before.rs", "after": "rs-two-impl-blocks-same-type.after.rs", "expect": {"ops": ["moved", "moved"], "notOps": []}}

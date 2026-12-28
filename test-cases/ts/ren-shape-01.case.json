@@ -1,0 +1,1 @@
+{"name": "ren-shape-01", "kind": "code", "before": "ren-shape-01.before.ts", "after": "ren-shape-01.after.ts", "expect": {"ops": ["renamed"], "notOps": []}}

@@ -1,0 +1,26 @@
+{
+  "name": "@diffswork/plugin-git",
+  "version": "0.1.0",
+  "description": "diffs.work plugin: open git diffs in the viewer (git difftool / GIT_EXTERNAL_DIFF).",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "diffs-plugin-git": "./lib/bin.js"
+  },
+  "main": "./lib/bin.js",
+  "exports": {
+    ".": "./lib/bin.js"
+  },
+  "files": [
+    "lib",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "node ../../scripts/build-plugins.mjs git",
+    "test": "node --test test/*.test.mjs",
+    "prepack": "node ../../scripts/build-plugins.mjs git"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

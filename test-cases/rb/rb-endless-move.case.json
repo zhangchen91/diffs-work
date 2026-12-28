@@ -1,0 +1,1 @@
+{"name": "rb-endless-move", "kind": "code", "before": "rb-endless-move.before.rb", "after": "rb-endless-move.after.rb", "expect": {"ops": ["moved"], "notOps": []}}

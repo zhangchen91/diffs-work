@@ -1,0 +1,1 @@
+{"name": "kt-rename-hides-edit", "kind": "code", "before": "kt-rename-hides-edit.before.kt", "after": "kt-rename-hides-edit.after.kt", "expect": {"ops": ["renamed"], "notOps": []}}

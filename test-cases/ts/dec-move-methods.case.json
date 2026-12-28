@@ -1,0 +1,1 @@
+{"name": "dec-move-methods", "kind": "code", "before": "dec-move-methods.before.ts", "after": "dec-move-methods.after.ts", "expect": {"ops": ["moved"], "notOps": []}}

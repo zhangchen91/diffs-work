@@ -1,0 +1,1 @@
+{"name": "sym-swift-move", "kind": "code", "before": "sym-swift-move.before.swift", "after": "sym-swift-move.after.swift", "expect": {"ops": ["moved"], "notOps": []}}

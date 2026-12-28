@@ -1,0 +1,1 @@
+{"name": "php-method-into-trait", "kind": "code", "before": "php-method-into-trait.before.php", "after": "php-method-into-trait.after.php", "expect": {"ops": ["moved"], "notOps": []}}

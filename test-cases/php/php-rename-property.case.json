@@ -1,0 +1,1 @@
+{"name": "php-rename-property", "kind": "code", "before": "php-rename-property.before.php", "after": "php-rename-property.after.php", "expect": {"ops": ["renamed"], "notOps": []}}

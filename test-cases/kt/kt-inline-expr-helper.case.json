@@ -1,0 +1,1 @@
+{"name": "kt-inline-expr-helper", "kind": "code", "before": "kt-inline-expr-helper.before.kt", "after": "kt-inline-expr-helper.after.kt", "expect": {"ops": ["inlinedFunction"], "notOps": []}}

@@ -1,0 +1,1 @@
+{"name": "kt-oneline-reflow", "kind": "code", "before": "kt-oneline-reflow.before.kt", "after": "kt-oneline-reflow.after.kt", "expect": {"ops": ["reformatted"], "notOps": []}}

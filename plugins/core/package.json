@@ -1,0 +1,17 @@
+{
+  "name": "@diffs/plugin-core",
+  "version": "0.2.0",
+  "description": "Shared layer for diffs.work integration plugins: one comparison contract, one display layer.",
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@diffs/diff-tool": "workspace:*",
+    "@diffs/shared": "workspace:*"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

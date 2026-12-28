@@ -1,0 +1,1 @@
+{"name": "interface-field-rename-other-obj", "kind": "code", "before": "interface-field-rename-other-obj.before.ts", "after": "interface-field-rename-other-obj.after.ts", "expect": {"ops": ["renamed"], "notOps": []}}

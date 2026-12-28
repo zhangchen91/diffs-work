@@ -1,0 +1,1 @@
+{"name": "sym-rust-edit", "kind": "code", "before": "sym-rust-edit.before.rs", "after": "sym-rust-edit.after.rs", "expect": {"ops": ["edited"], "notOps": []}}

@@ -1,0 +1,1 @@
+{"name": "sym-csharp-added-two", "kind": "code", "before": "sym-csharp-added-two.before.cs", "after": "sym-csharp-added-two.after.cs", "expect": {"ops": ["added"], "notOps": []}}

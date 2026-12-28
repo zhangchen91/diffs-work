@@ -1,0 +1,1 @@
+{"name": "ren-fmt-01", "kind": "code", "before": "ren-fmt-01.before.rs", "after": "ren-fmt-01.after.rs", "expect": {"ops": ["renamed"], "notOps": []}}

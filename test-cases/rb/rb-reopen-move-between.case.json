@@ -1,0 +1,1 @@
+{"name": "rb-reopen-move-between", "kind": "code", "before": "rb-reopen-move-between.before.rb", "after": "rb-reopen-move-between.after.rb", "expect": {"ops": ["moved"], "notOps": []}}

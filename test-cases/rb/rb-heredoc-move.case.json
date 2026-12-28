@@ -1,0 +1,1 @@
+{"name": "rb-heredoc-move", "kind": "code", "before": "rb-heredoc-move.before.rb", "after": "rb-heredoc-move.after.rb", "expect": {"ops": ["moved"], "notOps": []}}

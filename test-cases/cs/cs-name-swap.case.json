@@ -1,0 +1,1 @@
+{"name": "cs-name-swap", "kind": "code", "before": "cs-name-swap.before.cs", "after": "cs-name-swap.after.cs", "expect": {"ops": ["moved"], "notOps": []}}

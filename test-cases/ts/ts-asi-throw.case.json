@@ -1,0 +1,1 @@
+{"name": "ts-asi-throw", "kind": "code", "before": "ts-asi-throw.before.ts", "after": "ts-asi-throw.after.ts", "expect": {"ops": ["reformatted"], "notOps": []}}

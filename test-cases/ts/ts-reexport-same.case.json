@@ -1,0 +1,1 @@
+{"name": "ts-reexport-same", "kind": "code", "before": "ts-reexport-same.before.ts", "after": "ts-reexport-same.after.ts", "expect": {"ops": ["moved", "moved"], "notOps": []}}

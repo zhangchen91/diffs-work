@@ -1,0 +1,1 @@
+{"name": "kt-oneline-collapse", "kind": "code", "before": "kt-oneline-collapse.before.kt", "after": "kt-oneline-collapse.after.kt", "expect": {"ops": ["reformatted"], "notOps": []}}

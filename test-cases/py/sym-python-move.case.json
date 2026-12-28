@@ -1,0 +1,1 @@
+{"name": "sym-python-move", "kind": "code", "before": "sym-python-move.before.py", "after": "sym-python-move.after.py", "expect": {"ops": ["moved"], "notOps": []}}

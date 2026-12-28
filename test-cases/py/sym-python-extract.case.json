@@ -1,0 +1,1 @@
+{"name": "sym-python-extract", "kind": "code", "before": "sym-python-extract.before.py", "after": "sym-python-extract.after.py", "expect": {"ops": ["extractedFunction"], "notOps": []}}

@@ -1,0 +1,1 @@
+{"name": "ts-namespace-fn-swap", "kind": "code", "before": "ts-namespace-fn-swap.before.ts", "after": "ts-namespace-fn-swap.after.ts", "expect": {"ops": ["moved"], "notOps": []}}

@@ -1,0 +1,1 @@
+{"name": "abort-effect", "kind": "code", "before": "abort-effect.before.tsx", "after": "abort-effect.after.tsx", "expect": {"ops": ["extractedFunction"], "notOps": []}}

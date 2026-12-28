@@ -1,0 +1,1 @@
+{"name": "rename-fetch-headers", "kind": "code", "before": "rename-fetch-headers.before.ts", "after": "rename-fetch-headers.after.ts", "expect": {"ops": ["renamed"], "notOps": []}}

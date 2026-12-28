@@ -1,0 +1,1 @@
+{"name": "java-move-named-by-method", "kind": "code", "before": "java-move-named-by-method.before.java", "after": "java-move-named-by-method.after.java", "expect": {"ops": ["moved"], "notOps": []}}

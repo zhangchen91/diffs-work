@@ -1,0 +1,1 @@
+{"name": "ts-import-default-vs-named-same", "kind": "code", "before": "ts-import-default-vs-named-same.before.ts", "after": "ts-import-default-vs-named-same.after.ts", "expect": {"ops": ["moved", "moved"], "notOps": []}}

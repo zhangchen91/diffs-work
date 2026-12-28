@@ -1,0 +1,1 @@
+{"name": "sym-python-edit", "kind": "code", "before": "sym-python-edit.before.py", "after": "sym-python-edit.after.py", "expect": {"ops": ["edited"], "notOps": []}}

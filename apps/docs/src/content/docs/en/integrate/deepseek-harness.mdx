@@ -1,0 +1,76 @@
+---
+title: DeepSeek Harness plugin
+description: Registers the diff_compare tool and /diff-* commands so an agent's changes arrive as structured diffs.
+group: Integrate
+order: 1
+lang: en
+---
+
+## What it does
+
+diffs.work's DSH plugin turns an agent's output into something a person can review:
+
+- registers **`diff_compare`**: one call returns a structured diff (hunks, line numbers, +/− counts, changed symbols);
+- registers **`/diff-open`** and **`/diff-last`**: open the local viewer, or diff against the previous git revision;
+- ships a **Pending changes review panel** — the full human workflow: keep/revert per block/file/batch, undo/redo, comments with agent discussion, Git/SVN/Perforce import, search, split view, shortcuts and settings;
+- renders a **multi-format conversation card** (code / Markdown / Word / Excel / PPT / PDF).
+
+The panel diffs are rendered by **diffs.work's own engine** (same as the website): code/markdown
+through the Rust kernel's semantic diff + the site's `DiffPane`, Office/PDF through the site's
+family views, with the same four-way counts (add / remove / modify / move).
+
+## Install
+
+From npm (recommended, once published):
+
+```bash
+dsh plugin --profile <name> add @diffs/dsh-plugin
+```
+
+From source: run `pnpm build:website` (the site stylesheet is bundled into the plugin), then
+`pnpm build:plugin`, then `dsh plugin --profile <name> add "$PWD/plugins/dsh"`. `--profile` is
+required (the `dsh plugin` pnpm wrapper cannot infer the target) and the path must be absolute
+(a relative path is parsed as a package name).
+
+## The contract
+
+Arguments: `old` / `new` (paths), `revision` (git ref), `context`, `maxHunks`, `format` (`json` or `unified`).
+Returns `kind`, `family`, `added`, `removed`, `hunks[]`, `symbols` (code) and a `summary`.
+Binary families return `kind: "binary"` with a pointer — never tens of megabytes inside a tool call.
+See the [tool contract](/en/reference/tool-contract/).
+
+If the plugin registered correctly, asking the agent to compare two files shows a card. Plain
+text with no card means the plugin is not in the active profile — `dsh plugin list` should show it.
+
+## Arguments
+
+| Argument | Type | Meaning |
+|---|---|---|
+| `old` | string | path to the old file |
+| `new` | string | path to the new file; may be omitted when `revision` is set |
+| `revision` | string | a git revision (e.g. `HEAD~1`) to compare the working tree against |
+| `cwd` | string | base for relative paths |
+| `context` | int | lines of context per hunk (default 3) |
+| `maxHunks` | int | maximum hunks (default 40) |
+| `format` | `json` \| `unified` | output shape |
+
+The returned structure is [portable@1](/en/reference/portable/). Binary families (Office, PDF)
+report their family; tens of megabytes never go through a tool call.
+
+## The commands that come with it
+
+| Command | What it does |
+|---|---|
+| `/diff-open` | opens the most recent comparison in the local viewer |
+| `/diff-last` | compares against the previous round of changes |
+
+## Getting good use out of it
+
+Put [the agent-facing instructions](/en/integrate/agents/) into the agent's instructions: when to
+call it, the four rules, and the hard requirement that a summary never replaces the diff.
+
+## Status
+
+**Ready**, released alongside the website and CLI. Source in `plugins/dsh/` (open, MIT).
+Install from npm with `dsh plugin --profile <name> add @diffs/dsh-plugin`. Verified in `dsh web`
+against all 270 before/after cases.
