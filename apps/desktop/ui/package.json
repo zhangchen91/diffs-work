@@ -1,0 +1,32 @@
+{
+  "name": "@diffs/desktop-ui",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build"
+  },
+  "dependencies": {
+    "@diffs/core-pdf": "workspace:*",
+    "@diffs/core-text": "workspace:*",
+    "@diffs/core-xlsx": "workspace:*",
+    "@diffs/diff-ui": "workspace:*",
+    "@diffs/engine-bundle": "workspace:*",
+    "@diffs/i18n": "workspace:*",
+    "@diffs/shared": "workspace:*",
+    "@tauri-apps/api": "^2",
+    "@tauri-apps/plugin-dialog": "^2",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@vitejs/plugin-react": "^4.3.4",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.7",
+    "@tailwindcss/vite": "^4.1.13",
+    "tailwindcss": "^4.1.13"
+  }
+}

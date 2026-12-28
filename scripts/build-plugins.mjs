@@ -8,7 +8,7 @@
  * Usage: node scripts/build-plugins.mjs [git|claude-code|all]   (default: all)
  */
 import { build } from "esbuild";
-import { chmod, readFile, writeFile } from "node:fs/promises";
+import { chmod, copyFile, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -49,4 +49,14 @@ for (const t of targets) {
   if (!body.startsWith("#!")) await writeFile(outfile, `#!/usr/bin/env node\n${body}`);
   await chmod(outfile, 0o755);
   console.log(`built plugins/${t.name}/lib/bin.js`);
+  // claude-code ships an installable plugin package; keep its bundled bin in sync so hooks and
+  // the MCP entry point always run the same code as the source bin.
+  if (t.name === "claude-code") {
+    const packaged = path.join(PLUGINS, "claude-code/claude-plugin/lib/bin.js");
+    const { mkdir } = await import("node:fs/promises");
+    await mkdir(path.dirname(packaged), { recursive: true });
+    await copyFile(outfile, packaged);
+    await chmod(packaged, 0o755);
+    console.log(`synced plugins/claude-code/claude-plugin/lib/bin.js`);
+  }
 }

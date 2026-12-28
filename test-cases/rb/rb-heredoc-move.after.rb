@@ -1,4 +1,12 @@
 class Repo
+  def count
+    1
+  end
+
+  def name
+    "repo"
+  end
+
   def query
     sql = <<~SQL
       SELECT *
@@ -6,13 +14,5 @@ class Repo
       WHERE active
     SQL
     run(sql)
-  end
-
-  def count
-    1
-  end
-
-  def name
-    "repo"
   end
 end

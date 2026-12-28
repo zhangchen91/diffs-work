@@ -7,7 +7,7 @@ class Calc
 
   def two(a)
     b2 = a * 2
-    c2 = b2 + 2
+    c2 = b2 + 20
     c2 - 1
   end
 

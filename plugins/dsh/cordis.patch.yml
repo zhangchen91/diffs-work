@@ -4,7 +4,7 @@
 #   commands:  false skips the /diff-* human commands
 - insert:
     - id: diffs
-      name: '@diffs/dsh-plugin'
+      name: 'dsh-diffs-work'
       config:
         localUrl: http://127.0.0.1:5279
         tool: true

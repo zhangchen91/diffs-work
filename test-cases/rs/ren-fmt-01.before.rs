@@ -1,4 +1,4 @@
-fn f(total: u32) -> String {
+fn f(count: u32) -> String {
     let s = format!("{count}");
-    s + &total.to_string()
+    s + &count.to_string()
 }

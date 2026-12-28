@@ -1,0 +1,7 @@
+url: https://github.com/zhangchen91/diffs-work/tree/main/plugins/dsh
+name: zhangchen91/diffs-work#dsh
+category: git
+description:
+  en: 'Full pending-change review panel for DSH agents, rendering diffs.work multi-format diffs (code, Markdown, Word, Excel, PPT, PDF) with keep/revert, undo/redo, comments, and Git/SVN/Perforce import.'
+  zh: '为 DSH Agent 提供完整的待修改审阅面板，用 diffs.work 多格式 diff（代码 / Markdown / Word / Excel / PPT / PDF）渲染，支持保留/退回、撤销/重做、评论与 Git/SVN/Perforce 导入。'
+icon: https://raw.githubusercontent.com/zhangchen91/diffs-work/main/plugins/dsh/assets/marketplace/icon.png

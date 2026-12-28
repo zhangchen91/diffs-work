@@ -41,7 +41,7 @@ example), see [Adding a file format](/en/reference/contributing-a-format/).
 
 | Integration point | Entry | Configuration | Status |
 |---|---|---|---|
-| DeepSeek Harness | `dsh plugin --profile <name> add "$PWD/plugins/dsh"` | Gives you the `diff_compare` tool and in-conversation cards | Shipped — from the repository; the package is not on npm, so `add @diffs/dsh-plugin` returns 404 |
+| DeepSeek Harness | `dsh plugin --profile <name> add dsh-diffs-work` | Gives you the `diff_compare` tool and in-conversation cards | Shipped — installable from npm |
 | MCP | `node apps/cli/lib/bin.js mcp` | See below | Shipped — from the repository; the CLI is not on npm, so `diffs` is not on `PATH` |
 | HTTP (local site) | `node apps/cli/lib/bin.js local` → `127.0.0.1:5279` | `POST /api/diff` | Shipped |
 | Node SDK | workspace reference inside the repo | `import { compareFiles } from "<repo>/packages/diff-tool/src/index.ts"` | Not on npm; the path above works with Node's type stripping |

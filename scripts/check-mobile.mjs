@@ -96,7 +96,7 @@ for (const [name, idx] of [["typescript", 0], ["markdown", 2], ["excel", 3], ["w
 
 // Every page, not just the ones with a diff: /config, /download and /formats each widened the
 // document past the screen on a phone.
-const ROUTES = ["/", "/compare", "/config", "/download", "/formats", "/how", "/verify", "/about"];
+const ROUTES = ["/", "/compare", "/config", "/download", "/formats", "/how", "/about"];
 for (const route of ROUTES) {
   await send("Page.navigate", { url: `${BASE}/#${route}` });
   await new Promise((r) => setTimeout(r, 2500));

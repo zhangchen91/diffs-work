@@ -1,13 +1,13 @@
 package p
 
 type Cache struct {
-	size int
+	count int
 }
 
 func (c *Cache) Add() {
-	c.size++
+	c.count--
 }
 
 func (c *Cache) Len() int {
-	return c.size
+	return c.count
 }

@@ -1,5 +1,5 @@
-#[cfg(not(feature = "a"))]
+#[cfg(feature = "a")]
 use crate::backend::Impl;
 fn x() {}
-#[cfg(feature = "a")]
+#[cfg(not(feature = "a"))]
 use crate::backend::Impl;

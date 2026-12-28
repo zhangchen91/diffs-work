@@ -6,6 +6,7 @@ import {
   Package,
   Puzzle,
   Server,
+  Monitor,
   TerminalSquare,
   Wrench,
 } from "lucide-react";
@@ -33,7 +34,22 @@ export function DownloadPage(): React.ReactElement {
     <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
       <SectionTitle kicker={t("download.kicker")} title={t("download.title")} desc={t("download.desc")} />
 
-      <div className="mt-10 grid gap-4 lg:grid-cols-3">
+      <div className="mt-10 grid gap-4 lg:grid-cols-2 xl:grid-cols-4">
+        <Card className="flex flex-col p-6">
+          <Monitor className="mb-4 h-6 w-6 text-brand" />
+          <div className="flex items-center gap-2">
+            <h3 className="text-[16px] font-semibold text-white">{t("download.desktop.title")}</h3>
+            <Badge tone="brand">{t("download.available")}</Badge>
+          </div>
+          <p className="mt-2 flex-1 text-[13px] leading-6 text-slate-400">{t("download.desktop.body")}</p>
+          <a
+            href="https://github.com/zhangchen91/diffs-work/releases/download/desktop-v0.1.0/diffs.work_0.1.0_aarch64.dmg"
+            className="mt-4 inline-flex w-full items-center justify-center rounded-lg bg-brand px-4 py-2 text-[13px] font-semibold text-emerald-950 shadow-[0_0_0_1px_rgba(110,231,183,.25),0_8px_30px_-12px_rgba(110,231,183,.6)] transition hover:bg-emerald-300"
+          >
+            {t("download.desktop.dmg")}
+          </a>
+          <CliLine text={t("download.desktop.brew")} />
+        </Card>
         <Card className="flex flex-col p-6">
           <Chrome className="mb-4 h-6 w-6 text-brand" />
           <div className="flex items-center gap-2">
@@ -72,7 +88,7 @@ export function DownloadPage(): React.ReactElement {
           <Puzzle className="mb-4 h-6 w-6 text-sky-400" />
           <div className="flex items-center gap-2">
             <h3 className="text-[16px] font-semibold text-white">{t("download.dsh.title")}</h3>
-            <Badge tone="muted">{t("download.inDevelopment")}</Badge>
+            <Badge tone="brand">{t("download.available")}</Badge>
           </div>
           <p className="mt-2 flex-1 text-[13px] leading-6 text-slate-400">
             {t("download.dsh.body", { tool: "diff_compare", path: "plugins/dsh" })}

@@ -1,15 +1,15 @@
 public class Counter {
-  private int total;
+  private int count;
 
   public void inc() {
-    total++;
+    count++;
   }
 
   public void add(int n) {
-    total += n;
+    count += n;
   }
 
   public int get() {
-    return total;
+    return count;
   }
 }

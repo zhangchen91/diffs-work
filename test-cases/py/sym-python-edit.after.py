@@ -6,7 +6,7 @@ class Calc:
 
     def two(self, a):
         b2 = a * 2
-        c2 = b2 + 2
+        c2 = b2 + 20
         return c2 - 1
 
     def three(self, a):

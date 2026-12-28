@@ -55,7 +55,7 @@ pnpm local           # 本地站 + Inbox → http://127.0.0.1:5279
 ## 给别人接入
 
 - **第三方 Agent / 工具**：看 [docs/integrations.md](docs/integrations.md)，一个 HTTP 接口 + 一个 JSON 契约。
-- **DeepSeek Harness（ready，npm 可装）**：`dsh plugin --profile <name> add @diffs/dsh-plugin`，详见 [plugins/dsh/README.md](plugins/dsh/README.md)。
+- **DeepSeek Harness（ready，npm 可装）**：`dsh plugin --profile <name> add dsh-diffs-work`，详见 [plugins/dsh/README.md](plugins/dsh/README.md)。
 - **git / Claude Code 插件源码**：看 [plugins/README.md](plugins/README.md)，把宿主的 diff 接进 diffs.work。
 - **本地站 API**：`/api/health` `/api/diff` `/api/open` `/api/inbox`，见 docs。
 

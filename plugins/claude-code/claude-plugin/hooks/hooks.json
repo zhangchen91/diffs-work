@@ -1,0 +1,27 @@
+{
+  "description": "diffs.work — print a semantic terminal diff after each Claude Code file edit.",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|MultiEdit|Write|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/lib/bin.js\" hook:claude-pre"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|MultiEdit|Write|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/lib/bin.js\" hook:claude-post"
+          }
+        ]
+      }
+    ]
+  }
+}

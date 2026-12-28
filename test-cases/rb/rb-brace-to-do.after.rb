@@ -1,3 +1,5 @@
 def print_all(items)
-  items.each { |i| puts i }
+  items.each do |i|
+    puts i
+  end
 end

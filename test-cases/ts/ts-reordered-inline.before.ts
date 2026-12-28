@@ -1,6 +1,10 @@
 function init(app) {
-  app.use(cors());
-  app.use(json());
-  app.use(logger('dev'));
+  middleware(app);
   app.listen(3000);
+}
+
+function middleware(app) {
+  app.use(logger('dev'));
+  app.use(json());
+  app.use(cors());
 }

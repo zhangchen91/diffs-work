@@ -1,11 +1,11 @@
 enum Color {
-    Red,
+    Crimson,
     Green,
 }
 
 fn name(c: Color) -> &'static str {
     match c {
-        Color::Red => "red",
+        Color::Crimson => "red",
         Color::Green => "green",
     }
 }

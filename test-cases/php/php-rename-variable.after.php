@@ -1,9 +1,9 @@
 <?php
 function average(array $values): float
 {
-    $total = 0;
+    $sum = 0;
     foreach ($values as $v) {
-        $total += $v;
+        $sum += $v;
     }
-    return count($values) ? $total / count($values) : 0.0;
+    return count($values) ? $sum / count($values) : 0.0;
 }

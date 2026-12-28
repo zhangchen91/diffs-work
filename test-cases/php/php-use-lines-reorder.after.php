@@ -1,10 +1,10 @@
 <?php
 namespace App;
 
-use App\Models\User;
-use function App\Support\format_money;
-use const App\Support\CURRENCY;
 use Illuminate\Support\Str;
+use App\Models\User;
+use const App\Support\CURRENCY;
+use function App\Support\format_money;
 
 function label(User $u): string
 {

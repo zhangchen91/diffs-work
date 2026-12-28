@@ -1,4 +1,8 @@
 class Store
+  def self.create
+    new
+  end
+
   def open
     true
   end
@@ -7,9 +11,5 @@ class Store
 
   def lock
     false
-  end
-
-  def self.create
-    new
   end
 end

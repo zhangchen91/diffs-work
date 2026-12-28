@@ -1,1 +1,2 @@
-const f = async (x) => x;
+const f = async
+(x) => x;

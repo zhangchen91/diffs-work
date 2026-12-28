@@ -8,10 +8,10 @@
  * keeps reading the same row/highlight shapes it always did.
  */
 import type { CSSProperties } from 'react';
-import { charDiff, diffText } from '../../../../packages/core-text/src/index.ts';
+import { diffText } from '../../../../packages/core-text/src/index.ts';
 import { highlightLines } from '../../../../packages/diff-ui/src/lib/highlight.ts';
 import { tokenDeclaration } from '../../../../packages/diff-ui/src/lib/token-colours.ts';
-import { alignChangedBlock } from './whole-file-diff.ts';
+import { alignChangedBlock, intraRunsOf } from './whole-file-diff.ts';
 import type { WholeFileDiff, WholeFileDiffRow } from './whole-file-diff.ts';
 import type { HighlightSpan } from './highlight.ts';
 
@@ -67,7 +67,7 @@ export function ourHighlightWindow(
   return { runs };
 }
 
-/** Ours: intra-line word/character runs, mapped from diffs.work's `charDiff`. */
+/** Ours: intra-line runs for a matched del/add pair, via the similarity-gated `intraRunsOf`. */
 export function ourComputeIntraLineDiff(
   rows: readonly WholeFileDiffRow[],
   alignBySimilarity = false,
@@ -87,16 +87,16 @@ export function ourComputeIntraLineDiff(
     );
     if (alignBySimilarity && !alignment.usedSimilarity) continue;
     for (const pair of alignment.pairs) {
-      const segments = charDiff(rows[pair.delIndex]!.text, rows[pair.addIndex]!.text);
-      const del: import('./whole-file-diff.ts').IntraRun[] = [];
-      const add: import('./whole-file-diff.ts').IntraRun[] = [];
-      for (const s of segments) {
-        if (s.op === 'same') { del.push({ text: s.text, kind: 'same' }); add.push({ text: s.text, kind: 'same' }); }
-        else if (s.op === 'del') del.push({ text: s.text, kind: 'del' });
-        else add.push({ text: s.text, kind: 'add' });
-      }
-      result.set(pair.delIndex, del);
-      result.set(pair.addIndex, add);
+      // Go through `intraRunsOf` rather than calling `charDiff` directly: it
+      // applies the similarity gate (and the long-line cap) that decides whether
+      // a del/add pair is an *edit* worth annotating character by character, or
+      // a rewrite whose two lines only chance to share a few letters. Without it
+      // a rewritten line gets dozens of alternating same/del/add runs, which
+      // render as interleaved fragments rather than readable code.
+      const runs = intraRunsOf(rows[pair.delIndex]!.text, rows[pair.addIndex]!.text);
+      if (!runs) continue;
+      result.set(pair.delIndex, runs.del);
+      result.set(pair.addIndex, runs.add);
     }
   }
   return result;

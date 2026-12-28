@@ -10,6 +10,14 @@ import { renderToStaticMarkup } from 'react-dom/server';
 const ROOT = path.resolve(fileURLToPath(new URL('..', import.meta.url)));
 const ENTRY = path.join(ROOT, 'src/client/website-diff.tsx');
 const FIXTURE = path.join(ROOT, 'test/fixtures/all-cases.json');
+// Stub lucide-react: these assertions check structure (data-testids), not icons. diff-ui's lucide
+// resolves against React 19 while this test renders with the plugin's React 18, so real icons are
+// React-19 elements that React 18 rejects as children. Stubbing sidesteps that version skew.
+const LUCIDE_STUB = path.join(ROOT, 'test/fixtures/lucide-stub.ts');
+const lucideStubPlugin = {
+  name: 'lucide-stub',
+  setup(b) { b.onResolve({ filter: /^lucide-react$/ }, () => ({ path: LUCIDE_STUB })); },
+};
 
 /** Build the panel's website renderer once, then render every case through it. */
 async function buildRenderer(options = {}) {
@@ -26,8 +34,8 @@ async function buildRenderer(options = {}) {
     platform: 'node',
     format: 'esm',
     jsx: 'automatic',
-    external: ['react', 'react/jsx-runtime', 'react-dom', 'lucide-react'],
-    plugins: options.plugins ?? [],
+    external: ['react', 'react/jsx-runtime', 'react-dom'],
+    plugins: [lucideStubPlugin, ...(options.plugins ?? [])],
     logLevel: 'silent',
   });
   return { dir, module: await import(pathToFileURL(outfile).href) };

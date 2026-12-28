@@ -1,5 +1,5 @@
 import * as React from "react";
-import { DiffPane, runComparison, type CodeFromRust, type OpcFromRust, AstDiffView, DocxFlowView, HunkView, OpcRevisionList, PdfDiffView, PptxDeckView, RichHunkView, SemanticDiffView, UnsupportedPanel, XlsxDiffView, rustToHunks, type AstDiffResult, type RichHunk, type SemDiffResult, type SemMove } from "@diffs/diff-ui";
+import { StatFigures, DiffPane, runComparison, type CodeFromRust, type OpcFromRust, AstDiffView, DocxFlowView, HunkView, OpcRevisionList, PdfDiffView, PptxDeckView, RichHunkView, SemanticDiffView, UnsupportedPanel, XlsxDiffView, rustToHunks, type AstDiffResult, type RichHunk, type SemDiffResult, type SemMove } from "@diffs/diff-ui";
 
 import {
   ArrowLeftRight,
@@ -533,6 +533,18 @@ export function CompareStudio(): React.ReactElement {
     setBusy(false);
   };
 
+
+  // `?sample=<id>` opens that pair straight away. Without it a comparison has to
+  // be dropped in by hand, which a screenshot cannot do — and comparing the
+  // site's rendering with the desktop app's is the point of having it.
+  React.useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get("sample");
+    if (!id) return;
+    const sample = SAMPLES.find((s) => s.id === id);
+    if (sample) void loadSamplePair(sample);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const loadSamplePair = async (s: Sample) => {
     setBusy(true);
     try {
@@ -731,12 +743,23 @@ export function CompareStudio(): React.ReactElement {
           ) : null}
           {result ? (
             <div className="flex flex-wrap items-center gap-2 text-[12px]">
+              {/* Lines, then the engine's four operations, then the blocks —
+                  the same component the desktop renders, so the two cannot drift. */}
               <Badge tone="default">
-                <span className="text-emerald-400">+{result.added}</span>
-                <span className="text-slate-600">/</span>
-                <span className="text-red-400">−{result.removed}</span>
+                <StatFigures
+                  added={result.added}
+                  removed={result.removed}
+                  operations={sem}
+                  blocks={result.hunks.length}
+                  labels={{
+                    insert: t("compare.ops.insert"),
+                    delete: t("compare.ops.delete"),
+                    update: t("compare.ops.update"),
+                    move: t("compare.ops.move"),
+                    none: "—",
+                  }}
+                />
               </Badge>
-              <Badge tone="muted">{t("compare.hunks", { count: result.hunks.length })}</Badge>
               <Badge tone="muted">
                 {meta?.engine} · {t("compare.min", { ms })}
               </Badge>

@@ -1,9 +1,9 @@
 class Counter {
-  private count = 0;
+  private total = 0;
   inc() {
-    this.count++;
+    this.total += 2;
   }
   get() {
-    return this.count;
+    return this.total;
   }
 }

@@ -17,6 +17,7 @@ import { SemanticDiffView, type SemDiffResult, type SemMove } from "./semantic-v
 import { PierreSplitView } from "./pierre-split";
 import { UnifiedCodeView, toUnifiedRows, symbolMarksOf } from "./unified-code";
 import { alignSplitRows, charMarks, wordDiffMarks } from "../lib/pierre-model";
+import { rowsState, groupRows, type RowBlock, type Excluded } from "../lib/change-blocks";
 import { initTreeSitter, detectSemantics, type AstDetectionResult } from "../lib/ast/tree-sitter-detect";
 import { AstDiffView, type AstDiffResult } from "./ast-view";
 import { OpcRevisionList } from "./rust-views";
@@ -78,7 +79,15 @@ export interface DiffPaneProps {
  * deletions anchored at their old position), so the reader sees the document as it reads — not
  * grouped by operation type, which is what made the earlier view jump around.
  */
-function semToRichHunks(sem: SemDiffResult): RichHunk[] {
+/**
+ * A semantic result as the row model every renderer already takes.
+ *
+ * Exported so a shell that draws its own pane gets the same move/reformat
+ * detection the website does: a block that only moved is a `move` row here,
+ * not a delete and an insert, which is the difference between reading a
+ * refactor and reading a rewrite.
+ */
+export function semToRichHunks(sem: SemDiffResult): RichHunk[] {
   const OP_LABEL: Record<string, string> = {
     insert: "增", delete: "删", update: "改", move: "移", reformatted: "格式", renamed: "重命名",
   };
@@ -189,7 +198,32 @@ function buildSemHunk(
  * exists so `DiffPane` does not have to know the model's shape — and so the browser extension and
  * the plugins can reuse the same conversion by importing the model directly.
  */
-function SemanticSplitPierre({ sem, file, beforeText, afterText }: { sem: SemDiffResult; file: string; beforeText?: string; afterText?: string }): React.ReactElement {
+/**
+ * The site's two-column view — rows from `alignSplitRows`, drawn by
+ * `PierreSplitView`, with a tree-sitter pass that refines the row kinds when it
+ * is available. Exported so a client with its own chrome can mount exactly this.
+ */
+export function SemanticSplitPierre({
+  sem,
+  file,
+  beforeText,
+  afterText,
+  ticks,
+  wrap,
+  blame,
+}: {
+  sem: SemDiffResult;
+  file: string;
+  beforeText?: string;
+  afterText?: string;
+  ticks?: {
+    excluded?: Excluded;
+    onToggleBlock?: (block: RowBlock) => void;
+  };
+  wrap?: "wrap" | "nowrap";
+  /** One blamed line, as `git blame` reports it. */
+  blame?: Array<{ line: number; author: string; date: string }> | null;
+}): React.ReactElement {
   const { rows: baseRows, connectors: baseConnectors, folds: baseFolds } = React.useMemo(() => alignSplitRows(sem.hunks as never), [sem]);
   
   // Tree-sitter based semantic detection (async, overrides heuristic passes)
@@ -310,7 +344,7 @@ function SemanticSplitPierre({ sem, file, beforeText, afterText }: { sem: SemDif
     }
     return { oldMarks: o, newMarks: n };
   }, [sem, alignedRows]);
-  return <PierreSplitView rows={alignedRows} connectors={alignedConnectors} folds={folds} oldMarks={alignedOldMarks} newMarks={alignedNewMarks} file={file} />;
+  return <PierreSplitView rows={alignedRows} connectors={alignedConnectors} folds={folds} oldMarks={alignedOldMarks} newMarks={alignedNewMarks} file={file} ticks={ticks} wrap={wrap} blame={blame} />;
 }
 
 /**
@@ -320,7 +354,25 @@ function SemanticSplitPierre({ sem, file, beforeText, afterText }: { sem: SemDif
  * file as the spine, and `symbolMarksOf` adds the AST-level names so a declaration change is not
  * just another tinted line.
  */
-function UnifiedSemanticView({ sem, file }: { sem: SemDiffResult; file: string }): React.ReactElement {
+/**
+ * The one-column semantic view — what the site shows by default.
+ *
+ * Exported so a client with its own chrome can mount exactly this rather than a
+ * lookalike; `ticks` is optional and the website passes nothing.
+ */
+export function UnifiedSemanticView({
+  sem,
+  file,
+  ticks,
+  wrap,
+  blame,
+}: {
+  sem: SemDiffResult;
+  file: string;
+  ticks?: { excluded?: Excluded; onToggleBlock?: (block: RowBlock) => void };
+  wrap?: "wrap" | "nowrap";
+  blame?: Array<{ line: number; author: string; date: string }> | null;
+}): React.ReactElement {
   const { rows, connectors } = React.useMemo(() => alignSplitRows(sem.hunks as never), [sem]);
   const { marks, oldMarks, symbols } = React.useMemo(() => {
     // Keep the two sides' marks separate: offsets into the old text are meaningless against the
@@ -363,7 +415,7 @@ function UnifiedSemanticView({ sem, file }: { sem: SemDiffResult; file: string }
     () => unified.map((r) => (r.line != null && symbols.has(r.line) ? { ...r, symbol: symbols.get(r.line) } : r)),
     [unified, symbols],
   );
-  return <UnifiedCodeView rows={withSymbols} file={file} />;
+  return <UnifiedCodeView rows={withSymbols} file={file} ticks={ticks} wrap={wrap} blame={blame} />;
 }
 
 export function DiffPane(p: DiffPaneProps): React.ReactElement {

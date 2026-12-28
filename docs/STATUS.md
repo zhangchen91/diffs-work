@@ -8,7 +8,7 @@
 
 ## 2026-12-19：DSH 插件发布就绪 ✅
 
-**结论**：`@diffs/dsh-plugin` 与官网/CLI 同期发布。它不再是「对话里一张卡片」，而是移植了
+**结论**：`dsh-diffs-work` 与官网/CLI 同期发布。它不再是「对话里一张卡片」，而是移植了
 `dsh-diff-approval` 的**完整审阅面板**（待处理列表、逐块/逐文件/批量 保留·退回、Undo/Redo、
 评论与 agent 对话、VCS 导入、悬浮/停靠、搜索、分屏、快捷键、设置），删除了重复的自有实现；
 唯一保留的自有部分是 `diff_compare` 工具、`/diff-*` 命令，以及多格式对话卡片。
@@ -19,7 +19,7 @@
 | 渲染与官网同源 | code/markdown 走 Rust kernel 的 `sem_diff` + 官网 `DiffPane`；Office/PDF 走官网 family 视图；语法色/语义标签/左右对齐一致 |
 | 浅色/深色主题 | 主题桥接 `body[data-ds-dark-theme]` → `html.theme-paper`，两套主题都清晰；18 处浅色覆盖全部限定在 `theme-paper` 下 |
 | 四项统计规则 | 列表徽章与详情统一为 `+增 / -删 / ~改 / ↷移`，PDF 用同一 `diffPdf` 计算 |
-| 测试 | `pnpm --filter @diffs/dsh-plugin test` **15/15** 通过；构建通过 |
+| 测试 | `pnpm --filter dsh-diffs-work test` **15/15** 通过；构建通过 |
 
 证据截图：`docs/evidence/dsh-pending-scoped.png`、`docs/evidence/dsh-web-word-card.png`；
 本机验证页由 `scripts/build-verify-fixture.mjs` 生成。安装与契约见 `plugins/dsh/README.md`

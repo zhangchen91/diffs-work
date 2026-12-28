@@ -1,7 +1,7 @@
 export interface RequestOptions {
-  headers?: Record<string, string>;
+  extraHeaders?: Record<string, string>;
 }
 
 export function request(url: string, opts: RequestOptions) {
-  return fetch(url, { headers: opts.headers });
+  return fetch(url, { extraHeaders: opts.extraHeaders });
 }

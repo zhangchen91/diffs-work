@@ -1,12 +1,12 @@
 struct Cache {
-    count: usize,
+    size: usize,
 }
 
 impl Cache {
     fn add(&mut self) {
-        self.count -= 1;
+        self.size += 1;
     }
     fn len(&self) -> usize {
-        self.count
+        self.size
     }
 }

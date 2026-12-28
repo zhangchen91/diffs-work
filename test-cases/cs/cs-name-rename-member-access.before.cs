@@ -2,9 +2,9 @@ public class Inventory
 {
     private readonly Dictionary<string, int> _stock = new();
 
-    public int QuantityOf(string sku) => _stock.TryGetValue(sku, out var n) ? n : 0;
+    public int CountOf(string sku) => _stock.TryGetValue(sku, out var n) ? n : 0;
 
-    public bool InStock(string sku) => QuantityOf(sku) > 0;
+    public bool InStock(string sku) => CountOf(sku) > 0;
 }
 
 public class Shelf
@@ -13,6 +13,6 @@ public class Shelf
 
     public string Label(string sku)
     {
-        return $"{sku}: {_inventory.QuantityOf(sku)}";
+        return $"{sku}: {_inventory.CountOf(sku)}";
     }
 }

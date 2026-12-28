@@ -110,7 +110,16 @@ export interface CompareResult {
    * These were the same field for a while: the contract documented `summary.added` and the CLI
    * wrote a string into `summary`, so `jq .summary.added` on a documented example returned null.
    */
-  counts?: { added: number; removed: number; changed: number; ratio: number };
+  counts?: {
+    added: number;
+    removed: number;
+    /** Semantic operations, the same four the site and the desktop print. */
+    inserts: number;
+    deletes: number;
+    updates: number;
+    moves: number;
+    ratio: number;
+  };
 }
 
 const BINARY_FAMILIES: FileFamily[] = ["docx", "xlsx", "pptx", "pdf"];
@@ -676,7 +685,11 @@ export async function compareFiles(input: CompareInput = {}): Promise<CompareRes
   out.counts = {
     added: out.added,
     removed: out.removed,
-    changed: sem?.updates ?? 0,
+    // One tally everywhere: the site prints these four, and so does the client.
+    inserts: sem?.inserts ?? 0,
+    deletes: sem?.deletes ?? 0,
+    updates: sem?.updates ?? 0,
+    moves: sem?.moves ?? 0,
     ratio: ratioOf(out.added + out.removed, oldText, newText),
   };
   const ast = astDiff(oldText, newText, path.basename(newAbs));

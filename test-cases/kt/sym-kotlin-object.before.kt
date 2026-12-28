@@ -1,1 +1,3 @@
-object Defaults { const val PORT = 8080 }
+object Defaults {
+    const val PORT = 8080
+}

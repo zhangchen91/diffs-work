@@ -1,4 +1,4 @@
 export function Avatar({ url }) {
-  const href = url;
-  return <img src={href} alt="" />;
+  const src = url;
+  return <img src={src} alt="" />;
 }

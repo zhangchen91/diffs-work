@@ -12,6 +12,7 @@ packages:
   - "apps/local"
   - "apps/cli"
   - "apps/docs"
+  - "apps/desktop/ui"
   - "plugins/*"
   - "packages/*"
 

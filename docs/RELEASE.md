@@ -4,7 +4,7 @@
 
 ## 本次发布
 
-**`@diffs/dsh-plugin` 0.2.0** 与官网 / CLI 同期发布。DSH 插件从「对话里一张卡片」升级为
+**`dsh-diffs-work` 0.2.0** 与官网 / CLI 同期发布。DSH 插件从「对话里一张卡片」升级为
 **完整审阅面板**，diff 全部用 diffs.work 自己的引擎和渲染，与官网同源。
 
 ### 插件能力
@@ -28,7 +28,7 @@
 ### 安装
 
 ```bash
-dsh plugin --profile <name> add @diffs/dsh-plugin
+dsh plugin --profile <name> add dsh-diffs-work
 ```
 
 ## 发布清单（需要主人授权的两步）
@@ -44,4 +44,4 @@ dsh plugin --profile <name> add @diffs/dsh-plugin
    - title: `v0.2.0 — DSH 插件发布就绪`
    - body: 本文件「本次发布」一节
    - 关联 commit: `github/main` HEAD
-3. GitHub Packages 页首次发布由 npm publish 自动关联（`@diffs/dsh-plugin`）。
+3. GitHub Packages 页首次发布由 npm publish 自动关联（`dsh-diffs-work`）。

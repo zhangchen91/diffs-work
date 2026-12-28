@@ -1,6 +1,6 @@
 export class Widget {
-  text = '';
+  value = '';
   sync(input: HTMLInputElement) {
-    input.text = this.text;
+    input.value = this.value;
   }
 }

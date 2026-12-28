@@ -1,4 +1,4 @@
 class Point:
     def __init__(self, x):
         self.x = x
-        self.y = 1
+        self.y = 0

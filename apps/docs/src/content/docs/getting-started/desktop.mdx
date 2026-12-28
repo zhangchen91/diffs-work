@@ -1,0 +1,73 @@
+---
+title: 桌面客户端
+description: 一个 macOS 原生窗口，跑的是同一套引擎 —— 端到端地审一个仓库，并且能对比其他客户端读不了的文档。
+group: Start
+order: 4
+lang: zh
+---
+
+import Doc from "../../../components/Doc.astro";
+
+export const Callout = (p) => <Doc kind="callout" {...p} />;
+
+## 它是什么
+
+`apps/desktop` 是一个 Tauri 应用：原生窗口里的 diff 面板，用的就是官网和浏览器端**同一套引擎**。只有一份渲染实现，所以同一个改动在标签页、官网、桌面窗口里看起来完全一致。
+
+面板周围是一整套审阅需要的东西：
+
+- 侧栏里的**仓库**，带分支和 ahead/behind 计数。
+- **改动列表**：按文件保留/回退，按 hunk、按行勾选做部分提交（等同 `git add -p`），下面是对索引的提交框。
+- **语义对比**：移动的代码块标成「移」，重格式化单独标出，块头写明 `改·移 · 旧 2-34 · 新 2-15`。这一层和官网、浏览器端是同一个引擎、同一份渲染。
+- **提交图谱**（泳道 + 分支标签）、提交历史、分支切换。
+- **文件树**：缩进随深度自适应（深目录在窄栏里也读得完），每层有引导线，构建产物和系统垃圾文件默认隐藏；`git grep` 搜索走的是仓库自己的忽略规则。
+- 行号旁的 **blame 标注**。
+- 在仓库里跑的**终端** —— agent 改的文件会实时出现在列表里。
+- **合并冲突**：每个 hunk 两侧对照，通过 git 解决。
+- **同步**：fetch、pull（`--ff-only`）、push、amend、stash 与恢复。
+
+## 它有一件别人做不到的事
+
+`.docx`、`.xlsx`、`.pptx`、`.pdf` 由引擎自己解析对比：改了一个单元格就显示那个单元格，改了一段就显示那一段。其他 diff 客户端 —— 包括那款知名的 macOS 原生客户端 —— 只会告诉你「二进制文件不同」。
+
+<Callout kind="note" title="为什么这很重要">
+法律和合同审阅恰恰落在这几种文件上。「二进制文件不同」不是「第四条改了什么」的答案。
+</Callout>
+
+## 安装
+
+从[downloads/diffs.work-0.1.0-arm64.dmg](https://github.com/zhangchen91/diffs-work/releases/download/desktop-v0.1.0/diffs.work_0.1.0_aarch64.dmg)下载磁盘映像，或者自己构建：
+
+```sh
+pnpm install
+pnpm build:desktop     # 先构建 apps/local/out，再把应用构建到 dist/
+open apps/desktop/src-tauri/target/release/bundle/macos/diffs.work.app
+```
+
+构建需要 macOS 14+、Xcode 命令行工具和 Rust。
+
+## 打开一个仓库
+
+```sh
+open -a "diffs.work" --args ~/work/project
+```
+
+不带参数时窗口是空的；点 **+ 添加仓库** 选一个仓库，或者选一个装着多个仓库的文件夹 —— 和那款参考客户端的「项目组」一样。
+
+## 快捷键
+
+| 快捷键 | 动作 |
+| --- | --- |
+| `⌘K` | 命令面板 |
+| `⌘P` | 跳转到文件 |
+| `⌘1` `⌘2` `⌘3` | 改动 · 历史 · 文件 |
+| `⌘\`` | 终端 |
+| `⌘⇧B` | 标注（blame） |
+| `⌘⇧L` | 浅色/深色主题 |
+| `⌘↵` | 提交 |
+| `⌥↑` `⌥↓` | 上一个/下一个改动 |
+| `⌘/` | 快捷键一览 |
+| `⌘,` | 设置 |
+| `⌘⇧W` | 忽略空白 |
+| `⌥Z` | 自动换行 |
+| `⌘⇧E` | 折叠/展开未改动行 |

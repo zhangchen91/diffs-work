@@ -1,14 +1,14 @@
 struct Calc {
-    func one(a: Int) -> Int {
-        let b1 = a * 1
-        let c1 = b1 + 1
-        return c1 - 1
-    }
-
     func two(a: Int) -> Int {
         let b2 = a * 2
         let c2 = b2 + 2
         return c2 - 1
+    }
+
+    func one(a: Int) -> Int {
+        let b1 = a * 1
+        let c1 = b1 + 1
+        return c1 - 1
     }
 
     func three(a: Int) -> Int {

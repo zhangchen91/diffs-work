@@ -1,0 +1,20 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "diffs-work",
+  "description": "diffs.work plugins for Claude Code — see every edit as a local-first semantic diff.",
+  "owner": {
+    "name": "diffs.work"
+  },
+  "plugins": [
+    {
+      "name": "diffs-work",
+      "description": "Terminal diff on every edit + diff_compare MCP tool. Local-first, no upload.",
+      "author": {
+        "name": "diffs.work"
+      },
+      "category": "development",
+      "source": "./plugins/claude-code/claude-plugin",
+      "homepage": "https://github.com/zhangchen91/diffs-work"
+    }
+  ]
+}

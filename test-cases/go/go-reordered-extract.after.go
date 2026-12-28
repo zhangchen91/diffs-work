@@ -1,8 +1,12 @@
 package p
 
 func Init(s *Server) {
-	s.Use(cors())
-	s.Use(jsonBody())
-	s.Use(logger("dev"))
+	middleware(s)
 	s.Listen(3000)
+}
+
+func middleware(s *Server) {
+	s.Use(logger("dev"))
+	s.Use(jsonBody())
+	s.Use(cors())
 }

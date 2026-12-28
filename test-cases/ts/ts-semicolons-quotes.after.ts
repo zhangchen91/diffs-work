@@ -1,4 +1,4 @@
 function f() {
-  const a = 'x'
-  return a
+  const a = "x";
+  return a;
 }

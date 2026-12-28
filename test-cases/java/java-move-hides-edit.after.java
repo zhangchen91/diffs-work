@@ -5,12 +5,8 @@ public class Stats {
     this.values = values;
   }
 
-  public int min() {
-    int m = Integer.MAX_VALUE;
-    for (int v : values) {
-      m = Math.min(m, v);
-    }
-    return m;
+  public int count() {
+    return values.length;
   }
 
   public int max() {
@@ -21,7 +17,11 @@ public class Stats {
     return m;
   }
 
-  public int count() {
-    return values.length;
+  public int min() {
+    int m = Integer.MIN_VALUE;
+    for (int v : values) {
+      m = Math.min(m, v);
+    }
+    return m;
   }
 }

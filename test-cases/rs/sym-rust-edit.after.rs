@@ -9,7 +9,7 @@ impl Calc {
 
     fn two(&self, a: i32) -> i32 {
         let b2 = a * 2;
-        let c2 = b2 + 2;
+        let c2 = b2 + 20;
         c2 - 1
     }
 

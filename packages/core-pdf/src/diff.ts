@@ -131,7 +131,7 @@ function itemsToLines(items: RawItem[], page: number): PdfLine[] {
       });
     }
   }
-  return out.map((l) => ({ ...l, text: l.text.replace(/\s+/g, " ").trim() })).filter((l) => l.text);
+  return out.map((l) => ({ ...l, text: l.text.replace(/\s+/g, " ") })).filter((l) => l.text.trim());
 }
 
 function lcsAlign(a: string[], b: string[]): Array<{ op: "equal" | "del" | "ins"; ai?: number; bi?: number }> {

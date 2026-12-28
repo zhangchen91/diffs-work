@@ -2,6 +2,12 @@ final class Paths {
   static String join(String a, String b) {
     return a.endsWith("/") ? a + b : a + "/" + b;
   }
+}
+
+final class Urls {
+  static String host(String url) {
+    return url.split("/")[2];
+  }
 
   private static String strip(String p) {
     int end = p.length();
@@ -9,11 +15,5 @@ final class Paths {
       end--;
     }
     return p.substring(0, end);
-  }
-}
-
-final class Urls {
-  static String host(String url) {
-    return url.split("/")[2];
   }
 }

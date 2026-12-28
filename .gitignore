@@ -76,3 +76,15 @@ plugins/*/test/tmp/
 
 # plugin build output (node scripts/build-plugins.mjs)
 plugins/*/lib/
+
+# plugin render-test scratch dirs
+plugins/*/test/.render-*/
+
+# python bytecode (hermes plugin)
+__pycache__/
+*.pyc
+
+# The desktop app is a Rust crate; cargo writes its build tree here.
+apps/desktop/src-tauri/target/
+apps/desktop/src-tauri/gen/
+apps/desktop/ui/dist/

@@ -1,5 +1,5 @@
 {
-  "name": "@diffs/dsh-plugin",
+  "name": "dsh-diffs-work",
   "version": "0.2.0",
   "type": "module",
   "description": "diffs.work for DeepSeek Harness — full pending-change review (feature parity with dsh-diff-approval) rendered with diffs.work diffs.",
@@ -54,7 +54,6 @@
     "build": "node ../../scripts/build-dsh-plugin.mjs",
     "test": "node --test test/*.test.mjs",
     "typecheck": "tsc -p tsconfig.host.json --noEmit && tsc -p tsconfig.client.json --noEmit",
-    "prepare": "node ../../scripts/build-dsh-plugin.mjs",
     "prepublishOnly": "node ../../scripts/build-dsh-plugin.mjs"
   },
   "dependencies": {

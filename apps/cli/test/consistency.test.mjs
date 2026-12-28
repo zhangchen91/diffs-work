@@ -53,3 +53,19 @@ test("the syntax map knows every code extension the family table calls code", as
   const missing = [...codeExts].filter((e) => !byExt.has(e));
   assert.deepEqual(missing, [], `no syntax entry for: ${missing.join(", ")}`);
 });
+
+test("every surface reports the same four semantic operations", async () => {
+  // The site prints inserts/deletes/updates/moves beside its line counts, and so
+  // does the desktop client. The CLI carried only `changed`, so an agent quoting
+  // a comparison saw a different shape from the one the page showed.
+  const sources = {
+    site: await readFile(path.join(ROOT, "apps/website/src/components/compare/studio.tsx"), "utf8"),
+    cli: await readFile(path.join(ROOT, "packages/diff-tool/src/index.ts"), "utf8"),
+    desktop: await readFile(path.join(ROOT, "apps/desktop/ui/src/App.tsx"), "utf8"),
+  };
+  for (const [name, src] of Object.entries(sources)) {
+    for (const op of ["inserts", "deletes", "updates", "moves"]) {
+      assert.ok(src.includes(op), `${name} does not report ${op}`);
+    }
+  }
+});

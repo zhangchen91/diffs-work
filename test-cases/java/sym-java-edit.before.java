@@ -7,7 +7,7 @@ class Calc {
 
     int two(int a) {
         int b2 = a * 2;
-        int c2 = b2 + 20;
+        int c2 = b2 + 2;
         return c2 - 1;
     }
 

@@ -70,8 +70,21 @@ export async function runComparison(
   if (!lane) return out;
 
   if (lane === "text") {
+    const a = slots.old.text ?? "";
+    const b = slots.new.text ?? "";
     if (opts.lineDiff && slots.old.text != null && slots.new.text != null) {
-      emit({ text: opts.lineDiff(slots.old.text, slots.new.text, slots.name) });
+      emit({ text: opts.lineDiff(a, b, slots.name) });
+    }
+    // The four operations, which the `code` lane gets further down. A text file
+    // has them too — a moved paragraph is one move — and without this every
+    // non-code comparison reported no figures rather than its own.
+    if (engine && slots.old.text != null && slots.new.text != null) {
+      try {
+        const sem = live() ? engine.call<SemDiffResult>({ cmd: "sem_diff", a, b, filename: slots.name }) : null;
+        if (sem?.hunks) emit({ sem });
+      } catch {
+        /* a family the kernel cannot parse keeps the line counts */
+      }
     }
     return out;
   }

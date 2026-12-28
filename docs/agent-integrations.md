@@ -53,7 +53,7 @@ Claude Desktop 用同一段 JSON（见 `.mcp.json.example`）。
 
 见 [docs 站的插件页](https://diffs-docs.pages.dev/integrate/deepseek-harness/)。要点：
 
-- 发布后：`dsh plugin --profile <name> add @diffs/dsh-plugin`（npm）
+- 发布后：`dsh plugin --profile <name> add dsh-diffs-work`（npm）
 - 从源码装时必须 `--profile <name>` 且用**绝对路径**（相对路径会被当成包名解析）
 - `package.json` 必须有 `dsh.bundle.patch`，否则装进去只是个普通依赖、不会加载
 

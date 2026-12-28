@@ -3,8 +3,16 @@ public class Fmt {
     return String.format("%,d", n);
   }
 
+  public static String format(String s) {
+    String t = s.trim();
+    if (t.isEmpty()) {
+      return "-";
+    }
+    return t;
+  }
+
   public static String format(double d) {
-    return String.format("%.3f", d);
+    return String.format("%.2f", d);
   }
 
   public static String join(String a, String b) {
@@ -12,13 +20,5 @@ public class Fmt {
     sb.append(", ");
     sb.append(b);
     return sb.toString();
-  }
-
-  public static String format(String s) {
-    String t = s.trim();
-    if (t.isEmpty()) {
-      return "-";
-    }
-    return t;
   }
 }

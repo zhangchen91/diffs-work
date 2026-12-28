@@ -11,7 +11,7 @@ class Calc
     public function two($a)
     {
         $b2 = $a * 2;
-        $c2 = $b2 + 20;
+        $c2 = $b2 + 2;
         return $c2 - 1;
     }
 

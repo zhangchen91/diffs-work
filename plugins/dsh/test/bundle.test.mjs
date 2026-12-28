@@ -37,7 +37,7 @@ test('client bundle is a closure factory that loads against the host module tabl
   let desc;
   globalThis.window = { __ModuleLoader__: { load: (d) => { desc = d; } } };
   new Function('require', code)(requireStub);
-  assert.equal(desc.id, '@diffs/dsh-plugin');
+  assert.equal(desc.id, 'dsh-diffs-work');
   const exports = desc.factory(requireStub);
   assert.equal(typeof exports.apply, 'function');
   assert.ok(Array.isArray(exports.inject));

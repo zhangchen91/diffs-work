@@ -1,6 +1,10 @@
 public class Cart {
   private final List<Item> items = new ArrayList<>();
 
+  public int count() {
+    return items.size();
+  }
+
   public boolean isEmpty() {
     return items.isEmpty();
   }
@@ -11,9 +15,5 @@ public class Cart {
       sum += i.price();
     }
     return sum;
-  }
-
-  public int count() {
-    return items.size();
   }
 }

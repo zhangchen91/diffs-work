@@ -7,6 +7,11 @@ public class Parser
         Source = source;
     }
 
+    private static bool IsDigit(char c)
+    {
+        return c >= '0' && c <= '9';
+    }
+
     public int ParseInt()
     {
         var n = 0;
@@ -14,13 +19,4 @@ public class Parser
             if (IsDigit(c)) n = n * 10 + (c - '0');
         return n;
     }
-
-    #region Helpers
-
-    private static bool IsDigit(char c)
-    {
-        return c >= '0' && c <= '9';
-    }
-
-    #endregion
 }

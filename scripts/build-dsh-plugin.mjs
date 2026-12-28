@@ -93,7 +93,7 @@ await build({
     "process.env.NODE_ENV": JSON.stringify("production"),
   },
   banner: {
-    js: `window.__ModuleLoader__.load({ id: "@diffs/dsh-plugin", factory: (require) => { var module = { exports: {} }; var exports = module.exports;`,
+    js: `window.__ModuleLoader__.load({ id: "dsh-diffs-work", factory: (require) => { var module = { exports: {} }; var exports = module.exports;`,
   },
   footer: { js: "return module.exports; } });" },
   logLevel: "info",

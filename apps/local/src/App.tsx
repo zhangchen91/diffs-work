@@ -35,7 +35,10 @@ export default function App(): React.ReactElement {
       <main className="flex-1">
         {route === "home" ? <LocalHome goCompare={() => go("compare")} goInbox={() => go("inbox")} /> : null}
         {route === "compare" ? (
-          <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
+          // A diff is read across, not down: the pane takes the full width the
+          // window has (up to a very wide cap) instead of a 1280px column, so
+          // side-by-side code keeps its line length on a large display.
+          <div className="mx-auto w-full max-w-[1800px] px-4 py-8 sm:px-6">
             <CompareStudio />
           </div>
         ) : null}

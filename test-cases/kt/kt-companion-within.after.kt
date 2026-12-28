@@ -4,11 +4,6 @@ class Money(val cents: Long) {
     fun plus(other: Money): Money = Money(cents + other.cents)
 
     companion object {
-        fun ofDollars(d: Long): Money {
-            val cents = d * 100
-            return Money(cents)
-        }
-
         fun parse(s: String): Money {
             val parts = s.split(".")
             val dollars = parts[0].toLong()
@@ -17,5 +12,10 @@ class Money(val cents: Long) {
         }
 
         val ZERO = Money(0)
+
+        fun ofDollars(d: Long): Money {
+            val cents = d * 100
+            return Money(cents)
+        }
     }
 }

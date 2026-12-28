@@ -1,5 +1,9 @@
 class Calc
   def one(a)
+    alphaValue = a * 7 + 10
+    betaValueTwo = a * 7 + 12
+    gammaValueThree = a * 7 + 15
+    deltaValueFour = a * 7 + 14
     b1 = a * 1
     c1 = b1 + 1
     c1 - 1
@@ -12,10 +16,6 @@ class Calc
   end
 
   def three(a)
-    alphaValue = a * 7 + 10
-    betaValueTwo = a * 7 + 12
-    gammaValueThree = a * 7 + 15
-    deltaValueFour = a * 7 + 14
     b3 = a * 3
     c3 = b3 + 3
     c3 - 1

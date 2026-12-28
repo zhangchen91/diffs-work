@@ -9,7 +9,7 @@
  * What this does: reads the desktop host's own port, signs the browser cookie from the credential
  * store the app already wrote, and reports
  *   - the release the app is running
- *   - whether @diffs/dsh-plugin is in its boot manifest
+ *   - whether dsh-diffs-work is in its boot manifest
  *   - the build stamp inside the bundle it is serving (so "which build is loaded" is answerable)
  *
  * It changes nothing. Run it with the desktop app open:
@@ -83,7 +83,7 @@ async function main() {
   }
 
   const release = /"release":\{"version":"([^"]+)"/.exec(html)?.[1] ?? "unknown";
-  const hasPlugin = html.includes("@diffs/dsh-plugin");
+  const hasPlugin = html.includes("dsh-diffs-work");
   console.log(`host       ${base}`);
   console.log(`release    ${release}`);
   console.log(`plugin     ${hasPlugin ? "in the boot manifest" : "ABSENT from the boot manifest"}`);

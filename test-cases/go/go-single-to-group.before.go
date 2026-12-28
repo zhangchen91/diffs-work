@@ -1,6 +1,4 @@
 package p
 
-import (
-	"fmt"
-	"os"
-)
+import "os"
+import "fmt"
